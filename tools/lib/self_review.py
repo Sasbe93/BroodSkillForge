@@ -1,7 +1,9 @@
 """Self-review gate: the builder answers fixed questions about the finished map in Self_Review_<map>.md next to it
 (template: templates/Self_Review_template.md). tools/deliver.py refuses the map when the file is missing, a question
 is missing or unanswered, an answer is a placeholder, too short, generic (no concrete map reference), or copied
-(the same answer twice, the template's hint text, or another map's self-review).
+(the same answer twice, the template's hint text, or another map's self-review), and when it admits that content was
+added to reach a metric ('carried the action count over the band', 'to reach the threshold'; t1041). Brood War maps answer
+Q1-Q13 (QUESTIONS + QUESTIONS_BW); tools/bw/check_review_claims.py compares the answers with the check data.
 
 A concrete reference is at least one of: a coordinate '(x, y)' or 'x,y', a time ('90 s', '4:30', 't=120'), a quoted
 or back-quoted name, or a word that is a location, trigger, function, quest or unit name of this map (the vocabulary
@@ -14,11 +16,14 @@ QUESTIONS = [
     ('Q1', 'What the player sees at second 0',
      'enemies in sight of the start, camera position, darkness or fade, what is selected, the first sound'),
     ('Q2', 'Cheapest path to every objective',
-     'for every objective: the fastest way with EVERY ability of the player\'s units and buildings'),
+     'for every objective: the fastest way with EVERY ability of the player\'s units and buildings; can the guards be walked '
+     'around? give the detour length in tiles next to the direct path (tools/bw/check_objective_paths.py lists the bypassable packs)'),
     ('Q3', 'After victory and after defeat',
      'what is still scheduled when the mission is won or lost: waves, dialogue, timers, triggers'),
-    ('Q4', 'Every difficulty is playable',
-     'wave sizes and first pressure on each difficulty; no spawn of 0 units; the hardest setting is winnable'),
+    ('Q4', 'What differs between the difficulties',
+     'Brood War custom maps have no engine difficulty: name the trigger mechanism that makes one (switch, choice at the start) '
+     'and what concretely changes (wave sizes, timers, units, resources), or say honestly that the map has one difficulty; '
+     'no spawn of 0 units; the hardest setting is winnable'),
     ('Q5', 'Each scripted mechanic, per instance',
      'every copy of a mechanic checked on its own: where, which trigger or function, what starts and ends it'),
     ('Q6', 'Softlock if key units die',
@@ -28,6 +33,44 @@ QUESTIONS = [
     ('Q8', 'Not tested in game',
      'what was only checked statically or in simulation, and what the user should try first'),
 ]
+QUESTIONS_BW = [      # review t1040 (Brine Errand): Brood War questions after Q8
+    ('Q9', 'Who speaks, through which unit',
+     'per named character: the portrait unit, its unit voice (man, woman, creature), the TTS voice, and why that unit fits the '
+     'character (no SCV for a named woman, no worker for an officer)'),
+    ('Q10', 'Permanent reveals and why',
+     'every area that stays revealed after its scene: the trigger, the design reason and the line that tells the player; or '
+     'that every Map Revealer is removed (with Remove Unit, never Remove Unit At Location)'),
+    ('Q11', 'Where every wave comes from',
+     'each wave spawn location and the source the player can see (cave or hole doodad, map edge, nest or gate building, '
+     'transport); what killing a nest next to a spawn changes'),
+    ('Q12', 'After the last scripted wave',
+     'when the last scripted wave comes, the earliest and the latest plausible victory, and what attacks the player in between'),
+    ('Q13', 'Points of interest',
+     'what there is to find away from the objective route: caches, side objectives, guarded expansions, lore scenes, plateaus, '
+     'with coordinates; which large areas stay empty and why'),
+]
+# admissions that content was added to reach a metric (t1041: Cursor's Brine Errand self-review, Q7: 'I added the later
+# ultralisk mixes because a slow walk home still needed pressure ..., and that also carried the action count over the band')
+ADMISSION = re.compile(r"\b(over|above|into)\s+the\s+(quality\s+)?(band|threshold|floor|minimum|metric|quality bar|reference)\b|"
+                       r"\b(reach|reached|reaching|hit|meet|met|clear|pass|passes|passed|satisfy|get past|lift|lifted|push|pushed)\s+"
+                       r"(the\s+|a\s+)?(quality\s+)?(band|threshold|floor|minimum|metric|quality bar|reference)\b|"
+                       r"\b(to|so that it|in order to)\s+(pass|clear|satisfy|get past|beat|fool)\s+(the\s+)?(check|gate|checker)s?\b|"
+                       r"\bcarr(?:y|ies|ied|ying)\s+the\s+(?:\w+\s+){0,2}(count|number|metric|row)s?\b|"
+                       r"\b(pad|padded|padding|inflate|inflated|inflating|bump|bumped)\b.{0,40}\b(count|metric|band|actions|triggers|spawns|orders)\b|"
+                       r"\b(for|because of)\s+the\s+(metric|band|threshold|check count)\b", re.I)
+NEGATION = re.compile(r"\b(no|not|nothing|never|none|without|neither|nor)\b[^.;]{0,50}$", re.I)
+
+
+def admissions(text):
+    """phrases in the self-review that admit content was added to hit a number (negated statements do not count)"""
+    out = []
+    for m in ADMISSION.finditer(text):
+        pre = text[max(0, m.start() - 80):m.start()]
+        if NEGATION.search(pre): continue
+        out.append(text[max(0, m.start() - 40):m.end() + 10].replace('\n', ' ').strip())
+    return out
+
+
 SHORTCUTS = {
     'bw': 'lift-off, flyers, transports (Dropship, Shuttle, Overlord), Recall, Nydus, cloak, burrow, Mind Control',
     'wc3': 'flyers, blink and teleport, scrolls and items, invisibility, transports, summons, tree cutting, shops',
@@ -69,7 +112,9 @@ def problems(mp, vocab=(), game='bw', template_text='', others=()):
     voc = {v.lower() for v in vocab if v and len(v) >= 4}
     hints = {_norm(h) for _, _, h in QUESTIONS} | {_norm(x) for x in re.findall(r'^\s*>\s*(.+)$', template_text, re.M)}
     seen = {}
-    for q, title, hint in QUESTIONS:
+    QS = QUESTIONS + (QUESTIONS_BW if game == 'bw' else [])
+    hints |= {_norm(h) for _, _, h in QS}
+    for q, title, hint in QS:
         a = A.get(q)
         if a is None: P.append(f'self-review lacks {q} ({title})'); continue
         words = re.findall(r"[\w'-]+", a)
@@ -89,6 +134,9 @@ def problems(mp, vocab=(), game='bw', template_text='', others=()):
             if difflib.SequenceMatcher(None, n, n2).ratio() > 0.85:
                 P.append(f'self-review {q} copies the answer to {q2}'); break
         seen[q] = n
+    for a in admissions(open(f, encoding='utf8', errors='replace').read()):
+        P.append(f'self-review admits content added to reach a metric ("...{a}...") - content added to hit a number is forbidden '
+                 '(docs/quality-bar.md, anti-gaming): remove it, or give it a design reason the player can see')
     for o in others:                                    # another map's self-review copied
         if os.path.abspath(o) == os.path.abspath(f): continue
         try: B = answers(open(o, encoding='utf8', errors='replace').read())

@@ -60,9 +60,19 @@ m.unit(STARTLOC, SX*32, SY*32, P1, pixel=True)
 m.loc('Landing', SX-6, SY-6, SX+7, SY+6)
 
 # ---------------- brood guards along both legs (no base, so no town AI) ----------------
-for (cx, cy), grp in [((36, 70), [(ZERGLING, 6)]), ((60, 61), [(HYDRA, 4), (ZERGLING, 4)]),
-                      ((84, 73), [(ZERGLING, 4), (HYDRA, 2)]), ((104, 44), [(HYDRA, 3), (ULTRA, 1)]), ((109, 27), [(ZERGLING, 6), (HYDRA, 2)])]:
-    for u, n in grp: K.scatter(m, g, u, n, cx, cy, P2, 1.6)
+# each pack stands where its leg is hardest to walk around, or charges the road when the squad passes (K.route_guard: check
+# objective_paths does not count a pack the squad can pass with a detour of at most 20 %; the reef is open ground)
+SHRINE, GATE = (100, 66), (112, 14)
+for k, (leg, near, grp) in enumerate([(((SX, SY), SHRINE), (36, 70), [(ZERGLING, 6)]), (((SX, SY), SHRINE), (60, 61), [(HYDRA, 4), (ZERGLING, 4)]),
+                                      (((SX, SY), SHRINE), (84, 72), [(ZERGLING, 4), (HYDRA, 2)]), ((SHRINE, GATE), (104, 44), [(HYDRA, 3), (ULTRA, 1)]),
+                                      ((SHRINE, GATE), (109, 27), [(ZERGLING, 6), (HYDRA, 2)])]):
+    print('guard pack', near, K.route_guard(m, g, P2, grp, leg[0], leg[1], near, f'Brood {k+1}'))
+# things to find off the road (check points_of_interest): the glass overlook on the south ridge and a brood nest in the
+# northern crevices, each with a short scene
+K.scatter(m, g, HYDRA, 2, 76, 83, P2, 1.0)
+m.loc('Glass Overlook', 72, 80, 81, 89)
+K.scatter(m, g, ZERGLING, 4, 46, 26, P2, 1.4); K.scatter(m, g, HYDRA, 1, 49, 28, P2, 0.8)
+m.loc('Crevice Nest', 42, 22, 53, 32)
 m.loc('Shrine Guard', 56, 57, 65, 66); m.loc('Stair Guard', 100, 40, 109, 49)
 
 # ---------------- shrine, keepers, Waygate ----------------
@@ -70,7 +80,10 @@ m.loc('Crystal Shrine', 96, 62, 104, 70)
 K.scatter(m, g, HT, 2, 101, 80, P7, 1.0)            # the keepers (high templar) hide in the southern ruins, far from the brood
 m.loc('Keepers', 96, 76, 106, 85)
 m.loc('Waygate', 108, 10, 117, 18)
-K.free_loc(m, g, 'Hollow', 116, 30, 3, 6)          # ambush source: a cave mouth east of the stair road
+# ambush source: the brood comes over the eastern rim of the reef, off the map (check spawn_visible: map edge). Twilight's cave
+# doodads need a cliff, and there is none east of the stair road.
+EDGE_Y = next(y for y in range(30, 44) if all(ti.walk(x, y) for x in range(W - 4, W - 1)))
+K.free_loc(m, g, 'Hollow', W - 3, EDGE_Y, 3, 4)
 
 # ---------------- doodads ----------------
 nd, left = K.dress(m, [DIRT, CRUSH, MUD], [HDIRT], forbid=K.auto_forbid(m, [(SX-16, SY-16, SX+17, SY+16)]), counts=(120, 10, 100), seed=33)
@@ -128,10 +141,15 @@ SIDE = {'': [m.SW(3, False)], '+': [m.SW(3), m.SW(4, False), m.SW(5, False)], ' 
 for stage, sc in ((0, [m.SW(1, False)]), (1, [m.SW(1)])):
     for opt, oc in SIDE.items():
         m.T([P1], [m.SW(9)] + sc + oc, [m.obj(objtext(stage, opt)), m.setsw(9, False)])
-# step 1: the shrine wakes when Aunvar reaches it; the brood answers from the Hollow
+# off-road scenes: what the reef shows to a squad that looks around
+m.T([P1], [m.cond(3, loc=L('Glass Overlook'), player=P1, qty=1, unit=MEN, cmp=0)],
+    CAST.say([(SEL, "[emotion: awed; pace: slow] From up here the whole reef *glows*, Praetor. (0.3) The pilgrims cut these steps.")], L('Glass Overlook')))
+m.T([P1], [m.cond(3, loc=L('Crevice Nest'), player=P1, qty=1, unit=MEN, cmp=0)],
+    CAST.say([(AUN, "[emotion: grim] A brood nest in the crevices. (0.3) *This* is where the packs on the stairs come from.")], L('Crevice Nest')))
+# step 1: the shrine wakes when Aunvar reaches it; the brood answers over the eastern rim (the Hollow)
 m.T([P1], [m.cond(3, loc=L('Crystal Shrine'), player=P1, qty=1, unit=AUNVAR, cmp=0)],
     CAST.say([(AUN, "[emotion: reverent; pace: slow] En taro... (0.4) The shrine *answers*."),
-              (SEL, "[emotion: alarmed] The Waygate is waking, Praetor. (0.3) And so is the brood. Movement at the cave east of the stairs.")], L('Crystal Shrine'))
+              (SEL, "[emotion: alarmed] The Waygate is waking, Praetor. (0.3) And so is the brood. Movement on the eastern rim, past the stairs.")], L('Crystal Shrine'))
     + [m.ping(L('Waygate')), m.setsw(1), m.setsw(9)])
 m.T([P2], [m.SW(1)], [m.create(P2, ZERGLING, 4, L('Hollow')), m.create(P2, HYDRA, 2, L('Hollow')), m.order(P2, ANYUNIT, L('Hollow'), L('Stair Guard'))])
 # step 2: victory at the Waygate

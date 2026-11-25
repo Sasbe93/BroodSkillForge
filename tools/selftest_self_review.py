@@ -16,8 +16,13 @@ GOOD = {
  'Q6': 'If the hero Kell dies at (30, 70) the mission ends with defeat text; the Goliath crew is optional; the only Dropship is not needed for any objective, so losing it softlocks nothing.',
  'Q7': 'One exception: SPAWN_SOURCE_OK for "East Pass" because the units arrive by Nydus at (96, 48) which is visible; no metric was raised for a check; dead triggers after 720 s were removed.',
  'Q8': 'Not tested in game: the Nydus arrival timing, voice clip lengths and the AI attack path; checked only in the trigger simulation and static checks; try the east wave at 4:30 first.',
+ 'Q9': 'Kell speaks through the SCV portrait because he is the station foreman and drives his own SCV (male unit voice, en-US-ChristopherNeural); Oduya, a woman, speaks through the Medic portrait (female unit voice, en-GB-LibbyNeural).',
+ 'Q10': 'No area stays revealed: the revealer for the "Ravine Camp" talk at 120 s is removed 4 s later with Remove Unit (Map Revealer, player 1), never Remove Unit At Location; the bolt hole at (104, 108) stays visible on purpose, told by the line "I see a fortress".',
+ 'Q11': 'North waves warp in at the forward gateway at (92, 17) and stop when it falls; east waves leave the Templar Hall at (110, 46); south waves come out of the cave doodad at (90, 76); killing the Nexus at (110, 46) stops the north and east waves.',
+ 'Q12': 'The last scripted wave comes at 1140 s; victory comes at the 20 minute countdown (1200 s), so the gap is 60 s, and the town AI keeps attacking until then; earliest victory is also 1200 s because it is timed.',
+ 'Q13': 'Away from the relays: the stranded Goliath crew at (22, 86), the forward gateway at (92, 17), two free expansions at (106, 10) and (106, 80); the north-west corner (0-32, 0-32) stays empty because it is cliff and water.',
 }
-TITLES = {q: t for q, t, h in SR.QUESTIONS}
+TITLES = {q: t for q, t, h in SR.QUESTIONS + SR.QUESTIONS_BW}
 ok = True
 
 
@@ -47,5 +52,12 @@ expect('too short', dict(GOOD, Q4='All difficulties are fine.'), 'too short')
 expect('generic answer', dict(GOOD, Q5='Every scripted mechanic was checked carefully and works as intended for every instance in the whole mission, nothing was found that could break, all good and tested thoroughly by me.'), 'generic')
 expect('copied answer', dict(GOOD, Q8=GOOD['Q7']), 'copies the answer')
 expect('template hint as answer', dict(GOOD, Q1=SR.QUESTIONS[0][2] + ' ' + SR.QUESTIONS[0][2]), 'template hint')
-expect("copied from another map's self-review", GOOD, 'copies 8 answers', others=True)
+expect("copied from another map's self-review", GOOD, 'copies 13 answers', others=True)
+expect('BW question missing (Q11 wave sources)', {k: v for k, v in GOOD.items() if k != 'Q11'}, 'lacks Q11')
+# t1041: Cursor's Brine Errand self-review admitted content added to reach a metric (Q7)
+BRINE_Q7 = ('The design note has no *_OK line. I added the later ultralisk mixes because a slow walk home still needed pressure after '
+            '10 minutes, and that also carried the action count over the band. They are not copies of the two-zergling pack.')
+expect('admits content added for a metric (Brine Q7)', dict(GOOD, Q7=BRINE_Q7), 'admits content added')
+expect('padding admission', dict(GOOD, Q7='One exception: SPAWN_SOURCE_OK for "East Pass" at (96, 48); I padded the wave triggers with two extra copies per gate so the trigger count reaches the band at 40 triggers before delivery.'), 'admits content added')
+expect('negated metric talk is fine', dict(GOOD, Q7='No exception lines; doodad types sit at 23 and triggers at 67, and I did not pad anything to get over the band; the Nydus at (96, 48) is visible.'), '')
 print('SELFTEST', 'PASS' if ok else 'FAIL'); sys.exit(0 if ok else 1)

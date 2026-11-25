@@ -27,6 +27,10 @@ SIDE_OBJECTIVE: Keep the colony's Academy standing :: protect :: units
 
 ## Rewards
 REWARD_WHY: Reach Fort Wren :: the dormant Protoss outpost (Nexus, Gateway, two Pylons, four Probes) joins the player :: the outpost standing west of the fort from the start, which the adept senses in the briefing
+REWARD_WHY: Stasis Cell :: two zealots join the player :: two zealots in an old stasis cell in the north, guarded by zerglings
+REWARD_WHY: Khaydarin Cache :: +150 minerals :: Khaydarin crystals cut long ago, east of the fort, guarded by hydralisks
+REWARD_WHY: Supply Drop :: +100 gas :: a colony supply drop that never arrived, in the south, guarded by zerglings
+REWARD_WHY: Old Shrine :: +100 minerals :: the offerings in an old Protoss shrine in the west, guarded by zerglings and a hydralisk
 REWARD_WHY: Keep the colony's Academy standing :: four medics and four marines join the player :: the colony's Academy, where the medics train, standing inside the fort
 
 ## Mission type
@@ -39,9 +43,9 @@ TARGET_DURATION: 30 :: Easy 25 / Hard 38 :: Reach Fort Wren with the strike team
 START_SETUP: no-base :: a strike team of four Zealots, three Dragoons, two High Templar and an Observer; the base comes with the pact in phase 2
 
 ## Objective paths
-OBJECTIVE_PATHS: Reach Fort Wren with the strike team :: landing (14,114) north-east along the ruins road to the fort plateau (63,66), about 80 tiles :: zergling and hydralisk packs at 24,100 / 34,88 / 48,78 and the siege waves arriving at the fort from t=150 s :: a small team without a base must fight through three packs and arrive in the middle of a siege
+OBJECTIVE_PATHS: Reach Fort Wren with the strike team :: landing (14,114) north-east along the ruins road to the fort plateau (63,66), about 80 tiles :: zergling and hydralisk packs at 24,100 / 34,88 / 48,78 (the two on the open road at 24,100 and 48,78 charge it when the team passes; waiting there they could be walked around) and the siege waves arriving at the fort from t=150 s :: a small team without a base must fight through three packs and arrive in the middle of a siege
 OBJECTIVE_PATHS: Destroy the West Nest and the East Nest :: from the landing or the woken outpost (40,64) to the West Nest (56,45) and the East Nest (90,58), about 30-60 tiles each :: each nest: two sunken colonies, hydralisks and zerglings, and its own town AI; siege waves from both nests to the fort every 180 s :: two fortified targets on opposite sides of the fort while the fort is attacked
-OBJECTIVE_PATHS: Destroy the Brood Hive in the north-east :: fort (63,66) north-east along the second ruins road to the hive (110,13), about 75 tiles :: zerglings at 72,50 below the plateau, hydralisks at 80,46, a zergling and hydralisk pack at 92,34, a lurker post at 100,26, the hive's sunkens, hydralisks and an ultralisk; the main town AI :: an assault on a full Zerg main after the siege
+OBJECTIVE_PATHS: Destroy the Brood Hive in the north-east :: fort (63,66) north-east along the second ruins road to the hive (110,13), about 75 tiles :: zerglings at 72,50 below the plateau, hydralisks at 80,46, a zergling and hydralisk pack at 92,34, a lurker post at 100,26, the hive's sunkens, hydralisks and an ultralisk; the main town AI; hive waves to the fort every 100-150 s from t=1000 s until the slowest planned finish (Hard 38 min) while the hive stands :: an assault on a full Zerg main after the siege, with the fort still under attack
 OBJECTIVE_PATHS: Marshal Quill must not fall :: the fort under siege :: siege waves from both nests :: the ally hero stands in the fort the waves aim at
 OBJECTIVE_PATHS: The strike team must not be wiped out :: the road to the fort :: the three packs on the road :: no base to rebuild before the pact
 OBJECTIVE_PATHS: Keep the colony's Academy standing until both nests fall :: inside the fort (67,69) :: the siege waves :: the player must defend the fort while attacking the nests
@@ -68,6 +72,12 @@ SCENE_VIEW: victory :: Fort Wren :: alliance-vision
 - South-west: the landing. Centre: Fort Wren on a plateau; the dormant outpost west of it (mineral column backed by water).
 - Around the fort: the West Nest (north-west) and the East Nest (east).
 - North-east: the Brood Hive main.
+- Off the roads: a stasis cell with two zealots (north), a Khaydarin cache (east), a lost colony supply drop (south), an old Protoss shrine (west), each with a small brood guard, and a brood outpost in the east with hydralisks, a lurker and zerglings (nothing to collect, a fight for the curious).
+
+## Wave sources
+WAVE_SOURCE: Nest Gate W :: building :: the West Nest hatchery; its siege waves walk out of the nest and stop when it dies
+WAVE_SOURCE: Nest Gate E :: building :: the East Nest hatchery; its siege waves walk out of the nest and stop when it dies
+WAVE_SOURCE: Hive Gate :: building :: the Brood Hive's sunken line; the hive waves walk out of the main and stop when the hive dies
 
 ## Flow
 PHASES: hero, base, combat, assault
@@ -89,6 +99,8 @@ PHASES: hero, base, combat, assault
 - Voice: low, formal
 - Tone: resolute
 - Moments: "we go to the humans first", "we fight together", "now the hive itself"
+- Gender: male
+- Unit: Zealot: he leads the strike team from the front and talks through the Zealot portrait
 
 ### Marshal Quill
 - Trait: tired, wry, stubborn
@@ -97,6 +109,8 @@ PHASES: hero, base, combat, assault
 - Voice: rough, dry
 - Tone: wry, then grateful
 - Moments: "didn't think I'd be glad to see you", offers the medics
+- Gender: male
+- Unit: Jim Raynor (Marine) hero renamed Marshal Quill; he talks through that Marine portrait
 
 ### Adept Seris
 - Trait: curious, quick
@@ -105,12 +119,18 @@ PHASES: hero, base, combat, assault
 - Voice: light, quick
 - Tone: awed
 - Moments: senses the outpost, "it answers us"
+- Gender: female
+- Unit: High Templar: the young adept talks through the High Templar portrait
 
 ## Difficulty
 Three packs on the first road, two fortified nests with their own town AIs and siege waves, a full Zerg main.
 Start resources 0/0 (the outpost brings the economy).
 
 ## Shortcuts
+SHORTCUT_OK: Khaydarin Cache :: bonus :: a bonus find, not an objective; collecting it by air or drop is fine
+SHORTCUT_OK: Old Shrine :: bonus :: a bonus find, not an objective; collecting it by air or drop is fine
+SHORTCUT_OK: Stasis Cell :: bonus :: a bonus find, not an objective; collecting it by air or drop is fine
+SHORTCUT_OK: Supply Drop :: bonus :: a bonus find, not an objective; collecting it by air or drop is fine
 The strike team brings an Observer; the base from phase 2 can build up to Stargates (no Fleet Beacon or Arbiter
 Tribunal), so there are flyers but no Recall.
 OBJECTIVE_SHORTCUTS: Reach Fort Wren with the strike team :: flyer (the Observer) :: two hydralisk packs (around 33,88 and 49,79) stand on the straight line to Fort Wren, the same count as the two fights on the road

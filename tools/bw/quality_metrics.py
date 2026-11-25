@@ -81,6 +81,50 @@ def dedupe(T):
     return out, copies
 
 
+NOT_SPAWNS = {101, 33}      # Map Revealer, Scanner Sweep: effects, not units the player meets (t1040)
+
+
+def _live_orders(S, T):
+    """Order actions that can move something: units of that player and unit type (or a unit group) are created by a trigger
+    at a location overlapping the order's source, or pre-placed inside it (t1040: Brine Errand ordered unit types its waves
+    never had: a wave trigger ordered Hydralisks at a gate before creating any there: 36 of 152 orders moved nothing). In a
+    trigger that creates units, an order counts only after a matching creation in the same trigger."""
+    MR = S.get('MRGN', b'')
+    rect = lambda l: struct.unpack_from('<IIII', MR, (l - 1) * 20) if 0 < l <= len(MR) // 20 else None
+    def overlap(a, b):
+        ra, rb = rect(a), rect(b)
+        if a == 64 or b == 64: return True
+        return bool(ra and rb) and ra[0] <= rb[2] and rb[0] <= ra[2] and ra[1] <= rb[3] and rb[1] <= ra[3]
+    GROUPS = {229, 230, 231, 232}
+    fits = lambda want, uid: want in GROUPS or want == uid
+    created = collections.defaultdict(set)
+    for _, al, own in T:
+        for a in al:
+            if a[26] == 44:
+                for p_ in (list(own) if struct.unpack_from('<I', a, 16)[0] == 13 else [struct.unpack_from('<I', a, 16)[0]]):
+                    created[p_].add((struct.unpack_from('<I', a, 0)[0], struct.unpack_from('<H', a, 24)[0]))
+    un = S.get('UNIT', b''); placed = collections.defaultdict(list)
+    for i in range(0, len(un) // 36 * 36, 36):
+        x, y = struct.unpack_from('<HH', un, i + 4); placed[un[i + 16]].append((x, y, struct.unpack_from('<H', un, i + 8)[0]))
+    n = 0
+    for _, al, own in T:
+        made = []                                 # creations earlier in this trigger
+        wave = any(a[26] == 44 for a in al)
+        for a in al:
+            if a[26] == 44: made.append((struct.unpack_from('<I', a, 0)[0], struct.unpack_from('<H', a, 24)[0])); continue
+            if a[26] != 46: continue
+            pl = struct.unpack_from('<I', a, 16)[0]; src = struct.unpack_from('<I', a, 0)[0]; r = rect(src)
+            pls = list(own) if pl == 13 else [pl]; want = struct.unpack_from('<H', a, 24)[0]
+            if wave:                               # a wave trigger orders what it just created (earlier waves have left)
+                if any(fits(want, u) and overlap(src, l) for l, u in made): n += 1
+                continue
+            if any(fits(want, u) and overlap(src, l) for p_ in pls for l, u in created.get(p_, ())) or \
+               (r and any(fits(want, u) and r[0] <= x <= r[2] and r[1] <= y <= r[3] for p_ in pls for x, y, u in placed.get(p_, []))) or \
+               (src == 64 and (any(fits(want, u) for p_ in pls for _l, u in created.get(p_, ())) or any(fits(want, u) for p_ in pls for _x, _y, u in placed.get(p_, [])))):
+                n += 1
+    return n
+
+
 def measure(path):
     S = C._sections(path)
     W, H = struct.unpack('<HH', S['DIM '][:4]); tiles = W * H
@@ -90,7 +134,10 @@ def measure(path):
         T0 = [t for i, t in enumerate(T0) if i not in _dead]
     except Exception: pass
     T, copies = dedupe(T0); B = C._trigs(S.get('MBRF', b''))
-    acts = collections.Counter(a[26] for _, al, _ in T for a in al)
+    # hyper triggers (Wait 0 to speed up the trigger loop) are engine plumbing, not content (t1040: Brine Errand's 63 Wait 0)
+    real = lambda a: not (a[26] == 4 and struct.unpack_from('<I', a, 12)[0] == 0)
+    T = [t for t in T if any(real(a) and a[26] not in (3, 47) for a in t[1])]
+    acts = collections.Counter(a[26] for _, al, _ in T for a in al if real(a))
     bacts = collections.Counter(a[26] for _, al, _ in B for a in al)
     dd = S.get('DD2 ', b''); ndd = len(dd) // 8
     gt, dtiles, dids, tileset = terrain(S, W, H)
@@ -114,8 +161,8 @@ def measure(path):
         'trigger_actions': sum(acts.values()),
         'transmissions': acts[A_TRANS],
         'briefing_voice_lines': bacts[B_WAV] + bacts[B_TRANS],
-        'spawn_actions': acts[A_CREATE],
-        'order_actions': acts[A_ORDER],
+        'spawn_actions': sum(1 for _, al, _ in T for a in al if a[26] == A_CREATE and struct.unpack_from('<H', a, 24)[0] not in NOT_SPAWNS and struct.unpack_from('<H', a, 24)[0] < 228),
+        'order_actions': _live_orders(S, T),
         'objective_updates': acts[A_OBJ],
         'ai_script_runs': acts[A_AI] + acts[A_AI_LOC],
         'preplaced_units': len(units),

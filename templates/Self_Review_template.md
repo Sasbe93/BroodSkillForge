@@ -2,7 +2,11 @@
 
 Fill this in for the finished map and save it as `Self_Review_<map>.md` next to `<map>.scx`. `tools/deliver.py`
 refuses the map when the file is missing, a question is unanswered, an answer is a placeholder, shorter than
-25 words, generic, the same as another answer, or copied from another map's self-review.
+25 words, generic, the same as another answer, or copied from another map's self-review. It also refuses an answer
+that admits content was added to reach a metric ("that carried the action count over the band"): such content is
+forbidden, remove it or give it a reason the player feels (docs/quality-bar.md, Anti-gaming).
+Brood War maps answer Q1-Q13; `tools/bw/check_review_claims.py` compares the answers with the check data and fails
+claims the data contradicts ("every revealer is removed" while one stays).
 
 Answer as the player who plays the map for the first time, not as the builder. Every answer names concrete
 things of THIS map: coordinates like (40, 72), times like 90 s or 4:30, and the names of its locations, triggers (by number or comment), switches, unit types.
@@ -12,13 +16,13 @@ Lines starting with '>' are hints and are ignored. Write "none" only with the re
 > enemies in sight of the start, camera position, darkness or fade, what is selected, the first sound
 
 ## Q2 Cheapest path to every objective
-> for every objective: the fastest way with EVERY ability of the player's units and buildings (lift-off, flyers, transports (Dropship, Shuttle, Overlord), Recall, Nydus, cloak, burrow, Mind Control)
+> for every objective: the fastest way with EVERY ability of the player's units and buildings; can the guards be walked around? give the detour length in tiles next to the direct path (tools/bw/check_objective_paths.py lists the bypassable packs)
 
 ## Q3 After victory and after defeat
 > what is still scheduled when the mission is won or lost: waves, dialogue, timers, triggers
 
-## Q4 Every difficulty is playable
-> wave sizes and first pressure on each difficulty; no spawn of 0 units; the hardest setting is winnable
+## Q4 What differs between the difficulties
+> Brood War custom maps have no engine difficulty: name the trigger mechanism that makes one (switch, choice at the start) and what concretely changes (wave sizes, timers, units, resources), or say honestly that the map has one difficulty; no spawn of 0 units; the hardest setting is winnable
 
 ## Q5 Each scripted mechanic, per instance
 > every copy of a mechanic checked on its own: where, which trigger or function, what starts and ends it
@@ -31,3 +35,18 @@ Lines starting with '>' are hints and are ignored. Write "none" only with the re
 
 ## Q8 Not tested in game
 > what was only checked statically or in simulation, and what the user should try first
+
+## Q9 Who speaks, through which unit
+> per named character: the portrait unit, its unit voice (man, woman, creature), the TTS voice, and why that unit fits the character (no SCV for a named woman, no worker for an officer)
+
+## Q10 Permanent reveals and why
+> every area that stays revealed after its scene: the trigger, the design reason and the line that tells the player; or that every Map Revealer is removed (with Remove Unit, never Remove Unit At Location)
+
+## Q11 Where every wave comes from
+> each wave spawn location and the source the player can see (cave or hole doodad, map edge, nest or gate building, transport); what killing a nest next to a spawn changes
+
+## Q12 After the last scripted wave
+> when the last scripted wave comes, the earliest and the latest plausible victory, and what attacks the player in between
+
+## Q13 Points of interest
+> what there is to find away from the objective route: caches, side objectives, guarded expansions, lore scenes, plateaus, with coordinates; which large areas stay empty and why

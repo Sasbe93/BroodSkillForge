@@ -94,8 +94,11 @@ m.loc('Holding Pens', 112, 37, 123, 48)
 m.loc('Home Nest', HX-4, HY-6, HX+14, HY+9)
 K.free_loc(m, g, 'Compound Gate', CX-10, CY+18, 3, 6)
 K.free_loc(m, g, 'Road Ambush', 64, 62, 3, 6)
-K.free_loc(m, g, 'Ridge Ambush', 92, 48, 3, 6)
 K.free_loc(m, g, 'Hive Front', HX+16, HY-2, 3, 6)
+# things to find off the road (check points_of_interest: empty quarters of the map); payouts are set once the cast exists
+K.find_site(m, g, 'Survey Camp', 10, 44, [(MARINE, 2)], P3, trigger=False)
+K.find_site(m, g, 'Gas Cache', 90, 76, [(FIREBAT, 2)], P3, trigger=False)
+K.find_site(m, g, 'Ash Crag', 44, 16, [(MARINE, 2), (FIREBAT, 1)], P3, trigger=False)
 
 # ---------------- doodads ----------------
 nd, left = K.dress(m, [DIRT, SHALE, BROKEN], [HDIRT], forbid=K.auto_forbid(m, [(HX-12, HY-14, HX+20, HY+14), (CX-14, CY-6, CX+12, CY+20), (110, 34, 126, 50)]),
@@ -110,7 +113,7 @@ CAST = K.Cast(m, 'cr', {
     'Brood Queen Ixa': dict(colour=NAME_COLOURS['red'], portrait=QUEEN,
         voice=dict(voice='en-GB-SoniaNeural', pitch='-10Hz', rate='-4%', fx='aecho=0.6:0.5:40:0.3'),
         profile='captive brood queen; hoarse, furious, proud; hates being helped'),
-    'Doctor Lenn Corvo': dict(colour=NAME_COLOURS['white'], portrait=SCV,
+    'Doctor Lenn Corvo': dict(colour=NAME_COLOURS['white'], portrait=15,   # Civilian: a named scientist is no SCV (check speaker_fit)
         voice=dict(voice='en-US-ChristopherNeural', pitch='+0Hz', rate='+6%', fx='highpass=f=250,lowpass=f=3600'),
         profile='Terran compound scientist on the radio; fast, nervous, self-justifying'),
 })
@@ -138,8 +141,10 @@ m.T([P1], [m.ALWAYS()],
 m.town_ai(P3, 'TMEx', (CX, CY))
 # Terran waves toward the Home Nest while the compound's Command Center stands (Command Center cannot morph: no chain)
 COMPOUND_UP = [m.cond(3, loc=L('Compound Hall'), player=P3, qty=1, unit=CC, cmp=0)]
-K.waves(m, P3, [200, 330, 470, 610, 760, 910], L('Compound Gate'), L('Home Nest'),
-        lambda i: [(MARINE, 3 + min(1, i//2))] + ([(FIREBAT, 2)] if i % 2 else []) + ([(VULTURE, 2)] if i >= 3 else []), extra_conds=COMPOUND_UP)
+# the waves keep coming until the slowest planned finish (Hard 30 min, check pressure_tail) and grow towards the end
+K.waves(m, P3, [200, 330, 470, 610, 760, 910, 1060, 1210, 1360, 1510, 1640], L('Compound Gate'), L('Home Nest'),
+        lambda i: [(MARINE, 3 + min(1, i//2))] + ([(FIREBAT, 2)] if i % 2 else []) + ([(VULTURE, 2)] if i >= 3 else [])
+                  + ([(GOLIATH, 2)] if i >= 7 else []) + ([(TANK, 1)] if i >= 9 else []), extra_conds=COMPOUND_UP)
 # side objective: announced ~2 minutes in, with the ability hint (only a Queen can infest a damaged Command Center)
 m.T([P1], [m.ET(140)],
     m.scene_reveal(L('Outpost'), P1)
@@ -155,8 +160,15 @@ m.T([P1], [m.cond(3, loc=L('Holding Pens'), player=P1, qty=1, unit=QUEEN, cmp=0)
     CAST.say([(IXA, "[emotion: furious; pace: slow] Out. (0.4) *Finally*. Take me home, little ones."),
               (COR, "[emotion: panicked] The specimen is loose! (beat) All units, cut them off on the road!")], L('Holding Pens'))
     + [m.setsw(1), m.setsw(9), m.ping(L('Home Nest'))])
-m.T([P3], [m.SW(1)], [m.create(P3, VULTURE, 3, L('Ridge Ambush')), m.create(P3, MARINE, 4, L('Ridge Ambush')), m.order(P3, ANYUNIT, L('Ridge Ambush'), L('Road Ambush'))])
-m.T([P3], [m.SW(1), m.cond(3, loc=L('Holding Pens'), player=P1, qty=0, unit=QUEEN, cmp=10)], [m.create(P3, MARINE, 4, L('Road Ambush')), m.create(P3, FIREBAT, 2, L('Road Ambush')), m.order(P3, ANYUNIT, L('Road Ambush'), L('Hive Front'))])
+# pursuit: the compound sends vultures and marines out of its gate (while it stands), and the outpost's crew cuts the road
+# (only while the outpost is still Terran: an infested outpost sends nobody) - check spawn_visible / nest_waves
+m.T([P3], [m.SW(1)] + COMPOUND_UP, [m.create(P3, VULTURE, 3, L('Compound Gate')), m.create(P3, MARINE, 4, L('Compound Gate')), m.order(P3, ANYUNIT, L('Compound Gate'), L('Road Ambush'))])
+m.T([P3], [m.SW(1), m.cond(3, loc=L('Holding Pens'), player=P1, qty=0, unit=QUEEN, cmp=10), m.cond(3, loc=L('Outpost'), player=P3, qty=1, unit=CC, cmp=0)],
+    [m.create(P3, MARINE, 4, L('Road Ambush')), m.create(P3, FIREBAT, 2, L('Road Ambush')), m.order(P3, ANYUNIT, L('Road Ambush'), L('Hive Front'))])
+# the find sites pay out (the brood devours what the Terrans left)
+K.site_trigger(m, 'Survey Camp', P1, minerals=100, acts=CAST.say([(SES, "[emotion: cold] A survey camp. (0.3) Consume its stores.")], L('Survey Camp')))
+K.site_trigger(m, 'Gas Cache', P1, gas=100, acts=CAST.say([(SES, "[emotion: interested] Vespene, sealed in their canisters. (0.3) Break them open.")], L('Gas Cache')))
+K.site_trigger(m, 'Ash Crag', P1, minerals=150, acts=CAST.say([(SES, "[emotion: patient] Their drill on the crag. (0.4) The ore it cut is ours now.")], L('Ash Crag')))
 # objective text refresh (switch 9) per (stage, side state)
 SIDE = {'': [m.SW(7, False)], '+': [m.SW(7), m.SW(8, False), m.SW(6, False)], ' - done': [m.SW(8)], ' - failed': [m.SW(6)]}
 for stage, sc in ((0, [m.SW(1, False)]), (1, [m.SW(1)])):

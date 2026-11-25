@@ -97,6 +97,26 @@ that a human playtester rejected.
   there showed the ally's area before the pact; attach vision to the trigger of the story's alliance moment.
 - **D17 Computer AI starts on its hall.** A town script run at the centre of a large box beside the base left the
   workers idle; run it at a location on the town hall from the first second (check 48).
+- **D18 Remove what you reveal, with the action that works.** The t1039 map ('Brine Errand') showed two areas
+  revealed for the whole mission: ten Map Revealers at 'North Gate' and 'East Gate' were "removed" with 'Remove Unit
+  At Location', which never affects a Map Revealer (revealers are never inside a location). The builder library itself
+  used that action. Use 'Remove Unit' (Map Revealer, owner); a reveal that stays needs a reason and a line the player
+  hears (`REVEAL_PERMANENT`; check 61). Show the attack while the revealer stands, and pause rarely.
+- **D19 Pressure until the end, from places the player can see.** The same map sent its last wave at 15 minutes while
+  the victory needed a long walk home, and its waves appeared from empty desert. Keep something attacking until the
+  victory can fire (check 62), spawn at a nest, a cave, the map edge or from a transport and name it (`WAVE_SOURCE`;
+  check 58); a wave beside a nest stops when the nest dies. Rescue and reach waves must threaten the route, and guard
+  packs the player can walk around are no encounter (check 51).
+- **D20 The map is a place, not a pattern.** One doodad mix everywhere, wrecks with no story (41 % of all doodads),
+  and empty quarters and plateaus made the map dull: give each area its own look, wrecks only with `WRECKAGE_WHY`, and
+  something to find in most areas (checks 63, 64). Never copy an enemy base from an example or an earlier map
+  (check 67).
+- **D21 The voice fits the person.** A named woman talked through the SCV portrait. Pick a portrait unit whose voice
+  matches the character, write `Gender:` and `Unit:` in the design note, and never a worker for a named character
+  (check 65). A base mission can be lost by losing the base, armed once the first building stands (check 66).
+- **C15 The self-review is evidence, not advertising.** The t1039 self-review admitted that later waves "carried the
+  action count over the band": content added for a metric is forbidden, and the gate refuses such answers. Claims the
+  check data contradicts FAIL (check 68). State the difficulty mechanism or say honestly that there is one difficulty.
 - **D7 Destroy targets can morph.** A Hatchery that becomes a Lair is not destroyed; count the whole chain
   (`m.target_gone` / `m.target_stands` + `m.T_each`). Side objectives vary; at most one destroy side objective
   per mission.

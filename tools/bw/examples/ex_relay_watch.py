@@ -88,11 +88,17 @@ for name, rx, ry in RELAYS:
 K.scatter(m, g, GOLIATH, 3, 22, 86, P8, 1.0)
 m.loc('Western Canyon', 18, 82, 28, 92)
 # two Protoss patrols between the base and the canyon
-K.scatter(m, g, ZEALOT, 2, 21, 60, P2, 0.8); K.scatter(m, g, DRAGOON, 1, 23, 61, P2, 0.5); K.scatter(m, g, DRAGOON, 2, 21, 75, P2, 0.8)
+# (open canyon floor: each patrol charges the path when the player passes instead of waiting to be walked around;
+# check objective_paths, K.route_guard)
+for k, (near, grp_) in enumerate([((22, 60), [(ZEALOT, 2), (DRAGOON, 1)]), ((21, 75), [(DRAGOON, 2)])]):
+    print('guard pack', near, K.route_guard(m, g, P2, grp_, (HX+8, HY), (22, 86), near, f'Canyon Patrol {k+1}'))
+# the forward gateway north of the centre: the north waves warp in there (check spawn_visible: a visible source)
+FWD = TT.put(PYLON, 95, 18, 4); FGW = TT.put(GATEWAY, 92, 17, 4)
+m.loc('Forward Gateway', FGW[0]-3, FGW[1]-3, FGW[0]+8, FGW[1]+7)
 
 # ---------------- locations ----------------
 m.loc('Home Base', HX-4, HY-8, HX+20, HY+10)
-K.free_loc(m, g, 'North Gate', 92, 22, 3, 6)
+K.free_loc(m, g, 'North Gate', 93, 22, 3, 6)   # in front of the forward gateway
 K.free_loc(m, g, 'East Gate', 92, 46, 3, 6)
 K.free_loc(m, g, 'South Gate', 92, 74, 3, 6)
 
@@ -103,7 +109,7 @@ print('doodads', nd, 'seams left', left)
 
 # ---------------- cast ----------------
 CAST = K.Cast(m, 'rw', {
-    'Major Ines Calder': dict(colour=NAME_COLOURS['yellow'], portrait=MARINE,
+    'Major Ines Calder': dict(colour=NAME_COLOURS['yellow'], portrait=11,   # Dropship pilot: a woman's unit voice (check speaker_fit)
         voice=dict(voice='en-GB-LibbyNeural', pitch='-4Hz', rate='+2%', fx='highpass=f=200,lowpass=f=4000,acompressor'),
         profile='signal corps major; brisk, practical, counts in minutes'),
     'Technician Obi Varga': dict(colour=NAME_COLOURS['white'], portrait=SCV,
@@ -146,12 +152,16 @@ ALL = [m.SW(1), m.SW(2), m.SW(3)]
 m.T([P1], ALL, CAST.say([(CAL, "[emotion: firm] All three. (0.3) Now we *hold* them until the clock runs out.")], L('Centre Relay')) + [m.setsw(4), m.setsw(9)])
 # waves: every ~100 s, three directions, each at its own relay; north and centre only while the Protoss main stands
 MAIN_UP = [m.cond(3, loc=L('Templar Hall'), player=P2, qty=1, unit=NEXUS, cmp=0)]
-grp = lambda i: [(ZEALOT, 2 + min(2, i)), (DRAGOON, 1 + min(3, i))]   # every round of waves is larger (wave_variety)
-K.waves(m, P2, [170, 470, 770, 1070], L('North Gate'), L('North Relay'), grp, extra_conds=MAIN_UP)
-K.waves(m, P2, [270, 570, 870, 1140], L('East Gate'), L('Centre Relay'), grp, extra_conds=MAIN_UP)
-# the south column is the templar's field army marching in from beyond the eastern edge: it does not depend on the
+# every wave has its own mix and the rounds grow (check wave_variety: clusters and growth in the last third)
+NORTH_W = [[(ZEALOT, 3)], [(DRAGOON, 3), (ZEALOT, 1)], [(ZEALOT, 4), (HT, 1)], [(DRAGOON, 4), (ZEALOT, 4), (ARCHON, 1)]]
+EAST_W = [[(DRAGOON, 2), (ZEALOT, 1)], [(ZEALOT, 5)], [(DRAGOON, 3), (REAVER, 1)], [(ZEALOT, 4), (DRAGOON, 4), (HT, 2)]]
+SOUTH_W = [[(ZEALOT, 2), (DRAGOON, 2)], [(HT, 2), (ZEALOT, 3)], [(ARCHON, 2), (DRAGOON, 3)]]
+FWD_UP = [m.cond(3, loc=L('Forward Gateway'), player=P2, qty=1, unit=GATEWAY, cmp=0)]
+K.waves(m, P2, [170, 470, 770, 1070], L('North Gate'), L('North Relay'), lambda i: NORTH_W[i], extra_conds=MAIN_UP + FWD_UP)
+K.waves(m, P2, [270, 570, 870, 1140], L('East Gate'), L('Centre Relay'), lambda i: EAST_W[i], extra_conds=MAIN_UP)
+# the south column is the templar's field army marching out of a cave mouth in the south-eastern cliffs: it does not depend on the
 # Templar Hall, so breaking the hall early never ends all pressure on the relays (check enemy_base_pressure)
-K.waves(m, P2, [370, 670, 970], L('South Gate'), L('South Relay'), grp)
+K.waves(m, P2, [370, 670, 970], L('South Gate'), L('South Relay'), lambda i: SOUTH_W[i])
 m.T([P1], [m.ET(600)], CAST.say([(ASH, "[emotion: contemptuous] Still here? (0.3) Then the relays will be your graves.")], L('Home Base')))
 # side objective: the stranded crew (pointed out ~3 minutes in); rescued by the engine when reached
 m.T([P1], [m.ET(180)],

@@ -76,7 +76,10 @@ def encounters(path, threats, ambs=(), rect=None, lname=None, threat_r=THREAT_R,
         if not r or not path: continue
         x0,y0,x1,y1=r[0]/32,r[1]/32,r[2]/32,r[3]/32
         near=[i for i,(x,y) in enumerate(path) if x0-ambush_r<=x<=x1+ambush_r and y0-ambush_r<=y<=y1+ambush_r]
-        if near: hits.append((near[0], f"triggered attack at '{lname(l) if lname else l}'"))
+        # the attack meets the path where the path passes closest to the location's centre, not where the widened
+        # rectangle first touches it (t1040: two triggered attacks 25 tiles apart merged into one encounter)
+        cx,cy=(x0+x1)/2,(y0+y1)/2
+        if near: hits.append((min(near,key=lambda i:math.hypot(path[i][0]-cx,path[i][1]-cy)), f"triggered attack at '{lname(l) if lname else l}'"))
     hits.sort(); enc=[]
     for i,what in hits:
         if enc and i-enc[-1][0][-1]<=gap: enc[-1][0].append(i); enc[-1][1].append(what)
@@ -202,6 +205,7 @@ def objective_texts(v):
             # a later update may list several bullets, possibly with Optional: on the same line
             parts=re.split(r'(?i)(?:\n|;|\s{2,})(?=\s*(?:[-*]|optional\s*:))', raw)
             for line in parts or [raw]:
+                opt=bool(re.match(r'(?i)^\s*(?:[-*]\s*)?optional\s*:',line))
                 t=re.sub(r'(?i)^\s*(?:[-*]|optional\s*:)\s*','',line).strip()
                 t=re.sub(r'(?i)^\s*optional\s*:\s*','',t).strip()
                 # status marks can sit anywhere, e.g. 'Survive ... (12 minutes). - done The Command Center must stand.'
@@ -211,6 +215,9 @@ def objective_texts(v):
                 t=re.sub(r'(?i)^objectives?\s*:\s*','',t).strip()
                 if not t or re.match(r'^(objectives?|optional)\s*:?\s*$',t,re.I): continue
                 key=t.lower()
+                # the 'Optional:' prefix is stripped from the text; remember it (t1040: optional objectives were
+                # treated as required because only the word inside the text was looked at)
+                if opt: v.optional_texts=getattr(v,'optional_texts',set())|{key}
                 if key not in seen: seen.append(key); out.append(t)
     return out
 
@@ -265,7 +272,7 @@ def detect_objectives(v):
     used_types=set()
     for text in texts:
         typ=classify(text)
-        optional=bool(re.search(r'\boptional\b',text,re.I))
+        optional=bool(re.search(r'\boptional\b',text,re.I)) or text.lower() in getattr(v,'optional_texts',set())
         rec={'name':text,'type':typ,'optional':optional,'paths':[],'timer':None,'waves':[],'notes':[]}
         if typ=='rescue':
             # target unit: victory Bring, or a rescuable/pre-placed special unit named in the text

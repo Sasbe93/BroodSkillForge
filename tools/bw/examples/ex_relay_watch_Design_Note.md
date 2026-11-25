@@ -39,9 +39,14 @@ START_SETUP: build-up :: a thin landing: Command Center, one Barracks, one Suppl
 
 ## Objective paths
 OBJECTIVE_PATHS: Capture all three relay stations :: base (14,47) along the north road to the North Relay (58,14), about 60 tiles; across the centre to the mesa relay (64,48), about 55 tiles up one of two ramps; along the south road to the South Relay (56,82), about 60 tiles :: each relay: a photon cannon on a pylon, two zealots and a dragoon; Protoss waves to every relay from t=170 s :: three pickets to break in three directions while the clock runs and waves arrive
-OBJECTIVE_PATHS: Hold out at all three relays until the uplink completes :: Protoss waves from the North Gate (92,22), the East Gate (92,46) and the South Gate (92,74), each to its own relay, about 35-40 tiles :: eleven waves at t=170, 270, 370 s and then every 100 s by turns, rising in size, while the Protoss main stands :: three relays far apart, attacked by turns from three directions; the player cannot sit in one choke
+OBJECTIVE_PATHS: Hold out at all three relays until the uplink completes :: Protoss waves from the North Gate (93,22) in front of a forward gateway, the East Gate (92,46) and the South Gate (92,74), each to its own relay, about 35-40 tiles :: eleven waves at t=170, 270, 370 s and then every 100 s by turns, each with its own mix (zealots, dragoons, high templar, archons, a reaver), rising in size, while the Protoss main stands :: three relays far apart, attacked by turns from three directions; the player cannot sit in one choke
 OBJECTIVE_PATHS: The Command Center must stand :: the expansion AI's own attacks along the centre :: town AI attacks on top of the scripted waves :: the base is thin at the start
-OBJECTIVE_PATHS: Find the stranded Goliath crew in the Western Canyon :: base to the canyon (22,86), about 45 tiles past the south road :: two Protoss patrols (two zealots and a dragoon at 21,60, two dragoons at the canyon mouth 21,75), the South Relay picket and the south waves nearby :: a detour while the south relay is contested
+OBJECTIVE_PATHS: Find the stranded Goliath crew in the Western Canyon :: base to the canyon (22,86), about 45 tiles past the south road :: two Protoss patrols (two zealots and a dragoon at 22,60, two dragoons at the canyon mouth 21,75) that charge the path when the player passes (open canyon floor: waiting there they could be walked around), the South Relay picket and the south waves nearby :: a detour while the south relay is contested
+
+## Wave sources
+WAVE_SOURCE: North Gate :: building :: a forward gateway and pylon north of the centre; the north waves warp in there and stop when the gateway or the Templar Hall falls
+WAVE_SOURCE: East Gate :: building :: the Templar Hall's gateways and cannons; the centre waves walk out of the main and stop when its Nexus falls
+WAVE_SOURCE: South Gate :: cave :: a cave mouth in the south-eastern cliffs; the templar's field army marches out of it
 
 ## AI
 - P2 runs the expansion town AI (PMEx) on its Nexus from the first second; two free expansion sites (north-east, south-east) give it room to expand.
@@ -78,6 +83,8 @@ PHASES: base, expand, combat, hold
 - Voice: clipped, mid
 - Tone: firm
 - Moments: "clear the pickets", "now we hold them"
+- Gender: female
+- Unit: Dropship pilot portrait: the signal corps major coordinates the relays from her dropship
 
 ### Technician Obi Varga
 - Trait: chatty, nervous
@@ -86,6 +93,8 @@ PHASES: base, expand, combat, hold
 - Voice: fast, light
 - Tone: anxious, then elated
 - Moments: starts the clock, cheers every relay, "everyone heard us"
+- Gender: male
+- Unit: SCV: the uplink engineer repairs the relays from his own SCV
 
 ### Templar Ashai
 - Trait: cold, formal
@@ -94,6 +103,8 @@ PHASES: base, expand, combat, hold
 - Voice: deep, slow
 - Tone: contemptuous
 - Moments: "you will not speak across this world", taunts at ten minutes
+- Gender: male
+- Unit: Zealot: the Protoss commander talks through the Zealot portrait
 
 ## Difficulty
 Three pickets, eleven rising waves from three directions (north and centre fed by the Templar Hall, the south column independent of it), an expanding town AI. Start resources 500/200.
@@ -108,7 +119,7 @@ OBJECTIVE_SHORTCUTS: Find the stranded Goliath crew in the Western Canyon :: lif
 
 ## Pressure sources
 North and centre waves run only while the Templar Hall stands (it visibly feeds them), and so does the town AI. The
-south column is the templar's field army marching in from beyond the eastern edge: it keeps coming when the hall
+south column is the templar's field army marching out of a cave mouth in the south-eastern cliffs: it keeps coming when the hall
 falls, so breaking the hall early never ends the pressure on the relays.
 
 ## Tech level

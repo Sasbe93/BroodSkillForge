@@ -45,8 +45,9 @@ two threat sources.
 TARGET_DURATION: 10 :: Easy 14 / Hard 8 :: Destroy the Hatchery on the ridge=6; Reach the survey squad=4
 
 ## Objective paths
-OBJECTIVE_PATHS: Destroy the Hatchery on the ridge :: start to the ridge hatchery, about 100 tiles / 33 s at Marine speed (Fastest) :: two zergling packs on the ridge road (around 36,46 and 60,22) plus the ridge gate held by Sunken Colonies, zerglings and hydralisks (three path encounters); scripted waves leave Ridge Gate for Outpost Front every 160 s from t=240 s, first arrival about t=256 s, from the north-east :: the player has to fight two packs, then push two ramps and the gate, while the hatchery still feeds those waves
-OBJECTIVE_PATHS: Reach the survey squad in the eastern ravine :: start to Ravine Camp, 77 tiles / 26 s at Marine speed (Fastest) :: two zergling packs on the southern track (around 46,82 and 66,82), two threat encounters, well clear of the camp; two hydralisk pickets above the track cover the air line :: the player has to fight through both packs to reach the squad; the camp itself is not under fire
+OBJECTIVE_PATHS: Destroy the Hatchery on the ridge :: start to the ridge hatchery, about 100 tiles / 33 s at Marine speed (Fastest) :: two zergling packs that charge the ridge road when the player passes (around 36,46 and 60,22; the road is open ground, a waiting pack could be walked around) plus the ridge gate held by Sunken Colonies, zerglings and hydralisks (three path encounters); scripted waves leave Ridge Gate for Outpost Front every 160 s from t=240 s, first arrival about t=256 s, from the north-east :: the player has to fight two packs, then push two ramps and the gate, while the hatchery still feeds those waves
+OBJECTIVE_PATHS: Reach the survey squad in the eastern ravine :: start to Ravine Camp, 77 tiles / 26 s at Marine speed (Fastest) :: two zergling packs that charge the southern track when the player passes (around 46,82 and 66,82), two threat encounters, well clear of the camp; two hydralisk pickets above the track cover the air line :: the player has to fight through both packs to reach the squad; the camp itself is not under fire
+WAVE_SOURCE: Ridge Gate :: building :: the waves walk out of the ridge town past its hatchery and sunken colonies; they stop when the hatchery dies
 
 ## Shortcuts
 Checked from what the player can field in this chapter (TECH_LEVEL early: Barracks tier, no Factory or Starport, so no
@@ -92,6 +93,8 @@ PHASES: base, explore, combat
 - Voice: low, even alto over a field radio
 - Tone: serious
 - Moments: briefing order, welcomes the squad back, the hatchery falls
+- Gender: female
+- Unit: Dropship pilot portrait: she runs the outpost from the command dropship overhead, so she talks through the Dropship
 
 ### Sergeant Okafor
 - Trait: warm, unflappable
@@ -100,6 +103,8 @@ PHASES: base, explore, combat
 - Voice: rough baritone, a smile in it
 - Tone: funny
 - Moments: "nobody panic", hands over the depot and bunker
+- Gender: male
+- Unit: Firebat: he leads the survey squad in a firebat suit and talks through the Firebat portrait
 
 ## Difficulty
 Waves of 2-4 zerglings (later 2 hydralisks) every ~160 s, only while the hatchery stands. Start resources 300/100.

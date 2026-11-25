@@ -9,7 +9,7 @@ start, enemy, story and rewards.
 What it demonstrates
   start       established (a mining station held for months): START_SETUP established + START_DEFENSE_WHY for the bunkers
   objective   survive until the evacuation fleet arrives: a visible countdown, victory at 0, defeat if no Command Center stands in the station
-  paths       waves from three directions (north valley, east pass, south sand caves), each direction three or more times
+  paths       waves from three directions (north valley, east pass, the southern dunes beyond the map edge), each direction three or more times
               within the timer; every direction is fed by a real producing hive cluster and stops when it falls
   enemy       one Zerg brood with a main and an expansion, both running their town AI from the first second
   side        none: a mission does not need a side objective
@@ -93,14 +93,20 @@ g = K.Grid(m)
 m.loc('Station', HX-6, HY-10, HX+22, HY+14)
 K.free_loc(m, g, 'North Gate', NX-1, NY+13, 3, 6)   # at the mouth of the hive, beside its sunkens: waves come from somewhere
 K.free_loc(m, g, 'East Pass', EX-12, EY+8, 3, 6)
-K.free_loc(m, g, 'Sand Caves', 34, 88, 3, 6)
+# the south-west waves need a source the player can see (check spawn_visible): the brood comes up out of the deep dunes
+# beyond the southern map edge (the desert cave doodads need a cliff, and the dunes there have none)
+K.free_loc(m, g, 'South Dunes', 34, H - 3, 3, 4)
+# five places worth leaving the station for (check points_of_interest: empty areas, the bare plateau)
+SITES = [('Old Drill', 25, 45, [(HYDRA, 2)]), ('Ore Cache', 88, 76, [(ZERGLING, 4)]), ('Gas Tanks', 88, 18, [(HYDRA, 2), (ZERGLING, 2)]),
+         ('Relay Mast', 12, 78, [(ZERGLING, 3)]), ('Prospector Camp', 108, 82, [(ZERGLING, 4)])]
+for name, x, y, grd in SITES: print('site', name, K.find_site(m, g, name, x, y, grd, P2, trigger=False))
 K.free_loc(m, g, 'Station Front N', HX+3, HY-18, 3, 6)
 K.free_loc(m, g, 'Station Front E', HX+24, HY+2, 3, 6)
 K.free_loc(m, g, 'Station Front S', HX+2, HY+20, 3, 6)
 
 # ---------------- doodads ----------------
 nd, left = K.dress(m, [DIRT, DMUD, DUNES, ROCKY], [HDIRT], forbid=K.auto_forbid(m, [(HX-14, HY-16, HX+26, HY+20), (NX-14, NY-6, NX+14, NY+18), (EX-14, EY-8, EX+12, EY+14)]),
-                   counts=(110, 8, 90), seed=61)
+                   counts=(110, 8, 90), seed=64)
 print('doodads', nd, 'seams left', left)
 
 # ---------------- cast ----------------
@@ -108,7 +114,7 @@ CAST = K.Cast(m, 'll', {
     'Overseer Bram Kell': dict(colour=NAME_COLOURS['white'], portrait=SCV,
         voice=dict(voice='en-US-ChristopherNeural', pitch='-6Hz', rate='-4%', fx='highpass=f=200,lowpass=f=4000,acompressor'),
         profile='mining station overseer; gruff, slow baritone; counts everything, hates waste'),
-    'Lieutenant Mara Oduya': dict(colour=NAME_COLOURS['yellow'], portrait=MARINE,
+    'Lieutenant Mara Oduya': dict(colour=NAME_COLOURS['yellow'], portrait=34,   # Medic: a woman's unit voice (check speaker_fit)
         voice=dict(voice='en-GB-LibbyNeural', pitch='-2Hz', rate='+4%', fx='highpass=f=250,lowpass=f=3800,acompressor'),
         profile='garrison lieutenant; clipped, fast, confident; jokes only when things are bad'),
 })
@@ -135,7 +141,13 @@ def grp(base):
     return lambda i: [(ZERGLING, 4)] + [(HYDRA, min(4, 1+i))] + ([(ULTRA, 1)] if i >= 3 else [])
 K.waves(m, P2, [100, 280, 460, 640, 800], L('North Gate'), L('Station'), grp('n'), alts=NORTH, switch0=120)
 K.waves(m, P2, [190, 400, 610, 820], L('East Pass'), L('Station'), grp('e'), alts=EAST, switch0=130)
-K.waves(m, P2, [330, 560, 760], L('Sand Caves'), L('Station'), lambda i: [(ZERGLING, 4), (ZERGLING, 4)] + ([(HYDRA, 3)] if i else []), alts=EAST, switch0=140)
+K.waves(m, P2, [330, 560, 760], L('South Dunes'), L('Station'), lambda i: [(ZERGLING, 4), (ZERGLING, 4)] + ([(HYDRA, 3)] if i else []), alts=EAST, switch0=140)
+# the find sites: what the miners left behind
+K.site_trigger(m, 'Old Drill', P1, minerals=150, acts=CAST.say([(KELL, "[emotion: gruff] Our old drill on the mesa. (0.3) Somebody left a full ore bin up there.")], L('Old Drill')))
+K.site_trigger(m, 'Ore Cache', P1, minerals=100, acts=CAST.say([(KELL, "[emotion: counting] Ore sacks from the east shaft. (0.3) A hundred more. I counted.")], L('Ore Cache')))
+K.site_trigger(m, 'Gas Tanks', P1, gas=100, acts=CAST.say([(ODU, "[emotion: clipped] Vespene tanks right under the brood's nose. (0.3) Hauling them home.")], L('Gas Tanks')))
+K.site_trigger(m, 'Relay Mast', P1, gas=75, acts=CAST.say([(ODU, "[emotion: dry] The old relay mast still has fuel cells. (0.3) Taking them.")], L('Relay Mast')))
+K.site_trigger(m, 'Prospector Camp', P1, minerals=100, acts=CAST.say([(KELL, "[emotion: grim] Prospector camp. Nobody home. (0.4) Their ore comes with us.")], L('Prospector Camp')))
 # mid-way morale line (pure story, no objective change)
 m.T([P1], [m.ET(450)], CAST.say([(KELL, "[emotion: weary] Halfway. (0.4) Seven and a half minutes, people. Count them with me.")], L('Station')))
 # victory at countdown 0, defeat when no Command Center stands in the station (Bring at 'Station': a Command Center

@@ -81,6 +81,14 @@ A request for "a mission", "a random mission" or "a map with a story" is a campa
    (`OBJECTIVE_SHORTCUTS:` / `SHORTCUT_OK:`). Give attacks at least two independent sources, so killing one nearby base
    that is not the objective never ends all pressure (`PRESSURE_SINGLE_OK:` only by design). Restrict the tech tree to
    the chapter (`missionkit.tech_level`, `TECH_LEVEL:` line). Predelivery checks 52-54.
+3b. **Map content, waves and scenes (review t1040, `docs/bw-mission-rules.md`).** Keep pressure until the mission can
+   end (check 62); give every wave a visible source and name it (`WAVE_SOURCE:`; waves beside a nest stop when it
+   dies; check 58); guards the player can walk around are no encounter (`missionkit.route_guard` on open ground,
+   check 51); remove every Map Revealer with 'Remove Unit', never '... At Location' (check 61); few pauses; a portrait
+   that fits each speaker (`Gender:` / `Unit:`, check 65); each area its own doodad mix, wrecks only with a reason, and
+   something to find in most areas (`missionkit.find_site`; checks 63-64); a base-loss defeat armed after the first
+   building (check 66); bases built for this map (check 67). The self-review answers Q1-Q13 and must match the check
+   data (check 68); never add content to reach a metric.
 4. **Build on an example (structure only):** pick one of the BW example missions (`docs/bw-example-missions.md`:
    `tools/bw/example_mission.py` and `tools/bw/examples/`, every complexity level and mission type) and copy its
    STRUCTURE only: the build pipeline, the design-note sections and the trigger, voice and check conventions. Never copy

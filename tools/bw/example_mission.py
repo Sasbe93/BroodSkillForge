@@ -122,16 +122,18 @@ K.scatter(m, g, MARINE, 3, RX, RY+1, P8, 1.2); K.scatter(m, g, 32, 1, RX+1, RY+2
 m.loc('Ravine Camp', RX-6, RY-6, RX+8, RY+6)
 # two brood scout packs on the southern track to the ravine, far from the camp (rescue-scene range is 8 tiles):
 # the optional reach has to be a real path, not an empty walk
-K.scatter(m, g, ZERGLING, 4, 46, 82, P2, 1.5)
-K.scatter(m, g, ZERGLING, 4, 66, 82, P2, 1.5)
+# The track is open ground: a pack standing beside it could simply be walked around (check objective_paths does not count
+# a pack passed with a detour of at most 20 %), so each pack charges the track when the player passes (K.route_guard).
+for k, near in enumerate([(46, 82), (66, 82)]):
+    print('guard pack', near, K.route_guard(m, g, P2, [(ZERGLING, 4)], (HX+8, HY), (RX, RY), near, f'Track {k+1}'))
 # hydralisk pickets above the track, on the straight line from the outpost to the camp: a lifted Barracks flown to the
 # ravine (land, train a marine there) meets the same two fights as the walk (check objective_shortcuts)
 K.scatter(m, g, HYDRA, 2, 48, 73, P2, 1.0)
 K.scatter(m, g, HYDRA, 2, 70, 78, P2, 1.0)
 # two more scout packs on the ridge road, so the main destroy path has three encounters
 # (the two packs plus the ridge gate) for a 6-minute budget of the hatchery objective
-K.scatter(m, g, ZERGLING, 4, 36, 46, P2, 1.5)
-K.scatter(m, g, ZERGLING, 4, 60, 22, P2, 1.5)
+for k, near in enumerate([(36, 46), (60, 22)]):
+    print('guard pack', near, K.route_guard(m, g, P2, [(ZERGLING, 4)], (HX+8, HY), (EX, EY), near, f'Road {k+1}'))
 
 # ---------------- locations ----------------
 m.loc('Outpost', HX-4, HY-10, HX+24, HY+12)
@@ -150,7 +152,7 @@ g = K.Grid(m)
 
 # ---------------- cast (VO markup v1 on every line) ----------------
 CAST = K.Cast(m, 'ex', {
-    'Captain Ilse Varn': dict(colour=NAME_COLOURS['white'], portrait=MARINE,
+    'Captain Ilse Varn': dict(colour=NAME_COLOURS['white'], portrait=11,   # Dropship pilot: a woman's unit voice (check speaker_fit)
         voice=dict(voice='en-GB-SoniaNeural', pitch='-6Hz', rate='-2%', fx='highpass=f=200,lowpass=f=4200,acompressor'),
         profile='outpost commander over a field radio; low, even alto; tired, precise, never raises her voice'),
     'Sergeant Okafor': dict(colour=NAME_COLOURS['yellow'], portrait=32,
@@ -200,9 +202,11 @@ m.T([P1], [m.ET(121), m.SW(5, False), m.cond(2, player=P8, qty=0, unit=MEN, cmp=
 # small waves from the enemy base, only while its hatchery stands (the base visibly feeds the pressure)
 # The town AI morphs the hatchery into a Lair (later a Hive): every condition on the target covers the whole morph chain
 # (sclib MORPH_CHAIN; target_stands/target_gone; check destroy_target_morph_chain).
+# compositions change from wave to wave and grow in the last third (check wave_variety: clusters and growth)
+WAVES = [[(ZERGLING, 3)], [(ZERGLING, 2), (HYDRA, 1)], [(HYDRA, 3)], [(ZERGLING, 6)],
+         [(ZERGLING, 2), (HYDRA, 3)], [(ZERGLING, 4), (HYDRA, 2)], [(HYDRA, 5), (ZERGLING, 1)], [(ZERGLING, 8), (HYDRA, 3)]]
 for i, t in enumerate(range(240, 1500, 160)):
-    n = 2 + min(2, i//2)
-    acts = [m.create(P2, ZERGLING, n, L('Ridge Gate'))] + ([m.create(P2, HYDRA, 2, L('Ridge Gate'))] if i >= 2 else []) + [m.order(P2, ANYUNIT, L('Ridge Gate'), L('Outpost Front'))]
+    acts = [m.create(P2, u, n, L('Ridge Gate')) for u, n in WAVES[i]] + [m.order(P2, ANYUNIT, L('Ridge Gate'), L('Outpost Front'))]
     m.T_each([P2], [m.ET(t)], m.target_stands(P2, HATCH, L('Ridge Hall')), acts, switch=120+i)   # one copy per chain type, runs once
 # victory / defeat
 m.T([P1], m.target_gone(P2, HATCH, L('Ridge Hall')),

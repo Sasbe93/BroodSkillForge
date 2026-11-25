@@ -34,7 +34,7 @@ Robustness: a crashing sub-check is a FAIL with its error and the remaining chec
 24 core abilities: every available unit/building (placed or buildable) has its core spells enabled and researched or researchable (core_tech.py)
 23 every armed unit (placed, buildable or customised, heroes included) deals >0 base damage; UNIx weapon table is by WEAPON id; UNIS/UNIx consistent (unit_damage.py)
 25 every pre-placed Refinery/Extractor/Assimilator has a same-owner town hall within 12 tiles, unless listed in <map>.gas_ok.json {"sites":[{"pos":[tx,ty],"reason":"..."}]}
-28 every Map Revealer created by trigger is removed later (Remove/Kill Unit [at Location] of Map Revealer) unless a Comment in that trigger says REVEAL_PERMANENT_OK
+28 every Map Revealer created by trigger is removed later with Remove Unit / Kill Unit of Map Revealer ('... At Location' never affects a Map Revealer, t1040) unless a Comment in that trigger says REVEAL_PERMANENT_OK (check 61 also asks for the design-note reason)
 29 WARN: enemy-base mineral fields (within 12 tiles of a computer town hall) above 4000
 30 side-quest timing: the first optional-objective announcement (Display Text/Transmission/Set Mission
    Objectives containing 'OPTIONAL', not '...complete') fires >= 60 s after the intro end (first Set Mission Objectives,
@@ -122,6 +122,21 @@ Robustness: a crashing sub-check is a FAIL with its error and the remaining chec
    dead content; FAIL when they create enemy units (waves), WARN otherwise. Dead triggers are also left out of
    wave_variety, quality_metrics, path_tool waves and objective_paths, so they cannot inflate a metric
    (check 52 also FAILs a defeat on 'Command(P1, <liftable building>) == 0' anywhere with ground-only waves: lift off)
+   58 also (t1040): waves differing by one or two units are one group (need max(3, waves/5) groups), the finale must not
+   shrink; spawn_visible (every wave spawn has a building, cave/hole doodad, map edge or transport and a WAVE_SOURCE line)
+   and nest_waves (waves beside an enemy hall stop when it falls; NEST_WAVES_OK)
+Review t1040 ('Brine Errand'); thresholds are uncalibrated guesses, see docs/bw-mission-rules.md:
+61 scene_camera (check_scene_camera.py): reveal_removed (Remove Unit, not '... At Location'), permanent_reveal (REVEAL_PERMANENT
+   with a reason and a line the player hears), reveal_conflict, spawn_after_reveal, pause_frequency (PAUSE_OK)
+62 pressure_tail (check_pressure_tail.py): pressure lasts until the victory can fire (PRESSURE_TAIL_OK)
+63 doodad_variety (check_doodad_variety.py): region_sameness, region_dominant, wreckage_reason (WRECKAGE_WHY)
+64 points_of_interest (check_points_of_interest.py): empty_regions, empty_plateaus (EMPTY_AREA_OK)
+65 speaker_fit (check_speaker_fit.py): portrait unit, unit voice, TTS voice and the character's Gender/Unit agree
+66 base_defeat (check_base_defeat.py): base missions have a base-loss defeat or NO_BASE_DEFEAT, never a defeat at t=0
+67 base_copy (check_base_copy.py): enemy bases are not copied from examples or earlier outputs (BASE_COPY_OK)
+68 review_claims (check_review_claims.py): the self-review's claims match the check data (pressure, difficulty, guards)
+   quality_metrics (t1040): Map Revealers / Scanner Sweeps are no spawns, Wait-0 hyper triggers no actions, orders that
+   cannot move anything no orders
 """
 DBG=0
 import sys,os,struct,json,re,subprocess,tempfile
@@ -562,7 +577,8 @@ def run(path,R=None):
         else: orph.append((IDS.get(g['id'],g['id']),f"P{g['owner']+1}",tx,ty))
     res(not orph,f'gas buildings have a same-owner town hall within 12 tiles (else <map>.gas_ok.json with reason) {orph or ""}')
     # 28 temporary reveals: every trigger-created Map Revealer (44, unit 101) needs a later removal
-    # (22 Kill Unit / 24 Remove Unit anywhere, 23/25 at the same location or Anywhere=64) for that player; Comment with REVEAL_PERMANENT_OK exempts.
+    # (22 Kill Unit / 24 Remove Unit) for that player. 23/25 (Kill/Remove Unit At Location) never affect a Map Revealer: Map Revealers
+    # do not exist inside locations (staredit.net wiki 'Quirks and nuances'; review t1040, Brine Errand). REVEAL_PERMANENT_OK exempts.
     def grp(x,pl): g=struct.unpack_from('<I',x,16)[0]; return set(pl) if g==13 else set(range(8)) if g in (17,) else {g}
     cr=[];rm=[]
     for ti,(c,a2,pl) in enumerate(trigs):
@@ -573,7 +589,8 @@ def run(path,R=None):
     left=[];permok=[]
     for ti,i,g,l,perm in cr:
         if perm: permok.append(f'trig{ti} {locname(l)}'); continue
-        if not any(g&g2 and (k in (22,24) or l2 in (l,64)) and (t2,i2)!=(ti,i) for t2,i2,g2,k,l2 in rm): left.append(f'trig{ti} P{min(g)+1} {locname(l)}')
+        if not any(g&g2 and k in (22,24) and (t2,i2)!=(ti,i) for t2,i2,g2,k,l2 in rm):
+            left.append(f'trig{ti} P{min(g)+1} {locname(l)}'+(' (only Remove/Kill Unit At Location, which never affects a Map Revealer)' if any(g&g2 and k in (23,25) for t2,i2,g2,k,l2 in rm) else ''))
     for o in permok: R.append('OK   permanent reveal (REVEAL_PERMANENT_OK) '+o)
     res(not left,f'trigger-created Map Revealers are removed again ({len(cr)} created) {left[:8] or ""}'+(f' ...{len(left)} total' if len(left)>8 else ''))
     # 29 enemy mineral fields: WARN above 4000
@@ -686,6 +703,16 @@ def run_safe(path):
     R+=_guard(R,'58 wave variety',lambda: check_wave_variety.run(path),[])
     import check_check_gaming
     R+=_guard(R,'59 check gaming',lambda: check_check_gaming.run(path),[])
+    # review t1040 (Brine Errand): checks 61-68
+    import check_scene_camera, check_pressure_tail, check_doodad_variety, check_points_of_interest, check_speaker_fit, check_base_defeat, check_base_copy, check_review_claims
+    R+=_guard(R,'61 scene camera (reveals, event cameras, pauses)',lambda: check_scene_camera.run(path),[])
+    R+=_guard(R,'62 pressure tail',lambda: check_pressure_tail.run(path),[])
+    R+=_guard(R,'63 doodad variety',lambda: check_doodad_variety.run(path),[])
+    R+=_guard(R,'64 points of interest',lambda: check_points_of_interest.run(path),[])
+    R+=_guard(R,'65 speaker fit',lambda: check_speaker_fit.run(path),[])
+    R+=_guard(R,'66 base defeat',lambda: check_base_defeat.run(path),[])
+    R+=_guard(R,'67 base copy',lambda: check_base_copy.run(path),[])
+    R+=_guard(R,'68 self-review claims vs data',lambda: check_review_claims.run(path),[])
     return R
 if __name__=='__main__':
     rc=0

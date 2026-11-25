@@ -63,6 +63,14 @@ A map can be tuned to pass checks without being better for the player. The tools
 - **Self-review and independent review.** `Self_Review_<map>.md` (template `templates/Self_Review_template.md`) must
   answer every question with concrete names, places and times of the map (`tools/lib/self_review.py`); a fresh agent
   reviews the map with `docs/review-prompt.md` before delivery.
+- **Content added to reach a metric is forbidden.** Every trigger, wave, doodad and cache must exist for the player
+  (a fight, a find, a reason to go somewhere), never to lift a band row or pass a check. The self-review gate refuses an
+  answer that admits it ("that also carried the action count over the band", review t1041), and check 68 review_claims
+  compares the self-review's claims with the check data. A row below the band is fixed with content the player feels,
+  or explained with `QUALITY_BAND_OK`, never padded.
+- **Bypassable and decorative content does not count.** Guard packs the player can walk around (detour of at most
+  20 %) are no path encounter (check 51), doodads only placed to raise the type count still fail region_sameness
+  (check 63), and a cache nobody reaches by walking fails nothing but earns nothing either: judge it in Q13.
 Limits: dead-trigger detection relies on the idle simulation's hard victory (a victory that needs player action
 leaves every trigger counted); the floor warning is a prompt, not proof.
 

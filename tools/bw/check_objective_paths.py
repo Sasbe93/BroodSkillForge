@@ -23,6 +23,11 @@ rules, not a missing TARGET_DURATION or OBJECTIVE_PATHS line):
   6 encounters are counted once: a threat cluster on the way out and on the way back is one encounter
   7 a rescue, reach, escort or destroy target is at least 12 tiles from the player start (t1031: a 'rescue' 2 tiles
     from the Nexus)
+  8 (t1040) a guard cluster the player can walk around with a detour of at most 20 % (keeping 7 tiles from its units)
+    is no encounter (Brine Errand: guard packs beside the route, 100 instead of 94 tiles)
+  9 (t1040) a required rescue, reach or escort objective with scripted waves has at least 2 waves whose spawn or destination is
+    within 10 tiles of its route (beyond 20 tiles from the start) or of its target (Brine Errand: all 28 waves went to
+    the player's landing, none to the rescue route)
 Escort routes are also covered here (and in more detail by escort_route_challenge, check 46).
 WARN: no routes PNG (*routes*.png) next to the map."""
 import sys,os,re,glob,math
@@ -35,20 +40,75 @@ def line_matches(line, obj):
     head=line[0] if isinstance(line,(tuple,list)) else line
     return D.line_matches(head, obj)
 
-def path_encounters(o):
+BYPASS_R=P.THREAT_R   # tiles kept clear of a guard cluster's units when looking for a way around it (= the encounter radius)
+BYPASS_MAX=1.20   # a detour at most this much longer than the direct path makes the cluster no obstacle (uncalibrated)
+ROUTE_R=10        # a wave whose spawn or destination is this close to the route (or the target) threatens it
+ROUTE_SKIP=20     # route tiles this close to the player start do not count (that is base defence, not the trip)
+ROUTE_WAVES=2     # rescue / reach / escort: waves that threaten the route or the target
+
+def _xy(label):
+    m=re.search(r'\((\d+),(\d+)\)',label); return (int(m.group(1)),int(m.group(2))) if m else None
+
+def bypassable(v,item,labels):
+    """(detour tiles, direct tiles) when the player can walk around this guard cluster (keeping BYPASS_R tiles from every
+    unit or tower of it) with at most BYPASS_MAX x the direct length, else None. Triggered attacks are not bypassable."""
+    if v is None or any(l.startswith('triggered') for l in labels): return None
+    pts=[q for q in (_xy(l) for l in labels) if q]
+    if not pts: return None
+    kind,src,dst,uid,seg,L=item
+    if not seg or L==math.inf: return None
+    if any(math.hypot(x-dst[0],y-dst[1])<=BYPASS_R for x,y in pts) or any(math.hypot(x-src[0],y-src[1])<=BYPASS_R for x,y in pts): return None
+    wk=[row[:] for row in v.wk]
+    for x,y in pts:
+        for yy in range(max(0,y-BYPASS_R),min(v.H,y+BYPASS_R+1)):
+            for xx in range(max(0,x-BYPASS_R),min(v.W,x+BYPASS_R+1)):
+                if (xx-x)**2+(yy-y)**2<=BYPASS_R*BYPASS_R: wk[yy][xx]=False
+    seg2,L2,_a,_b=P.pathfind(v.W,v.H,wk,src,dst)
+    if L2==math.inf or L2>L*BYPASS_MAX: return None
+    return (L2,L)
+
+def path_encounters(o,v=None):
     """distinct threat clusters on the objective's own routes. A cluster that lies on both the way out and the way
     back (or on two legs) counts once (t1031: one Marine group beside a 2-tile rescue was counted on the way there
-    and on the way back, and the rescue passed the two-encounter baseline)."""
+    and on the way back, and the rescue passed the two-encounter baseline). With the MapView v, a guard cluster the
+    player can walk around with a detour of at most 20 % does not count (t1040: Brine Errand's guard packs beside the
+    rescue route were passed with 100 instead of 94 tiles); they are listed in o['bypassed']."""
     typ=o.get('type')
-    groups=[]
+    groups=[]; o['bypassed']=[]
     for item,enc in zip(o.get('paths') or [], o.get('encounters') or []):
         if typ in ('rescue','reach','escort') and item[0] not in ('start_to_target','return','escort'): continue
         for idx,labels in enc:
             ls=set(labels)
             # the same cluster again: at least half of the smaller cluster's threats were already met
             if any(len(g&ls)*2>=min(len(g),len(ls)) for g in groups): continue
+            b=bypassable(v,item,labels)
+            if b:
+                o['bypassed'].append((item[0],labels[0],b)); groups.append(ls|{'__bypassed__'}); continue
             groups.append(ls)
-    return len(groups)
+    return len([g for g in groups if '__bypassed__' not in g])
+
+ROUTE_SHARE=0.5   # share of a wave's walk on the objective's route that counts as threatening it (uncalibrated)
+
+def route_threat(o,waves,start):
+    """waves whose spawn or destination is within ROUTE_R tiles of the objective's route (beyond ROUTE_SKIP tiles from
+    the start) or of its target, or whose own walk runs along that route for at least ROUTE_SHARE of its length"""
+    pts=[]
+    for kind,src,dst,uid,seg,L in o.get('paths') or []:
+        if kind not in ('start_to_target','return','escort'): continue
+        pts+=[q for q in seg if math.hypot(q[0]-start[0],q[1]-start[1])>ROUTE_SKIP]
+        if kind=='start_to_target' and dst: pts.append(dst)
+    hit=[]
+    for w in waves:
+        if any(e and any(math.hypot(e[0]-x,e[1]-y)<=ROUTE_R for x,y in pts[::2]) for e in (w.get('origin'),w.get('dest'))):
+            hit.append(w); continue
+        # a wave that marches down the same road meets the player's force on it: at least ROUTE_SHARE of its own walk
+        # lies within ROUTE_R of the objective's route (beyond ROUTE_SKIP from the start)
+        seg=w.get('seg') or []
+        far=[q for q in seg if math.hypot(q[0]-start[0],q[1]-start[1])>ROUTE_SKIP]
+        if far and pts:
+            near=sum(1 for q in far[::2] if any(math.hypot(q[0]-x,q[1]-y)<=ROUTE_R for x,y in pts[::3]))
+            if near>=ROUTE_SHARE*len(far[::2]): hit.append(w)
+    return hit
 
 SHORT_TILES=12   # an objective target closer than this to the start is no trip at all
 
@@ -99,7 +159,7 @@ def run(path):
         for item,enc in zip(paths,encs):
             kind,src,dst,uid,seg,L=item
             bits.append(f'{kind} {P.travel_fmt(L,uid)}, {len(enc)} encounter(s)')
-        nenc=path_encounters(o)
+        nenc=path_encounters(o,v)
         walk=walk_sec(o)
         budget=D.budget_for(duration,o) if duration and not duration.get('incomplete') else None
         need=D.needed_encounters(typ,budget) if budget is not None else (D.RESCUE_MIN_ENCOUNTERS if typ in D.PATH_TYPES else None)
@@ -131,8 +191,14 @@ def run(path):
             cl,dirs=P.wave_chokes(arriving or waves)
             if len(arriving)>=2 and len(cl)<=1:
                 F.append(f"survive objective '{name}': all scripted waves enter through one choke (directions {dirs}); give the player more than one approach")
-        if typ=='escort' and not easy and nenc<D.RESCUE_MIN_ENCOUNTERS:
-            pass  # already reported in the PATH_TYPES branch
+        if o.get('bypassed'):
+            info.append(f"'{name}': {len(o['bypassed'])} guard cluster(s) not counted - the player walks around them: "
+                        +', '.join(f"{lab} ({b[0]:.0f} instead of {b[1]:.0f} tiles)" for _k,lab,b in o['bypassed'][:4]))
+        if typ in ('rescue','reach','escort') and not o.get('optional') and not easy and waves and paths:
+            rt=route_threat(o,waves,v.start)
+            if len(rt)<ROUTE_WAVES:
+                F.append(f"{typ} '{name}': {len(rt)} scripted wave(s) threaten its route or target (need {ROUTE_WAVES}); the waves go elsewhere "
+                         f"(e.g. {waves[0]['label']} to {waves[0]['dest'][0]:.0f},{waves[0]['dest'][1]:.0f}) - send waves at the route, the target, or the escort")
         if budget is not None and not easy and typ!='survive' and judged:
             floor=budget*60*D.ESTIMATE_MIN_FRACTION
             if est<floor:
@@ -141,7 +207,7 @@ def run(path):
     mains=[o for o in objs if not o.get('optional')]
     if mains and not easy:
         main=mains[0]
-        nenc=path_encounters(main)
+        nenc=path_encounters(main,v)
         t_walk=walk_sec(main)
         t_wave=first_wave(waves)
         untraced=main.get('type')=='other' and not main.get('paths')   # a capture/ability objective without a traced path cannot be timed

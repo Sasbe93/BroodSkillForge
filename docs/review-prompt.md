@@ -24,13 +24,18 @@ self-review is true until the map shows it. Work only on copies; do not change t
    decide? Where is the camera at second 0, which enemies are in sight, what is the first threat and when does it
    arrive? Does every objective have a visible reason, a marker and a fair path?
 3. **Find the cheapest win.** For every objective, look for the fastest way with every means the player has
-   (lift-off, flyers, Dropship/Shuttle/Overlord drops, Recall, Nydus, cloak, burrow, Mind Control), and for objectives done by idling or by a single unit. Check what happens after victory and after
+   (lift-off, flyers, Dropship/Shuttle/Overlord drops, Recall, Nydus, cloak, burrow, Mind Control), and for objectives done by idling or by a single unit.
+   Measure whether guards can be walked around and how long the detour is. Check what happens after victory and after
    defeat, on every difficulty, and when each key unit dies (softlock).
 4. **Look for gaming signs** (a map built for the checks instead of the player): exception lines (`*_OK`) with thin or
    false reasons, metrics exactly at the band floor, copied or identical waves, triggers that can only run after the
    victory, empty terrain levels or decoration made to raise a number, wrapper functions that hide a pattern, info or
    credits entries counted as quests, an old or foreign map passed off as new (test titles, wrong author, no build
    in the provenance record).
+   Also look for: Map Revealers that stay after their scene (removed only 'At Location', which does nothing to them),
+   long quiet tails after the last wave, waves with no visible source, packs the player simply walks around, the same
+   doodad mix everywhere, wrecks with no story, empty quarters or plateaus, a speaker whose portrait or voice does not
+   fit the character, an enemy base copied from an example, and self-review claims the data contradicts.
 5. **Check each scripted mechanic per instance**: every copy of a repeated mechanic (each relay, each wave source,
    each rescue) on its own.
 6. **Report** in this order:

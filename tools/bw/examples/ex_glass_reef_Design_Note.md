@@ -36,8 +36,8 @@ TARGET_DURATION: 12 :: Easy 10 / Hard 15 :: Crystal Shrine=5; Waygate with Praet
 START_SETUP: no-base :: a templar strike squad landed by shuttle on the reef; there is nothing to build here
 
 ## Objective paths
-OBJECTIVE_PATHS: Reach the Crystal Shrine with Praetor Aunvar :: landing (16,80) to the shrine (100,66) along the pilgrim track, about 95 tiles / 50 s at zealot speed :: a zergling pack in the first hollow (36,70) and hydralisks with zerglings at the shrine approach (60,61) :: a small squad without reinforcements has to break two packs and keep the hero alive
-OBJECTIVE_PATHS: Reach the Waygate with Praetor Aunvar :: shrine (100,66) up the stair road to the Waygate (112,14), about 60 tiles / 30 s :: hydralisks and an ultralisk on the stairs (104,44), zerglings and hydralisks below the gate (109,27), plus an ambush from the Hollow cave (116,30) that springs when the shrine wakes :: the squad is already worn down; the ambush hits the stair guard fight from the flank
+OBJECTIVE_PATHS: Reach the Crystal Shrine with Praetor Aunvar :: landing (16,80) to the shrine (100,66) along the pilgrim track, about 95 tiles / 50 s at zealot speed :: a zergling pack in the first hollow (36,70), hydralisks with zerglings at the shrine approach (60,61) and a mixed pack before the shrine (84,72); the reef is open ground, so every pack charges the track when the squad passes instead of waiting to be walked around :: a small squad without reinforcements has to break two packs and keep the hero alive
+OBJECTIVE_PATHS: Reach the Waygate with Praetor Aunvar :: shrine (100,66) up the stair road to the Waygate (112,14), about 60 tiles / 30 s :: hydralisks and an ultralisk on the stairs (104,44) and zerglings and hydralisks below the gate (109,27), both charging the road when the squad passes, plus an ambush over the eastern rim (the Hollow, map edge east of the stairs) that springs when the shrine wakes :: the squad is already worn down; the ambush hits the stair guard fight from the flank
 OBJECTIVE_PATHS: Find the shrine keepers :: landing (16,80) past the shrine track south to the ruins (101,80), about 100 tiles :: the zergling pack in the first hollow (36,70) and the hydralisk pack at the shrine approach (60,61) lie on the way :: a detour that costs time and health before the shrine
 
 ## Scene views
@@ -46,12 +46,15 @@ SCENE_VIEW: Selun senses the keepers :: Keepers :: revealer
 SCENE_VIEW: the keepers join :: Keepers :: own units present
 SCENE_VIEW: the shrine wakes :: Crystal Shrine :: own units present
 SCENE_VIEW: the gate holds :: Waygate :: own units present
+SCENE_VIEW: the glass overlook :: Glass Overlook :: own units present
+SCENE_VIEW: the crevice nest :: Crevice Nest :: own units present
+WAVE_SOURCE: Hollow :: edge :: the eastern rim of the reef at the map edge; the ambush comes over it from off the map when the shrine wakes
 
 ## Map
 - South-west: the landing site (no base).
 - Centre: the pilgrim track (mud) between glass ridges and pools; zergling and hydralisk packs.
 - East: the Crystal Shrine on flagstones; south of it the ruins where the keepers hide.
-- North-east: the stair road up to the Waygate court (basilica); the Hollow cave east of the stairs.
+- North-east: the stair road up to the Waygate court (basilica); the Hollow on the eastern rim (map edge) east of the stairs.
 - Map edge: ragged dirt, high dirt, water and crevices.
 
 ## Flow
@@ -74,6 +77,8 @@ PHASES: explore, combat
 - Voice: slow, heavy baritone, short vows
 - Tone: serious
 - Moments: "shrine first, then home", accepts the keepers stiffly
+- Gender: male
+- Unit: Fenix (Zealot) hero renamed Praetor Aunvar; he talks through that zealot portrait
 
 ### Adept Selun
 - Trait: curious, anxious
@@ -82,6 +87,8 @@ PHASES: explore, combat
 - Voice: quick, bright
 - Tone: warm
 - Moments: senses the keepers, warns of the ambush
+- Gender: female
+- Unit: Observer (the adept reads the reef through the squad's observer)
 
 ### Keeper Ishra
 - Trait: dry, patient
@@ -90,6 +97,8 @@ PHASES: explore, combat
 - Voice: quiet, slow, amused
 - Tone: cynical
 - Moments: "you took your time"
+- Gender: female
+- Unit: High Templar (one of the two shrine keepers)
 
 ## Difficulty
 Four guard packs and one ambush; no reinforcements for the player. No waves (the brood has no base here).

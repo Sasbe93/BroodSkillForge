@@ -47,6 +47,11 @@ SCENE_VIEW: <scene> :: <location name> :: <alliance-vision | revealer | own unit
 (alliance-vision: the alliance and its shared vision start before the first line; revealer: `m.scene_reveal(loc, player)`
 before the first line, removed after the scene unless the vision should stay; own units present: the player's units
 stand there at that moment.)
+Every Map Revealer is removed again with 'Remove Unit' (never '... At Location': revealers are never inside a location).
+A reveal that stays needs a reason the player hears (check 61):
+REVEAL_PERMANENT: <location> :: <reason> :: "<line the player hears, quoted exactly from the map text>"
+An event camera that shows an attack creates the units while the revealer still stands (SPAWN_AFTER_REVEAL_OK: <reason>).
+Scheduled pauses after the opening: at most 4, never two within 120 s (PAUSE_OK: <reason> for a scene-driven story mission).
 
 ## Planned duration (every mission)
 Declare how long the mission should take on Normal, and give each main and side objective a share of that time.
@@ -74,12 +79,22 @@ the guarded path (lift-off, flyers, drops, Recall, Nydus Canal, cloak, burrow,
 building next to the target), and how the mission blocks each one, or why skipping is fine.
 OBJECTIVE_SHORTCUTS: <objective|location> :: <vectors the player has> :: <how each one is blocked>
 SHORTCUT_OK: <objective|location> :: <vector> :: <why it is fine>      (only for an accepted shortcut; a liftable
-             defended building uses the vector 'lift off')
+             defended building uses the vector 'lift off'; a bonus find with no objective uses the vector 'bonus')
+Guards the player can walk around with a detour of at most 20 % do not count as path encounters (check 51); on open
+ground use missionkit.route_guard (a pack that charges the route when the player passes).
 
 ## Pressure sources
 Which bases or off-map sources feed the waves and the AI. At least two independent sources; one early-reachable base
 that is not the objective must not switch off all attacks.
 PRESSURE_SINGLE_OK: <reason>      (only when one source is the design)
+Every wave spawn location has a source the player can see: an enemy building or nest within 8 tiles, a cave/hole doodad
+within 6 tiles, the map edge within 4 tiles, or a transport created with the wave. A wave next to a nest stops or weakens
+when the nest dies (gate it on 'Command at least 1 <building>'). One line per spawn location (check 58):
+WAVE_SOURCE: <location> :: <building|cave|edge|transport> :: <what the player sees>
+NEST_WAVES_OK: <location> :: <reason>      (only when waves next to a nest keep coming after it dies, e.g. a warp gate elsewhere)
+Pressure lasts until the mission can end: after the last scripted wave something still attacks until the victory
+(repeating waves, a wave tied to the objective, a timed victory soon after the last wave; check 62):
+PRESSURE_TAIL_OK: <reason>      (only when a quiet ending is the design)
 
 ## Tech level
 TECH_LEVEL: <early|mid|late|full> :: <chapter, e.g. M2 of 8, or stand-alone> :: <what the player gets and why>
@@ -100,6 +115,12 @@ breaking an enemy base.)
 - One line per area: what is there and why the player goes there (base, mine, camp, scene, quest, easter egg).
 - Map edge: which edge sectors (forest, rocks, sea) and where the band retreats.
 - Pathing blockers: none (campaign maps never use them).
+- Points of interest: something to find in most areas (caches, side objectives, guarded expansions, lore scenes), also on
+  plateaus; at most 40 % of the walkable 32x32 areas empty (check 64): EMPTY_AREA_OK: <area> :: <reason>
+- Doodads: each area has its own mix (no single doodad over half of an area; check 63). Wrecks and bones only with a
+  story reason: WRECKAGE_WHY: <what battle or crash left them, and where the player sees that in the story>
+- Enemy bases are built for this map, never copied from an example or an earlier output (check 67):
+  BASE_COPY_OK: <map> :: <reason>
 
 ## Flow
 PHASES: base, explore, combat, defense, boss
@@ -108,6 +129,8 @@ PHASES: base, explore, combat, defense, boss
 ## Intended Playstyle
 ## Characters
 ### <Name>
+- Gender: <female|male|none>
+- Unit: <portrait unit and why it fits: no SCV/worker for a named officer, a woman through a female-voiced unit (check 65)>
 - Trait:
 - Goal:
 - Weakness:
@@ -129,6 +152,8 @@ PHASES: base, explore, combat, defense, boss
 `python3 tools/deliver.py <map>` refuses this note if a required line or section is missing (TARGET_DURATION,
 OBJECTIVE_PATHS, TECH_LEVEL, ## Characters, MISSION_TYPE, START_SETUP), if it is not English, or if any check FAILs.
 It also runs `tools/bw/quality_metrics.py` and refuses a mission 4 or more rows below the band in docs/quality-bar.md:
+NO_BASE_DEFEAT: <reason>     (only for a base mission without a base-loss defeat; the defeat is armed once the first
+                              building stands, never at t=0; check 66)
 ENEMY_NEAR_START_OK: <reason>     (only when an opening fight in the start base is scripted and winnable)
 RESCUE_FIGHT_OK: <unit or place> :: <reason>     (only when captives are meant to fight their guards and can win)
 QUEST_IDLE_OK: <location or trigger> :: <reason>     (only when an objective is meant to complete without moving)

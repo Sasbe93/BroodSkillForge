@@ -27,6 +27,7 @@ trigger also needs the location cleared of enemies and at least 3 armed enemy un
 Design note:
   OBJECTIVE_SHORTCUTS: <objective or location> :: <vectors the player has> :: <how each one is blocked or why it is fine>
   SHORTCUT_OK: <objective or location> :: <vector> :: <reason>       (accepts one open vector)
+  SHORTCUT_OK: <location> :: bonus :: <reason>       (a bonus find with no objective and no victory: accepts every vector)
 FAIL: an open vector without SHORTCUT_OK; or an objective with any vector (open or blocked) and no
 OBJECTIVE_SHORTCUTS line. WARN: nydus and cloak vectors (static guess; the enemy AI may build detection or creep).
 Destroy objectives (t1031): a human objective trigger with 'enemy <unit> at most 0' (Command / Bring) FAILs when the
@@ -196,6 +197,11 @@ def run(path,M=None):
         has_sc=any(l and matches(l[0],o,objname) for l in lines_sc)
         F=[]; info=[]
         best={}
+        # a bonus find (no objective, no victory: a guarded cache, missionkit.find_site) may be collected by air:
+        # 'SHORTCUT_OK: <location> :: bonus :: <reason>' accepts every vector (cloak and nydus too) and needs no
+        # OBJECTIVE_SHORTCUTS line
+        bonus=not objname and not o['victory']
+        if bonus and any(len(l)>1 and l[1].lower().startswith('bonus') for l in oks): warns=[]
         for name,org,spd,extra,what in vectors:
             line=air_line(org,tgt)
             enc=P.encounters([(int(x),int(y)) for x,y in line],aa)
@@ -205,7 +211,7 @@ def run(path,M=None):
             if name not in best or k<best[name][0]: best[name]=(k,name,what,dist,sec,enc)
         for k,name,what,dist,sec,enc in [best[n] for n in sorted(best)]:
             st=f"{name} ({what}): {dist:.0f} tiles air line, about {sec:.0f}s, {len(enc)} anti-air encounter(s) vs {genc} on the ground path"
-            waived=[l for l in oks if len(l)>1 and l[1].lower().startswith(name)]
+            waived=[l for l in oks if len(l)>1 and (l[1].lower().startswith(name) or (bonus and l[1].lower().startswith('bonus')))]
             if o.get('guards',0)>=3 and len(enc)<need:
                 info.append(st+f" -> blocked: the same trigger needs the location cleared of its {o['guards']} armed guards, so the fight at the target stays")
             elif len(enc)>=need or genc==0:
@@ -214,7 +220,7 @@ def run(path,M=None):
                 info.append(st+f" -> SHORTCUT_OK ({waived[0][-1][:80]})")
             else:
                 F.append(st+f"; the objective can be skipped this way. Block it (anti-air on the air line, a counted unit the player cannot train or fly, the tech or unit disabled, no landing space at the target) or accept it with 'SHORTCUT_OK: {o['lname']} :: {name} :: <reason>'")
-        if vectors and not has_sc:
+        if vectors and not has_sc and not (bonus and any(len(l)>1 and l[1].lower().startswith('bonus') for l in oks)):
             F.append(f"design note lacks 'OBJECTIVE_SHORTCUTS: {objname or o['lname']} :: <vectors the player has: {', '.join(sorted({x[0] for x in vectors}))}> :: <how each one is blocked or why it is fine>'")
         head=f"Bring {MM.uname(o['group'])} to '{o['lname']}' (trigger {o['trig']}{', victory' if o['victory'] else ''}"+(f", objective '{objname}'" if objname else '')+")"
         tag='FAIL' if F else 'OK  '

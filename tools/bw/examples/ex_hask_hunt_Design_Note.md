@@ -38,13 +38,17 @@ TARGET_DURATION: 28 :: Easy 23 / Hard 36 :: Storm the Command Post and kill the 
 START_SETUP: build-up :: the second brood: Hatchery, Spawning Pool, five Drones, six Zerglings and two Overlords; everything else grows during the mission
 
 ## Objective paths
-OBJECTIVE_PATHS: Storm the Command Post and kill the traitor General Hask :: Home Nest (22,107) north-east to the plateau (60,34) and up its ramp, about 95 tiles :: road guards at 24,92 / 37,81 / 47,71 / 62,57 (vultures and firebats below the ramp), the plateau garrison (two bunkers, a turret, a siege tank, marines, medics); Terran waves to the hive from t=150 s :: a long climb through four guard posts while the hive is attacked; the post itself is a fortified hill
-OBJECTIVE_PATHS: Kill the traitor General Hask at the Fallback Bunker before his dropship arrives :: from the plateau (60,34) or the hive (22,107) to the fortress (104,109), about 80-100 tiles :: road guards at 36,112 / 56,106 / 76,110 / 88,104 and the fortress (two bunkers, a turret, two siege tanks, marines) :: a six-minute race across the map into a fortress; knowing the bolt hole early (overlook) lets the player pre-position
-OBJECTIVE_PATHS: The Home Nest must not fall :: Terran waves from the Terran Gate (94,32) and the Expansion Gate (98,72) to the Home Nest, about 110 tiles :: eight main waves (t=150 s, then every 150-180 s, rising, tanks from the sixth) and three expansion waves, while the halls stand :: the hive must hold while the brood is out hunting
+OBJECTIVE_PATHS: Storm the Command Post and kill the traitor General Hask :: Home Nest (22,107) north-east to the plateau (60,34) and up its ramp, about 95 tiles :: road guards at 24,92 / 47,71 / 62,57 (vultures and firebats below the ramp) that charge the road when the brood passes (open ground: waiting there they could be walked around), a picket on the dunes at 39,93, the plateau garrison (two bunkers, a turret, a siege tank, marines, medics); Terran waves to the hive from t=150 s :: a long climb through four guard posts while the hive is attacked; the post itself is a fortified hill
+OBJECTIVE_PATHS: Kill the traitor General Hask at the Fallback Bunker before his dropship arrives :: from the plateau (60,34) or the hive (22,107) to the fortress (104,109), about 80-100 tiles :: road guards at 36,112 / 56,106 / 70,110 / 84,104 that charge the road when the brood passes, and the fortress (two bunkers, a turret, two siege tanks, marines) :: a six-minute race across the map into a fortress; knowing the bolt hole early (overlook) lets the player pre-position
+OBJECTIVE_PATHS: The Home Nest must not fall :: Terran waves from the Terran Gate (94,32) and the Expansion Gate (98,72) to the Home Nest, about 110 tiles :: twelve main waves (t=150 s, then every 150-180 s up to t=1990 s, the slowest planned finish; rising, tanks from the sixth, goliaths from the ninth, medics from the eleventh) while the main's Command Center stands, and three expansion waves while the expansion's Command Center stands :: the hive must hold while the brood is out hunting
 OBJECTIVE_PATHS: Reach the overlook at Bone Ridge :: Home Nest to the ruins (25,39), about 70 tiles up the west side :: guards at 18,74 and 22,54, a spotter pair on the ridge (26,41) :: a western detour away from the post
 
 ## Allies and heroes
 HERO_SLOT: General Hask :: P3 :: faction P2
+
+## Wave sources
+WAVE_SOURCE: Terran Gate :: building :: the main's bunkers and barracks; the waves march out of the main and stop when its Command Center falls
+WAVE_SOURCE: Expansion Gate :: building :: the expansion's barracks and bunker; its squads stop when the expansion's Command Center falls
 
 ## AI
 - P2 runs its town AI (TMEx) on the main Command Center and an Area Town AI (TARx) at the expansion from the first second.
@@ -83,6 +87,8 @@ PHASES: base, combat, twist, chase
 - Voice: deep, slow, layered
 - Tone: cold
 - Moments: "climb his hill", sees the bolt hole, "catch him"
+- Gender: none
+- Unit: Hatchery: the cerebrate speaks through the Home Nest hatchery
 
 ### General Hask
 - Trait: arrogant
@@ -91,6 +97,8 @@ PHASES: base, combat, twist, chase
 - Voice: cold baritone over a radio
 - Tone: arrogant, then furious
 - Moments: "nobody climbs my hill", "call the dropship"
+- Gender: male
+- Unit: Alexei Stukov hero renamed General Hask; he talks through that portrait
 
 ### Lieutenant Deke Morrow
 - Trait: jumpy, loyal
@@ -99,6 +107,8 @@ PHASES: base, combat, twist, chase
 - Voice: fast, light
 - Tone: panicked
 - Moments: "they are on the hill"
+- Gender: male
+- Unit: Marine: the aide is a marine lieutenant on the radio
 
 ## Difficulty
 Four guard posts on each route, a fortified plateau, a fortress, eleven waves and two town AIs. Start resources 300/50.

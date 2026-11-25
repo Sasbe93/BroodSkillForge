@@ -88,8 +88,12 @@ TT.put(ACADEMY, LX, LY, 3); TT.put(BUNKER, LX+5, LY+3, 3); TT.put(TURRET, LX-3, 
 K.scatter(m, g, MARINE, 3, LX+3, LY+6, P2, 1.0)
 m.loc('Listening Post', LX-5, LY-3, LX+8, LY+7)
 # road guards
-for (cx, cy), grp in [((44, 66), [(MARINE, 3)]), ((66, 56), [(FIREBAT, 2), (MARINE, 2)]), ((90, 34), [(MARINE, 3), (GOLIATH, 1)]), ((56, 44), [(MARINE, 2), (FIREBAT, 2)]), ((38, 58), [(MARINE, 3)]), ((70, 36), [(MARINE, 2), (VULTURE, 1)]), ((108, 20), [(VULTURE, 2), (MARINE, 2)])]:
+for (cx, cy), grp in [((44, 66), [(MARINE, 3)]), ((66, 56), [(FIREBAT, 2), (MARINE, 2)]), ((90, 34), [(MARINE, 3), (GOLIATH, 1)]), ((70, 36), [(MARINE, 2), (VULTURE, 1)]), ((108, 20), [(VULTURE, 2), (MARINE, 2)])]:
     for u, n in grp: K.scatter(m, g, u, n, cx, cy, P2, 1.3)
+# the picket and the north-bank patrol on the way to the listening post stand on open ground: they charge the path when
+# the player passes instead of waiting to be walked around (K.route_guard; check objective_paths)
+for k, (near, grp) in enumerate([((38, 58), [(MARINE, 3)]), ((56, 44), [(MARINE, 2), (FIREBAT, 2)])]):
+    print('guard pack', near, K.route_guard(m, g, P2, grp, (HX+8, HY), (LX, LY), near, f'Post Road {k+1}'))
 # the lookout on the temple plateau: a siege tank and marines above the road (one stair up)
 K.scatter(m, g, TANK, 1, 78, 45, P2, 0.5); K.scatter(m, g, MARINE, 2, 76, 47, P2, 0.8)
 
@@ -98,8 +102,17 @@ WP = ['Caravan Camp']
 for name, x, y in [('Ford', 52, 63), ('Temple Stair', 70, 50), ('Ridge Foot', 86, 38), ('Ridge Pass', 100, 26)]:
     K.free_loc(m, g, name, x, y, 3, 6); WP.append(name)
 m.loc('Warp Conduit', 112, 8, 122, 18); WP.append('Warp Conduit')
-for name, x, y in [('Ford Ambush', 58, 72), ('Temple Ambush', 78, 60), ('Ridge Ambush', 96, 14)]: K.free_loc(m, g, name, x, y, 3, 6)
+# each ambush squad waits behind a Dominion bunker beside the road and runs out of it when the caravan passes (check
+# spawn_visible: waves need a source the player can see; a dead bunker means no ambush there)
+AMB_BUNKER = {}
+for name, x, y in [('Ford Ambush', 58, 72), ('Temple Ambush', 78, 60), ('Ridge Ambush', 96, 14)]:
+    K.free_loc(m, g, name, x, y, 3, 6)
+    bx, by = TT.put(BUNKER, x+4, y, 5); AMB_BUNKER[name] = (bx, by)
+    m.loc(name + ' Bunker', bx-2, by-2, bx+5, by+4)
 m.loc('Home Base', HX-4, HY-8, HX+20, HY+10)
+# two places off the road worth the detour (check points_of_interest: empty quarters of the map)
+K.find_site(m, g, 'Old Reliquary', 80, 78, [(MARINE, 2), (FIREBAT, 1)], P2, trigger=False)
+K.find_site(m, g, 'Watch Stone', 20, 46, [(VULTURE, 2)], P2, trigger=False)
 
 # ---------------- doodads ----------------
 nd, left = K.dress(m, [DIRT, JUNGLE, RJUNGLE, MUD], [HDIRT], forbid=K.auto_forbid(m, [(HX-12, HY-14, HX+22, HY+14), (CX-18, CY-14, CX+12, CY+14), (110, 6, 124, 20)]),
@@ -149,9 +162,10 @@ m.T([P1], [m.ET(120)],
     CAST.say([(TEL, "[emotion: resolute] We go. (0.3) Stay close, Exarch.")], L('Caravan Camp'))
     + [m.order(P4, TELAR, L('Caravan Camp'), L('Ford')), m.order(P3, ANYUNIT, L('Caravan Camp'), L('Ford'))])
 POST_UP = [m.cond(3, loc=L('Listening Post'), player=P2, qty=1, unit=ACADEMY, cmp=0)]
-AMBUSH = {'Ford': ('Ford Ambush', [(MARINE, 4), (FIREBAT, 2)], []),
-          'Temple Stair': ('Temple Ambush', [(VULTURE, 3), (MARINE, 4)], []),
-          'Ridge Foot': ('Ridge Ambush', [(MARINE, 4), (GOLIATH, 2)], POST_UP)}
+def bunker_up(amb): return [m.cond(3, loc=L(amb + ' Bunker'), player=P2, qty=1, unit=BUNKER, cmp=0)]
+AMBUSH = {'Ford': ('Ford Ambush', [(MARINE, 4), (FIREBAT, 2)], bunker_up('Ford Ambush')),
+          'Temple Stair': ('Temple Ambush', [(MARINE, 3), (MEDIC, 2), (FIREBAT, 1)], bunker_up('Temple Ambush')),
+          'Ridge Foot': ('Ridge Ambush', [(MARINE, 4), (GHOST, 2)], POST_UP + bunker_up('Ridge Ambush'))}
 for a, b in zip(WP[1:-1], WP[2:]):
     m.T([P1], [m.cond(3, loc=L(a), player=P4, qty=1, unit=TELAR, cmp=0)],
         [m.order(P4, TELAR, L(a), L(b)), m.order(P3, ANYUNIT, L(a), L(b))])
@@ -175,6 +189,9 @@ m.T([P1], [m.SW(7), m.SW(8, False), m.cond(3, loc=L('Ridge Foot'), player=P4, qt
 SIDE = {'': [m.SW(7, False)], '+': [m.SW(7), m.SW(8, False), m.SW(6, False)], ' - done': [m.SW(8)], ' - failed': [m.SW(6), m.SW(8, False)]}
 for opt, oc in SIDE.items():
     m.T([P1], [m.SW(9)] + oc, [m.obj(objtext(0, opt)), m.setsw(9, False)])
+# the two find sites pay out (minerals from the reliquary's crystals, gas from the watch stone's charge)
+K.site_trigger(m, 'Old Reliquary', P1, minerals=150, acts=CAST.say([(TEL, "[emotion: reverent] A reliquary of the old road. (0.3) Take its crystals, Exarch. The records will forgive us.")], L('Old Reliquary')))
+K.site_trigger(m, 'Watch Stone', P1, gas=100, acts=CAST.say([(VAE, "[emotion: calm] An old watch stone. (0.3) Its crystal still holds a charge. We take it with us.")], L('Watch Stone')))
 # victory: the archivist reaches the conduit
 m.T([P1], [m.cond(3, loc=L('Warp Conduit'), player=P4, qty=1, unit=TELAR, cmp=0)],
     [m.obj(objtext(1))] + CAST.say([(TEL, "[emotion: relieved; pace: slow] The conduit. (0.4) Every record, intact. Thank you, Exarch.")], L('Warp Conduit')) + [m.act(1, flags=0x04)])

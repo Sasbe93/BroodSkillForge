@@ -37,12 +37,28 @@ TARGET_DURATION: 18 :: Easy 15 / Hard 23 :: Escort Archivist Telar to the Warp C
 START_SETUP: small-base :: the exarch's outpost: Nexus, Gateway, Forge, Cybernetics Core, two Pylons, six Probes, four Zealots and two Dragoons; two minutes to ready the escort before the caravan leaves
 
 ## Objective paths
-OBJECTIVE_PATHS: Escort Archivist Telar to the Warp Conduit :: Caravan Camp (30,70) - Ford (52,63) - Temple Stair (70,50) - Ridge Foot (86,38) - Ridge Pass (100,26) - Warp Conduit (117,13), about 120 tiles in five legs, several minutes at the archivist's walking speed :: road guards at the ford (44,66) and 38,58, below the temple (66,56), north of the plateau (70,36), at the ridge (90,34) and at the pass (108,20); the siege-tank lookout on the temple plateau (78,45); triggered ambushes at the ford (from 58,72), at the temple stair (from 78,60) and, while the listening post stands, at the ridge foot (from 96,14); the Dominion base's town AI attacks on its own :: the caravan walks on by itself once a leg starts; the player must clear ahead and stay with it when each ambush hits
+OBJECTIVE_PATHS: Escort Archivist Telar to the Warp Conduit :: Caravan Camp (30,70) - Ford (52,63) - Temple Stair (70,50) - Ridge Foot (86,38) - Ridge Pass (100,26) - Warp Conduit (117,13), about 120 tiles in five legs, several minutes at the archivist's walking speed :: road guards at the ford (44,66) and 38,58, below the temple (66,56), north of the plateau (70,36), at the ridge (90,34) and at the pass (108,20); the siege-tank lookout on the temple plateau (78,45); triggered ambushes out of three roadside Dominion bunkers at the ford (58,72), at the temple stair (78,60) and, while the listening post stands, at the ridge foot (96,14); a destroyed bunker means no ambush there; the Dominion base's town AI attacks on its own :: the caravan walks on by itself once a leg starts; the player must clear ahead and stay with it when each ambush hits
 OBJECTIVE_PATHS: Archivist Telar must not fall :: the escort route above :: every ambush and guard on the route targets the caravan :: losing the archivist ends the mission
-OBJECTIVE_PATHS: Destroy the Terran listening post north of the road :: home base (12,78) to the post (62,30), about 75 tiles across the river ford :: the ford guards (44,66), a picket at 38,58, a patrol on the north bank (56,44), the post's bunker, two missile turrets and three marines :: a detour away from the caravan while it is on the move, but it cancels the ridge ambush
+OBJECTIVE_PATHS: Destroy the Terran listening post north of the road :: home base (12,78) to the post (62,30), about 75 tiles across the river ford :: the ford guards (44,66), a picket at 38,58 that charges the path when the player passes (open ground: waiting there it could be walked around), a patrol holding the north-bank narrows (61,44), the post's bunker, two missile turrets and three marines :: a detour away from the caravan while it is on the move, but it cancels the ridge ambush
 
 ## Escort route
-ESCORT_ROUTE: Archivist Telar and his bearers :: about 120 tiles in five legs, roughly four to five minutes of walking :: guards at 44,66 / 66,56 / 90,34 / 108,20 (plus pickets at 38,58 and 70,36 and a patrol at 56,44), the plateau lookout at 78,45, ambushes from 58,72 / 78,60 / 96,14 :: clear the road ahead of each leg and protect the caravan when the ambushes hit; optionally destroy the listening post first to cancel the ridge ambush
+ESCORT_ROUTE: Archivist Telar and his bearers :: about 120 tiles in five legs, roughly four to five minutes of walking :: guards at 44,66 / 66,56 / 90,34 / 108,20 (plus pickets at 38,58 and 70,36 and a patrol at 61,44), the plateau lookout at 78,45, ambushes from 58,72 / 78,60 / 96,14 :: clear the road ahead of each leg and protect the caravan when the ambushes hit; optionally destroy the listening post first to cancel the ridge ambush
+
+## Shortcuts of the find sites
+SHORTCUT_OK: Old Reliquary :: bonus :: a bonus find, not an objective; collecting it by air or drop is fine
+SHORTCUT_OK: Watch Stone :: bonus :: a bonus find, not an objective; collecting it by air or drop is fine
+
+## Rewards of the find sites
+REWARD_WHY: Old Reliquary :: +150 minerals :: the reliquary's crystals, guarded by a Dominion camp (two marines, a firebat)
+REWARD_WHY: Watch Stone :: +100 gas :: the charge left in the old watch stone's crystal, guarded by two vultures
+
+## Wave sources
+WAVE_SOURCE: Ford Ambush :: building :: a Dominion bunker beside the ford; the squad runs out from behind it when the caravan reaches the ford
+WAVE_SOURCE: Temple Ambush :: building :: a Dominion bunker below the temple stair; the squad runs out from behind it
+WAVE_SOURCE: Ridge Ambush :: building :: a Dominion bunker at the ridge; called by the listening post, so no ambush once the post is gone
+
+## Base loss
+NO_BASE_DEFEAT: the mission is lost when Archivist Telar falls; the outpost only trains the escort, and losing it already leaves the caravan unprotected
 
 ## Allies and heroes
 ALLIANCE_STARTS: P3 :: start
@@ -66,6 +82,7 @@ SCENE_VIEW: the conduit :: Warp Conduit :: alliance-vision
 - Centre: a river with a single ford; the temple plateau with one stair and a Terran lookout on top.
 - North: the listening post on open jungle ground.
 - South-east: the Dominion base. North-east: the ridge, the pass and the warp conduit.
+- Off the road: the Old Reliquary in the south-east jungle (two marines and a firebat camp on it; 150 minerals of crystals and a line from the archivist) and an old Watch Stone in the west (two vultures; 100 gas). Both are worth a detour before the caravan leaves or while it waits at a waypoint.
 
 ## Flow
 PHASES: base, escort, combat
@@ -87,6 +104,8 @@ PHASES: base, escort, combat
 - Voice: light, quick, a little prim
 - Tone: fussy but brave
 - Moments: counts the two minutes, "older than their whole species", "every record, intact"
+- Gender: male
+- Unit: Aldaris hero renamed Archivist Telar; he talks through that portrait
 
 ### Exarch Vael
 - Trait: calm, dry
@@ -95,6 +114,8 @@ PHASES: base, escort, combat
 - Voice: low, steady
 - Tone: protective
 - Moments: "ready the escort", points out the listening post
+- Gender: male
+- Unit: Zealot: the exarch commands the escort from the front and talks through the Zealot portrait
 
 ### Captain Ruiz Hale
 - Trait: smug, impatient
@@ -103,6 +124,8 @@ PHASES: base, escort, combat
 - Voice: fast, over a radio
 - Tone: smug, then annoyed
 - Moments: "let them come", "we are blind on the ridge"
+- Gender: male
+- Unit: Marine: the Dominion captain is a marine officer on the radio
 
 ## Difficulty
 Four guard posts and a plateau lookout on the road, two or three triggered ambushes, the town AI's own attacks.

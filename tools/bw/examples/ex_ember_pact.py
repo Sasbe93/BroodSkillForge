@@ -98,15 +98,27 @@ for i in range(3): m.unit(OVERLORD, BX-4+i*4, BY-2, P2)
 m.unit(STARTLOC, BX*32+64, BY*32+48, P2, pixel=True)
 m.loc('Brood Hive', BX-1, BY-1, BX+5, BY+4)
 # packs on the way to the fort and to the hive
-for (cx, cy), grp in [((24, 100), [(ZERGLING, 4)]), ((34, 88), [(HYDRA, 2), (ZERGLING, 2)]), ((48, 78), [(ZERGLING, 4), (HYDRA, 1)]),
+for (cx, cy), grp in [((34, 88), [(HYDRA, 2), (ZERGLING, 2)]),
                       ((80, 46), [(HYDRA, 3)]), ((92, 34), [(ZERGLING, 4), (HYDRA, 2)]), ((100, 26), [(HYDRA, 2), (LURKER, 1)]), ((72, 50), [(ZERGLING, 4)])]:
     for u, n in grp: K.scatter(m, g, u, n, cx, cy, P2, 1.3)
+# the two packs on the open old road charge it when the strike team passes (waiting there they could be walked around;
+# check objective_paths, K.route_guard)
+for k, (near, grp) in enumerate([((24, 100), [(ZERGLING, 4)]), ((48, 78), [(ZERGLING, 4), (HYDRA, 1)])]):
+    print('guard pack', near, K.route_guard(m, g, P2, grp, (SX, SY), (FX, FY), near, f'Old Road {k+1}'))
+# things to find in the quiet parts of the map (check points_of_interest); payouts once the cast exists
+CX0, CY0 = K.find_site(m, g, 'Stasis Cell', 52, 16, [(ZERGLING, 4)], P2, trigger=False)
+m.loc('Stasis Cell Zealots', CX0-4, CY0-4, CX0+8, CY0+8)
+K.scatter(m, g, ZEALOT, 2, CX0+2, CY0+5, P12, 0.6)
+K.find_site(m, g, 'Khaydarin Cache', 102, 80, [(HYDRA, 3)], P2, trigger=False)
+K.find_site(m, g, 'Supply Drop', 86, 110, [(ZERGLING, 4)], P2, trigger=False)
+K.find_site(m, g, 'Old Shrine', 6, 82, [(ZERGLING, 3), (HYDRA, 1)], P2, trigger=False)
+K.find_site(m, g, 'Brood Outpost', 106, 48, [(HYDRA, 3), (LURKER, 1), (ZERGLING, 4)], P2, trigger=False)   # a guarded brood camp, nothing to collect
 
 # ---------------- locations ----------------
 m.loc('Landing', SX-6, SY-8, SX+8, SY+6)
 K.free_loc(m, g, 'Nest Gate W', 54, 54, 3, 6)
 K.free_loc(m, g, 'Nest Gate E', 78, 62, 3, 6)
-K.free_loc(m, g, 'Hive Gate', BX-14, BY+20, 3, 6)
+K.free_loc(m, g, 'Hive Gate', BX-10, BY+17, 3, 6)   # beside the sunken line: the waves visibly leave the main (spawn_visible)
 
 # ---------------- doodads ----------------
 nd, left = K.dress(m, [DIRT, JUNGLE, RJUNGLE, MUD], [HDIRT], forbid=K.auto_forbid(m, [(OX-12, OY-12, OX+16, OY+12), (BX-20, BY-6, BX+14, BY+22), (52, 52, 76, 76)]),
@@ -157,10 +169,19 @@ m.town_ai(P2, 'ZMEx', (BX, BY))
 for name, nx, ny in NESTS: m.town_ai(P2, 'ZARx', (nx, ny), area=(nx-8, ny-6, nx+12, ny+9), name='Town ' + name)
 m.town_ai(P3, 'TMEx', (FX, FY))
 # the siege: waves from the nests at the fort while they stand (morph chain)
+# (compositions change from wave to wave: check wave_variety)
+SIEGE = [[[(ZERGLING, 6)], [(HYDRA, 3)], [(ZERGLING, 4), (HYDRA, 2)], [(HYDRA, 4), (ZERGLING, 2)], [(ZERGLING, 8), (HYDRA, 3)]],
+         [[(ZERGLING, 2), (HYDRA, 2)], [(ZERGLING, 8)], [(HYDRA, 5)], [(LURKER, 1), (ZERGLING, 4)], [(HYDRA, 4), (LURKER, 1), (ZERGLING, 4)]]]
 for k, (name, nx, ny) in enumerate(NESTS):
     gate = 'Nest Gate W' if k == 0 else 'Nest Gate E'
     K.waves(m, P2, [150 + 60*k, 330 + 60*k, 510 + 60*k, 690 + 60*k, 870 + 60*k], L(gate), L('Fort Wren'),
-            lambda i: [(ZERGLING, 4), (HYDRA, 1 + min(3, i))], alts=m.target_stands(P2, HATCH, L(name)), switch0=100 + 10*k)
+            lambda i, k=k: SIEGE[k][i], alts=m.target_stands(P2, HATCH, L(name)), switch0=100 + 10*k)
+# the Brood Hive keeps attacking the fort while it stands, up to the slowest planned finish (Hard 38 min; check
+# pressure_tail): the last phase is no empty walk to the hive
+HIVE_WAVES = [[(HYDRA, 4)], [(ZERGLING, 6), (ULTRA, 1)], [(MUTA, 4)], [(HYDRA, 4), (LURKER, 2)], [(ZERGLING, 8), (ULTRA, 1)],
+              [(MUTA, 5), (HYDRA, 3)], [(ULTRA, 2), (ZERGLING, 8)], [(HYDRA, 6), (LURKER, 2), (MUTA, 3)], [(ULTRA, 2), (HYDRA, 6), (ZERGLING, 8)]]
+K.waves(m, P2, [1000, 1150, 1300, 1450, 1600, 1750, 1900, 2000, 2110], L('Hive Gate'), L('Fort Wren'),
+        lambda i: HIVE_WAVES[i], alts=m.target_stands(P2, HATCH, L('Brood Hive')), switch0=130)
 # phase 2: the strike team reaches the fort -> the pact (switch 2): alliance with vision, the outpost wakes (REWARD_WHY)
 m.T([P1], [m.cond(3, loc=L('Fort Wren'), player=P1, qty=2, unit=MEN, cmp=0)],
     CAST.say([(QUI, "[emotion: wry; pace: slow] Protoss. (0.3) Didn't think I'd be glad to see *you*."),
@@ -189,6 +210,12 @@ SIDE = {'': [m.SW(7, False)], '+': [m.SW(7), m.SW(8, False), m.SW(6, False)], ' 
 for stage, sc in ((0, [m.SW(2, False)]), (1, [m.SW(2), m.SW(3, False)]), (2, [m.SW(3)])):
     for opt, oc in SIDE.items():
         m.T([P1], [m.SW(9)] + sc + oc, [m.obj(objtext(stage, opt)), m.setsw(9, False)])
+# the find sites
+K.site_trigger(m, 'Stasis Cell', P1, acts=CAST.say([(SER, "[emotion: awed] Zealots in stasis, Executor. (0.3) They wake for *us*.")], L('Stasis Cell'))
+               + [m.act(48, loc=L('Stasis Cell Zealots'), player=P12, unit=ZEALOT, mod=0, num=P1, flags=0x04)])
+K.site_trigger(m, 'Khaydarin Cache', P1, minerals=150, acts=CAST.say([(SER, "[emotion: curious] Khaydarin crystals, cut long ago. (0.3) The outpost can use them.")], L('Khaydarin Cache')))
+K.site_trigger(m, 'Supply Drop', P1, gas=100, acts=CAST.say([(NHA, "[emotion: dry] A colony supply drop that never arrived. (0.3) We keep the gas.")], L('Supply Drop')))
+K.site_trigger(m, 'Old Shrine', P1, minerals=100, acts=CAST.say([(SER, "[emotion: reverent] A shrine of our people, older than the colony. (0.3) Its offerings are still here.")], L('Old Shrine')))
 # phase 3 victory: the Brood Hive (any form of the chain) is gone
 m.T([P1], [m.SW(3)] + m.target_gone(P2, HATCH, L('Brood Hive')),
     [m.obj(objtext(3))] + CAST.say([(QUI, "[emotion: relieved] That's the hive. (0.4) Fort Wren owes you, Executor.")], L('Fort Wren')) + [m.act(1, flags=0x04)])

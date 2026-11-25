@@ -80,6 +80,7 @@ terran_town(EX, EY, 'right', EPLAN, [2500, 3000, 2500], 10000, [(BARRACKS, EX-8,
             [(MARINE, 4, EX-12, EY-2)])
 m.unit(STARTLOC, CX*32+64, CY*32+48, P2, pixel=True)
 m.loc('Terran Hall', CX-1, CY-1, CX+5, CY+4)
+m.loc('Expansion Hall', EX-1, EY-1, EX+5, EY+4)
 
 # ---------------- the command post on the plateau, and General Hask (P3) ----------------
 m.rename(HASK, 'General Hask', 300, 2)
@@ -92,9 +93,16 @@ m.loc('Fallback Bunker', 98, 104, 110, 114)
 TT.put(BUNKER, 100, 102, 3); TT.put(BUNKER, 106, 101, 3); TT.put(TURRET, 104, 112, 3); TT.put(SUPPLY, 108, 108, 3)
 K.scatter(m, g, TANK, 2, 104, 107, P2, 0.8); K.scatter(m, g, MARINE, 4, 101, 106, P2, 1.0)
 # guards on the roads
-for (cx, cy), grp in [((24, 92), [(MARINE, 3)]), ((37, 81), [(FIREBAT, 2), (MARINE, 2)]), ((47, 71), [(MARINE, 3), (MEDIC, 1)]),
-                      ((62, 57), [(VULTURE, 2), (FIREBAT, 2)]), ((36, 112), [(MARINE, 3)]), ((56, 106), [(FIREBAT, 2), (MARINE, 2)]),
-                      ((76, 110), [(VULTURE, 2), (MARINE, 2)]), ((88, 104), [(GOLIATH, 1), (MARINE, 3)]), ((18, 74), [(MARINE, 2), (FIREBAT, 1)]),
+# the two guards on the open stretch to the plateau charge the road when the brood passes (waiting there they could be
+# walked around; check objective_paths, K.route_guard)
+for k, (near, grp) in enumerate([((24, 92), [(MARINE, 3)]), ((47, 71), [(MARINE, 3), (MEDIC, 1)]), ((62, 57), [(VULTURE, 2), (FIREBAT, 2)])]):
+    print('guard pack', near, K.route_guard(m, g, P2, grp, (HX+8, HY), (60, 34), near, f'Post Road {k+1}'))
+# the same on the southern road to the bolt hole
+for k, (near, grp) in enumerate([((36, 112), [(MARINE, 3)]), ((56, 106), [(FIREBAT, 2), (MARINE, 2)]),
+                                 ((70, 110), [(VULTURE, 2), (MARINE, 2)]), ((84, 104), [(GOLIATH, 1), (MARINE, 3)])]):
+    print('guard pack', near, K.route_guard(m, g, P2, grp, (HX+8, HY), (104, 108), near, f'South Road {k+1}'))
+for (cx, cy), grp in [((39, 93), [(FIREBAT, 2), (MARINE, 2)]),        # a picket watching the road from the dunes
+                      ((18, 74), [(MARINE, 2), (FIREBAT, 1)]),
                       ((22, 54), [(MARINE, 3)])]:
     for u, n in grp: K.scatter(m, g, u, n, cx, cy, P2, 1.3)
 
@@ -147,9 +155,13 @@ m.T([P1], [m.ALWAYS()],
     + [m.ping(L('Command Post')), m.obj(objtext(0))])
 m.town_ai(P2, 'TMEx', (CX, CY)); m.town_ai(P2, 'TARx', (EX, EY), area=(EX-14, EY-9, EX+9, EY+10))
 MAIN_UP = [m.cond(3, loc=L('Terran Hall'), player=P2, qty=1, unit=CC, cmp=0)]
-K.waves(m, P2, [150, 300, 450, 620, 800, 980, 1160, 1340], L('Terran Gate'), L('Home Nest'),
-        lambda i: [(MARINE, 3 + min(1, i//2))] + ([(FIREBAT, 2)] if i % 2 else []) + ([(VULTURE, 2)] if i >= 3 else []) + ([(TANK, 1)] if i >= 5 else []), extra_conds=MAIN_UP)
-K.waves(m, P2, [380, 700, 1040], L('Expansion Gate'), L('Home Nest'), [(MARINE, 4), (MEDIC, 1)])
+# the main's waves run until the slowest planned finish (Hard 36 min; check pressure_tail) and grow towards the end
+K.waves(m, P2, [150, 300, 450, 620, 800, 980, 1160, 1340, 1500, 1660, 1820, 1990], L('Terran Gate'), L('Home Nest'),
+        lambda i: [(MARINE, 3 + min(1, i//2))] + ([(FIREBAT, 2)] if i % 2 else []) + ([(VULTURE, 2)] if i >= 3 else []) + ([(TANK, 1)] if i >= 5 else [])
+                  + ([(GOLIATH, 2)] if i >= 8 else []) + ([(MEDIC, 2)] if i >= 10 else []), extra_conds=MAIN_UP)
+# the expansion's squads stop once its Command Center is gone (check nest_waves)
+K.waves(m, P2, [380, 700, 1040], L('Expansion Gate'), L('Home Nest'), [(MARINE, 4), (MEDIC, 1)],
+        extra_conds=[m.cond(3, loc=L('Expansion Hall'), player=P2, qty=1, unit=CC, cmp=0)])
 # side objective: the overlook (~3 minutes in); reaching it reveals the general's bolt hole for the rest of the mission
 m.T([P1], [m.ET(180)],
     m.scene_reveal(L('Bone Ridge'), P1)

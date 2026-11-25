@@ -358,15 +358,28 @@ def auto_ramps(m, ti, cx, cy, r, angles, need=2, max_top=2500):
     return out
 
 # ---------- doodad dressing ----------
-def dress(m, low, high=(), forbid=(), counts=(120, 10, 100), seed=70):
-    """battlefield doodads: large ones on low ground, a few on high ground, then small fillers; afterwards every doodad that
-    predelivery checks 9/26 would call a hard seam is removed again and the ground under it restored."""
+def dress(m, low, high=(), forbid=(), counts=(120, 10, 100), seed=70, wreckage=False, themes=True, region=32, share=0.4, dominant_max=0.45):
+    """doodads: large ones on low ground, a few on high ground, then small fillers; afterwards every doodad that
+    predelivery checks 9/26 would call a hard seam is removed again and the ground under it restored.
+    wreckage=False keeps wrecks, destroyed vehicles and scrap (data/bw/doodad_categories.json) out: a map is only a
+    battlefield when the story says so (check doodad_variety, WRECKAGE_WHY; review t1040). themes=True gives every
+    region x region tile area its own share of the doodad palette, so areas look different (region_sameness)."""
     sys.path.insert(0, os.path.join(TOOLS, '..', '..', 'bw')); import seams
+    import json as _j, random as _r
+    cats = _j.load(open(os.path.join(TOOLS, '..', '..', '..', 'data', 'bw', 'doodad_categories.json')))['tilesets'].get(sclib.TSNAMES[m.ts], {})
+    banned = set() if wreckage else set(cats.get('wreckage', []))
+    theme = {}
+    def allow(did, x, y):
+        if did in banned: return False
+        if not themes: return True
+        k = (x // region, y // region, did)
+        if k not in theme: theme[k] = _r.Random(seed * 104729 + k[0] * 977 + k[1] * 31 + did).random() < share
+        return theme[k]
     old_peak = sclib.DOODAD_EDGE_PEAK; sclib.DOODAD_EDGE_PEAK = 12.0      # stricter than the check (15)
     MT0 = m.mtxm; DD0 = list(getattr(m, 'dd2', []))
-    nd = place_doodads(m, counts[0], list(low), forbid=forbid, seed=seed)
-    if high: nd += place_doodads(m, counts[1], list(high), forbid=forbid, high=True, seed=seed+1)
-    nd += place_doodads(m, counts[2], list(low), forbid=forbid, seed=seed+2, maxw=2)
+    nd = place_doodads(m, counts[0], list(low), forbid=forbid, seed=seed, allow=allow)
+    if high: nd += place_doodads(m, counts[1], list(high), forbid=forbid, high=True, seed=seed+1, allow=allow)
+    nd += place_doodads(m, counts[2], list(low), forbid=forbid, seed=seed+2, maxw=2, allow=allow)
     sclib.DOODAD_EDGE_PEAK = old_peak
     new = set(m.dd2)-set(DD0)
     cat, _ = doodad_catalog_all(m.ts); mt = list(struct.unpack(f'<{m.W*m.H}H', m.mtxm)); m0 = struct.unpack(f'<{m.W*m.H}H', MT0)
@@ -384,7 +397,110 @@ def dress(m, low, high=(), forbid=(), counts=(120, 10, 100), seed=70):
                 nd -= 1
             else: keep.append(e)
         m.dd2 = keep; m.mtxm = struct.pack(f'<{m.W*m.H}H', *mt)
+    # no single doodad may fill an area (check doodad_variety region_dominant, max 50 %): drop newly placed copies of the
+    # most frequent doodad of a region x region area until it is at most dominant_max of that area
+    from collections import Counter
+    def reg_of(e): did, px, py = struct.unpack_from('<HHH', e, 0); return did, (px//32//region, py//32//region)
+    for _ in range(400):
+        cnt = {}
+        for e in m.dd2:
+            did, k = reg_of(e); cnt.setdefault(k, Counter())[did] += 1
+        over = [(k, c.most_common(1)[0]) for k, c in cnt.items() if sum(c.values()) >= 8 and c.most_common(1)[0][1] > dominant_max*sum(c.values())]
+        drop = None
+        for k, (did, n) in over:
+            drop = next((e for e in reversed(m.dd2) if e in new and reg_of(e) == (did, k)), None)
+            if drop: break
+        if not drop: break
+        did, px, py = struct.unpack_from('<HHH', drop, 0); c = cat[did]; x0, y0 = px//32-c['w']//2, py//32-c['h']//2
+        for yy in range(y0, y0+c['h']):
+            for xx in range(x0, x0+c['w']): mt[yy*m.W+xx] = m0[yy*m.W+xx]
+        m.dd2 = [e for e in m.dd2 if e is not drop]; nd -= 1
+        m.mtxm = struct.pack(f'<{m.W*m.H}H', *mt)
     return nd, bad
+
+# ---------- review t1040 helpers: guards that block, visible wave sources, things to find ----------
+def _walkgrid(g):
+    return [[not g.f[y][x][1] & 4 and (x, y) not in g.block and (x, y) not in g.occ for x in range(g.W)] for y in range(g.H)]
+
+def blocking_spot(g, src, dst, near, search=12, r=7, step=2):
+    """(x, y, detour ratio) of the tile on the walking path src -> dst, within `search` tiles of `near`, where a guard pack
+    is hardest to walk around (the player keeps r tiles from it; check objective_paths counts a pack the player can walk
+    around with at most 20 % extra as no encounter). Put guard packs at chokes, not beside an open road."""
+    sys.path.insert(0, os.path.join(TOOLS, '..', '..', 'bw')); import path_tool as P
+    wk = _walkgrid(g)
+    seg, L, a, b = P.pathfind(g.W, g.H, wk, src, dst)
+    if not seg or L == math.inf: return (near[0], near[1], 1.0)
+    best = None
+    for (x, y) in seg[::step]:
+        if math.hypot(x-near[0], y-near[1]) > search: continue
+        if math.hypot(x-src[0], y-src[1]) <= r+1 or math.hypot(x-dst[0], y-dst[1]) <= r+1: continue
+        w2 = [row[:] for row in wk]
+        for yy in range(max(0, y-r), min(g.H, y+r+1)):
+            for xx in range(max(0, x-r), min(g.W, x+r+1)):
+                if (xx-x)**2+(yy-y)**2 <= r*r: w2[yy][xx] = False
+        _s, L2, _a, _b = P.pathfind(g.W, g.H, w2, src, dst)
+        ratio = 99.0 if L2 == math.inf else L2/L
+        key = (min(ratio, 3.0), -math.hypot(x-near[0], y-near[1]))
+        if best is None or key > best[0]: best = (key, (x, y, ratio))
+    return best[1] if best else (near[0], near[1], 1.0)
+
+def path_point(g, src, dst, near):
+    """the tile on the walking path src -> dst nearest to `near` (near itself when there is no path)"""
+    sys.path.insert(0, os.path.join(TOOLS, '..', '..', 'bw')); import path_tool as P
+    seg, L, a, b = P.pathfind(g.W, g.H, _walkgrid(g), src, dst)
+    if not seg or L == math.inf: return near
+    return min(seg, key=lambda q: math.hypot(q[0]-near[0], q[1]-near[1]))
+
+def find_site(m, g, name, x, y, guards=(), owner=1, finder=0, minerals=0, gas=0, acts=(), size=4, rmax=12, spread=1.4, trigger=True):
+    """a place worth walking to in an otherwise empty part of the map (check points_of_interest, review t1040: 'apart
+    from the two Zerg bases and the person to rescue there was not much to discover'): a size x size location near (x, y)
+    with an optional guard (owner's units around it); the first `finder` unit inside it pays out minerals/gas and runs
+    `acts` (a character line, an objective note). Give every site a reason in the design note's Map section.
+    trigger=False places only the location and the guard (call site_trigger later, e.g. once the cast exists).
+    Returns the location's top-left tile."""
+    x0, y0 = free_loc(m, g, name, x, y, size, rmax)
+    for u, n in guards: scatter(m, g, u, n, x0+size//2, y0+size//2, owner, spread)
+    if trigger: site_trigger(m, name, finder, minerals, gas, acts)
+    return x0, y0
+
+def site_trigger(m, name, finder=0, minerals=0, gas=0, acts=()):
+    """the payout of a find_site: the first `finder` unit in location `name` adds minerals/gas and runs `acts`"""
+    pay = ([m.act(26, player=finder, num=minerals, mod=8, unit=0, flags=0x04)] if minerals else []) + \
+          ([m.act(26, player=finder, num=gas, mod=8, unit=1, flags=0x04)] if gas else [])
+    m.T([finder], [m.cond(3, loc=m.L(name), player=finder, qty=1, unit=230, cmp=0)], pay + list(acts))
+
+def charge_pack(m, g, owner, group, near, watch, name, human=0, spread=1.6):
+    """a guard pack that does not wait to be walked around: placed at `near`, it attacks into the `watch` rectangle
+    (x0, y0, x1, y1 in tiles, across the route) as soon as a unit of `human` enters it. check objective_paths counts the
+    charge as a triggered attack; a pack that only stands beside an open road and can be passed with a detour of at most
+    20 % is no encounter (review t1040). Returns the pack's location name."""
+    for u, n in group: scatter(m, g, u, n, near[0], near[1], owner, spread)
+    pl = f'{name} Pack'; wl = f'{name} Watch'
+    m.loc(pl, near[0]-4, near[1]-4, near[0]+5, near[1]+5); m.loc(wl, *watch)
+    m.T([owner], [m.cond(3, loc=m.L(wl), player=human, qty=1, unit=230, cmp=0)], [m.order(owner, 229, m.L(pl), m.L(wl))])
+    return pl
+
+def route_guard(m, g, owner, group, src, dst, near, name, human=0, spread=1.6, min_detour=1.25):
+    """a guard pack for the route src -> dst near `near`: at the spot hardest to walk around (blocking_spot) when that is
+    a real choke (detour >= min_detour), else a charge_pack that attacks the route when the player passes.
+    Returns ('choke' | 'charge', (x, y), detour ratio)."""
+    x, y, ratio = blocking_spot(g, src, dst, near)
+    if ratio >= min_detour:
+        for u, n in group: scatter(m, g, u, n, x, y, owner, spread)
+        return ('choke', (x, y), ratio)
+    x, y = path_point(g, src, dst, near)
+    charge_pack(m, g, owner, group, near, (x-6, y-6, x+7, y+7), name, human, spread)
+    return ('charge', (x, y), ratio)
+
+def spawn_source_doodad(m, x, y, radius=8, maxscore=14.0):
+    """place a cave / hole / crater / tunnel doodad (data/bw/doodad_categories.json 'spawn_source' of the tileset) near
+    (x, y), matched to the ground like a ramp, so a wave spawn there has a visible source (check spawn_visible).
+    Returns the placed (did, x, y, score) list (empty when nothing fits: then spawn at a building, the map edge or drop)."""
+    import json as _j
+    ids = _j.load(open(os.path.join(TOOLS, '..', '..', '..', 'data', 'bw', 'doodad_categories.json')))['tilesets'].get(TSNAMES[m.ts], {}).get('spawn_source', [])
+    cat = doodad_catalog_all(m.ts)[0]; ids = [d for d in ids if d in cat]
+    if not ids: return []
+    return sclib.place_ramps(m, ids, [(x - 1, y - 1)], radius=radius, maxscore=maxscore)
 
 # ---------- cast, voiced lines, briefing ----------
 class Cast:

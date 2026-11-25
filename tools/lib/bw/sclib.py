@@ -1,5 +1,5 @@
 """Shared builder for 'The Silent Swarm' campaign maps (CHK writer, ISOM terrain via Chkdraft core, TTS, preview)."""
-import struct, os, math, random, subprocess, json, asyncio, sys, shutil, tempfile
+import struct, os, math, random, subprocess, json, asyncio, sys, shutil, tempfile, re
 from eudplib.bindings._rust import mpqapi
 TOOLS=os.path.dirname(os.path.abspath(__file__))
 if os.name=='nt' and not sys.flags.utf8_mode and not os.environ.get('_VBF_UTF8_WARNED'):
@@ -280,7 +280,7 @@ class Map:
         speaker/profile: recorded with the script; write_voice_script() saves Voice_Script_<name>.md next to the map."""
         import hashlib,time as _t
         if not hasattr(s,'voice_rows'): s.voice_rows=[]; s.voice_profiles={}
-        s.voice_rows.append(dict(id=key,speaker=speaker or '?',text=text,script=script or ''))
+        s.voice_rows.append(dict(id=key,speaker=speaker or '?',text=text,script=script or '',voice=voice))
         if speaker and profile: s.voice_profiles[speaker]=profile
         hsh=hashlib.md5(repr((text,voice,pitch,rate,fx) if not script else (script,voice,pitch,rate,fx,'vd1')).encode()).hexdigest()[:10]
         os.makedirs('.cache/tts',exist_ok=True)
@@ -304,7 +304,16 @@ class Map:
         """Voice_Script_<map>.md: subtitles + delivery notes + speaker profiles (checked by tools/bw/check_voice_delivery.py)"""
         import sys as _s; _s.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
         import voice_delivery as VD
-        VD.write_script_md(path,title,getattr(s,'voice_rows',[]),dict(getattr(s,'voice_profiles',{}),**(profiles or {})))
+        # '## Speaker voices': the gender of each speaker's TTS voice (check speaker_fit compares it with the portrait unit
+        # and the character list; data/bw/portrait_voices.json)
+        pv=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','data','bw','portrait_voices.json')))
+        G={}
+        for r in getattr(s,'voice_rows',[]):
+            mm=re.match(r'^[a-z]{2,3}-[A-Za-z]{2,4}-([A-Za-z]+?)(?:Multilingual)?Neural$',(r.get('voice') or '').strip())
+            v=(mm.group(1) if mm else (r.get('voice') or '')).lower()
+            g='female' if v in pv['tts_female'] else 'male' if v in pv['tts_male'] else None
+            if g: G.setdefault(r['speaker'],g)
+        VD.write_script_md(path,title,getattr(s,'voice_rows',[]),dict(getattr(s,'voice_profiles',{}),**(profiles or {})),genders=G)
     # ---------- triggers ----------
     @staticmethod
     def cond(ctype,loc=0,player=0,qty=0,unit=0,cmp=0,res=0,flags=0x10):
@@ -341,12 +350,14 @@ class Map:
         acts=[a for a in acts if a is not None]
         # Predelivery check 28: a Map Revealer created here is removed again at the end of this trigger
         # unless a Comment action says REVEAL_PERMANENT_OK (or a removal of it is already in the trigger).
+        # Map Revealers never exist inside a location: only 'Remove Unit' (24) / 'Kill Unit' (22) remove them, and they remove
+        # EVERY revealer of that player. 'Remove Unit At Location' (25) did nothing (review t1040: two areas stayed revealed).
         perm=any(a[26]==47 and 'REVEAL_PERMANENT_OK' in s.strings[struct.unpack_from('<I',a,4)[0]] for a in acts)
         if not perm:
             for a in [a for a in acts if a[26]==44 and struct.unpack_from('<H',a,24)[0]==101]:
                 p_,l_=struct.unpack_from('<I',a,16)[0],struct.unpack_from('<I',a,0)[0]
-                if not any(b[26] in (22,23,24,25) and struct.unpack_from('<H',b,24)[0] in (101,229) and struct.unpack_from('<I',b,16)[0]==p_ for b in acts):
-                    acts=acts+[s.wait(s.REVEAL_MS),s.act(25,loc=l_,player=p_,unit=101,mod=0,flags=0x04)]
+                if not any(b[26] in (22,24) and struct.unpack_from('<H',b,24)[0] in (101,229) and struct.unpack_from('<I',b,16)[0]==p_ for b in acts):
+                    acts=acts+[s.wait(s.REVEAL_MS),s.act(24,player=p_,unit=101,flags=0x04)]
         # Set HP is not damage: a unit already below the value gets HEALED. Only allowed on units this trigger just created.
         for i,x in enumerate(acts):
             if x[26]==49 and struct.unpack_from('<I',x,20)[0]<100 and not any(y[26]==44 and y[24:26]==x[24:26] and y[16:20]==x[16:20] for y in acts[:i]):
@@ -494,13 +505,15 @@ class Map:
     def wait(s,ms): return s.act(4,time=ms,flags=0x04)
     REVEAL_MS=3000   # how long an auto-removed revealer keeps its vision after the trigger's other actions
     def reveal(s,p,loc,hold_ms=None,permanent=False,why=''):
-        """temporary vision: create a Map Revealer, ping, hold, remove it.
-        permanent=True needs a reason and writes a Comment REVEAL_PERMANENT_OK: <why>."""
+        """temporary vision: create a Map Revealer, ping, hold, remove it ('Remove Unit', which removes every Map Revealer
+        of player p: give a permanent reveal to another player if it must survive).
+        permanent=True needs a reason and writes a Comment REVEAL_PERMANENT_OK: <why>; the design note also needs
+        'REVEAL_PERMANENT: <location> :: <reason> :: "<line the player hears>"' (check scene_camera)."""
         a=[s.create(p,101,1,loc),s.ping(loc)]
         if permanent:
             assert why, 'permanent reveal needs a mission design reason'
             return a+[s.act(47,s=s.S('REVEAL_PERMANENT_OK: '+why),flags=0x04)]
-        return a+[s.wait(s.REVEAL_MS if hold_ms is None else hold_ms),s.act(25,loc=loc,player=p,unit=101,mod=0,flags=0x04)]
+        return a+[s.wait(s.REVEAL_MS if hold_ms is None else hold_ms),s.act(24,player=p,unit=101,flags=0x04)]
     def scene_reveal(s,loc,p=0,remove_after=True,why=''):
         """vision for a dialogue scene at a location the human may not see (check scene_location_visible): put these
         actions BEFORE the scene's first line. Creates a Map Revealer for player p at loc and centres the camera there.
@@ -895,8 +908,9 @@ def doodad_catalog(ts):
             cat[did]=dict(g=g,w=w,h=h,high=bool(f&0x400),mid=bool(f&0x200),flags=f)
     return cat,d
 
-def place_doodads(m,count,terrains,forbid=(),high=False,seed=5,maxw=8):
-    """scatter tile-only doodads onto areas whose tiles are pure `terrains` (brush indices)."""
+def place_doodads(m,count,terrains,forbid=(),high=False,seed=5,maxw=8,allow=None):
+    """scatter tile-only doodads onto areas whose tiles are pure `terrains` (brush indices).
+    allow(did,x,y) -> bool filters candidates (missionkit.dress: no wreckage without a reason, area themes)."""
     rnd=random.Random(seed); cat,cv5=doodad_catalog(m.ts)
     pure=set()
     for t in terrains: pure|=_pure_groups(m.ts,t)
@@ -916,6 +930,7 @@ def place_doodads(m,count,terrains,forbid=(),high=False,seed=5,maxw=8):
     while placed<count and tries<count*400:
         tries+=1; did,c=rnd.choice(cands); w,h=c['w'],c['h']
         x=rnd.randrange(1,m.W-w-1); y=rnd.randrange(1,m.H-h-3)
+        if allow is not None and not allow(did,x,y): continue
         if not free(x,y,w,h): continue
         # blend check: a tile doodad is a hard rectangle; only keep it if its outer ring matches the ground around it
         # (LY3: rock patches / dark plating pasted onto Twilight dirt showed straight unblended edges)

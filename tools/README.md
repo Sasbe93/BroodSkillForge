@@ -22,7 +22,15 @@ Delivery gate and helpers (repository root):
 - `bw/quality_metrics.py`: terrain variety, doodads, ramps and trigger/story richness compared with the reference band.
 - `selftest_agent_setup.py`: AGENTS.md and the pointer files for each agent stay wired up; the gate's fixtures behave.
 - Self-tests of single checks: `bw/selftest_objective_paths.py`, `bw/selftest_side_and_morph.py`,
-  `bw/selftest_t1025_checks.py`.
+  `bw/selftest_t1025_checks.py`, `bw/selftest_t1034_checks.py`, `bw/selftest_t1040_checks.py` (checks 61-68 on
+  synthetic fixtures; `T1039_SCX=<map>` adds a review-map run), `selftest_self_review.py`.
+- Mission checks 61-68 (review t1040, run by `predelivery_check.py`): `bw/check_scene_camera.py` (reveals, event
+  cameras, pauses), `bw/check_pressure_tail.py`, `bw/check_doodad_variety.py`, `bw/check_points_of_interest.py`,
+  `bw/check_speaker_fit.py` (data `data/bw/portrait_voices.json`), `bw/check_base_defeat.py`, `bw/check_base_copy.py`,
+  `bw/check_review_claims.py`; doodad categories in `data/bw/doodad_categories.json`.
+- `lib/bw/missionkit.py` helpers for these rules: `route_guard` / `charge_pack` (guards that hold the route on open
+  ground), `find_site` / `site_trigger` (points of interest with a payout), `spawn_source_doodad`, and
+  `dress(..., dominant_max=0.45)`.
 
 Typical use:
 ```

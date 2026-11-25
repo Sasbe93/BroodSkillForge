@@ -184,7 +184,11 @@ if t36 and os.path.isfile(t36):
     out=PC.run_safe(t36)
     for key in ('post_victory','lift off','spawn_source','player_army_hijack','event cameras'):
         expect(f'T1036 map: {key}',[l for l in out if key in l],True)
-    expect('T1036 map: wave_variety after dead triggers',[l for l in out if 'wave_variety' in l],False)
+    # dead triggers stay out of the count (18 live waves); since 0.12.0 the clustering rule refuses the map anyway:
+    # 18 waves in 2 groups of really different compositions is the sameness the player noticed
+    wv=[l for l in out if 'wave_variety' in l]
+    expect('T1036 map: wave_variety counts only live waves',[] if any(' 18 waves' in l for l in wv) else ['FAIL'],False)
+    expect('T1036 map: wave_variety refuses 2 composition groups',[l for l in wv if 'groups' in l],True)
     vt=P.MapView(t36); expect("T1036 map: one objective despite '- done'",[] if len(P.objective_texts(vt))==1 else ['FAIL'],False)
 else:
     print('skip T1036 fixture (set T1036_SCX=<map.scx>)')
