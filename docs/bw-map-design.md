@@ -51,7 +51,9 @@ set them up; never fall back to rectangle plateaus or untextured ground. Worked 
 Apply to EVERY BW map (ladder, campaign, fun map). One implementation: `python3 tools/bw/check_map_design_bw.py MAP.scx` (exit 1 on FAIL; a crashing rule is a FAIL). `check_ranked_bw.py` calls it and adds the ranked-only rules.
 - Reach: every base reachable by ground from the starts; the map is not mostly cut off (bw_reach).
 - Buildable bases: base plateaus stay buildable; doodads there only as purposeful cover at the rim (bw_zone_doodads).
-- Normal-size ramps only (>= 8x5 tiles); no small ramp doodads (bw_ramp_size).
+- Normal-size ramps only (>= 8x5 tiles); no small ramp doodads (`bw_ramp_size`). Ice (`ts == 6`) **has** normal 8x5 ramps
+  (Blizzard's `EXPTerran01`, `EXPZerg02`, `EXPZerg Bonus`, `EXPProtoss04` all use them); `missionkit.auto_ramps` falls back
+  to `rampctx` automatically and `rampctx.iso_poly` builds the straight diagonal cliffs they need.
 - Mineral line access: mineral/geyser footprints on walkable ground of the base level, harvest side reachable, no resource blocking another's line to the hall (bw_resource_ground, check_bw_rules mineral_layout).
 - ScmDraft/StarEdit compatibility: strict CHK structure (check_bw_rules strict_chk, sclib.validate).
 - Ranked only: ref-pool tolerances, natural/main sizing, rush distances, symmetry.

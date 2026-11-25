@@ -1,19 +1,26 @@
 """ramp_size: ramp clusters = connected tiles of ramp-sized doodad groups (>=4x3, CV5 type 1) touching a walkable level change.
-Size = bounding box (long side, short side) in tiles."""
+Size = bounding box (long side, short side) in tiles.
+Cliff decorations listed as non-ramps in data/bw/ramp_context_<tileset>.json (Ice cave mouths, ice falls, mine entrances,
+crevasses: 4x4 and 2x3 doodads set into a cliff face) are not ramps: their coarse cv5 tile flags say 'walkable high
+ground', so without a vf4 file they looked like 4x4 ramps and Blizzard's own Ice maps (EXPZerg Bonus, EXPZerg02)
+failed with 'small ramps [(4, 4)]' (t1042)."""
 import sys,struct,os,numpy as np
 from scipy import ndimage as nd
 sys.path.insert(0,'tools/bw')
 import predelivery_check as P, base_elevation as BE, resback
+sys.path.insert(0,'tools/lib/bw')
+import rampctx
 def clusters(path):
     S=P.secs(path);h,w=BE.heights(S);H,W=h.shape
     era=struct.unpack('<H',S['ERA '][:2])[0]&7
     cv5=open(resback.TS+resback.ERA[era]+'.cv5','rb').read()
     mt=np.array(struct.unpack(f'<{W*H}H',(S.get('MTXM') or S['TILE'])[:2*W*H])).reshape(H,W)
-    big=np.zeros((H,W),bool)
+    big=np.zeros((H,W),bool); ctx=rampctx.load(era)
+    cliff={int(k) for k in (ctx or {}).get('ramps',{}) if not rampctx.is_ramp(ctx,int(k))}
     for g in np.unique(mt>>4):
         if g*52+18>len(cv5): continue
         typ,f,ov,scr,sn,u,did,dw,dh=struct.unpack_from('<9H',cv5,int(g)*52)
-        if typ==1 and did and dw>=4 and dh>=3: big|=(mt>>4)==g
+        if typ==1 and did and dw>=4 and dh>=3 and did not in cliff: big|=(mt>>4)==g
     ch=np.zeros((H,W),bool)
     for dy,dx in((0,1),(1,0)):
         a=w[:H-dy,:W-dx]&w[dy:,dx:]&(h[:H-dy,:W-dx]!=h[dy:,dx:]); ch[:H-dy,:W-dx]|=a; ch[dy:,dx:]|=a

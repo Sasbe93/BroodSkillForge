@@ -46,6 +46,17 @@ Playtest and map review of 'Brine Errand' (review t1040) and its self-review (t1
 - Tests: `tools/bw/selftest_t1040_checks.py` (synthetic Brine-like fixtures for every new check; optional review-map
   run with `T1039_SCX=<map>`), new fixtures in `tools/selftest_self_review.py`.
 
+### Fixed (Ice ramps & base_copy scope, follow-up from Cold Reactor t1042)
+- **Ice ramps rejected by pixel seam limit.** `DOODAD_EDGE_PEAK=15` rejected every Ice ramp (Blizzard's own Ice
+  campaign ramps in `EXPTerran01`, `EXPZerg02`, `EXPZerg Bonus`, `EXPProtoss04` measure 47-59), and missing `ice.vf4`
+  counted 4x4/2x3 cave/mine entrance cliffs as mini ramps in `bw_ramp_size.py`. Merged `tools/lib/bw/rampctx.py`,
+  `data/bw/ramp_context_ice.json`, `seams.py`, `bw_ramp_size.py` and `tools/bw/selftest_rampctx.py`.
+- `missionkit.auto_ramps` and `missionkit.spawn_source_doodad` now fall back to `rampctx` automatically; `data/bw/doodad_categories.json` adds Ice mine entrance doodad 8 as a wave source.
+- `seams.py`: on Ice, deco doodads whose bright snow border matches cleanly on >= 1/3 (>= 2) edges are not flagged when
+  dark rock/rubble artwork crosses another edge (wrong-ground pastes still FAIL).
+- `check_base_copy.py`: fixed `candidates()` so it checks `output/`, `examples/`, previous missions of the same series,
+  and `--against`, never arbitrary neighbour folders on disk.
+
 ### Changed
 - All eight example missions rebuilt to the new rules (route guards, visible wave sources, pressure until the end,
   points of interest, fitting portraits, Gender/Unit fields, varied doodads); all pass the predelivery check.

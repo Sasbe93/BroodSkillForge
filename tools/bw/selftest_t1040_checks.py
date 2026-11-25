@@ -134,6 +134,18 @@ expect('base_copy: the same enemy base in another map', ['FAIL x'] if BC.compare
 other = frozenset((dx + 3, dy - 2, u) for dx, dy, u in sig)
 expect('base_copy: a different layout', ['FAIL x'] if BC.compare([((50, 20), sig)], [((40, 30), other)]) else ['OK'], False)
 
+import tempfile, shutil
+_td = tempfile.mkdtemp(prefix='bc_test_')
+try:
+    os.makedirs(os.path.join(_td, 'a')); os.makedirs(os.path.join(_td, 'b'))
+    _fa = os.path.join(_td, 'a', 'map.scx'); _fb = os.path.join(_td, 'b', 'map.scx')
+    open(_fa, 'wb').close(); open(_fb, 'wb').close()
+    c_no = BC.candidates(_fa)
+    expect('base_copy: neighbour folder is NOT scanned by default', ['FAIL neighbour scanned'] if os.path.realpath(_fb) in c_no else ['OK'], False)
+    c_ex = BC.candidates(_fa, extra=[_fb])
+    expect('base_copy: --against IS scanned and output/ is scanned', ['OK'] if (os.path.realpath(_fb) in c_ex and os.path.realpath(EX) in c_ex) else ['FAIL missing'], False)
+finally:
+    shutil.rmtree(_td, ignore_errors=True)
 # ---- wave_variety
 C = collections.Counter
 w28 = [{'t': 80 + 32 * i, 'comp': C({37: 2 + i % 2, 38: 1 + (i // 2) % 2})} for i in range(28)]

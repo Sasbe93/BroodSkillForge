@@ -6,8 +6,9 @@ Brine Errand's east Zerg base (hatchery at 106,41.5, creep colonies at 102,46 an
 'AI Town P2 104,40' = 92,32-116,52) is the same base, tile for tile, as in the agent's previous map Soot Vespers.
 
 A base = an enemy town hall plus the enemy buildings within BASE_R tiles; its signature = the set of (dx, dy, unit) of those
-buildings relative to the hall (half-tile rounding). Compared against: every other .scx under output/ (examples and earlier
-outputs) and the .scx files in the map's sibling folders (earlier deliveries side by side), plus any --against paths.
+buildings relative to the hall (half-tile rounding). Compared against: every other .scx under output/ (examples and the agent's earlier outputs), any examples/ folder,
+earlier missions of the same series (`M1..M<n-1>` in the same folder), and any `--against` paths (never arbitrary
+neighbour folders on disk).
 FAIL: a base shares at least MIN_COMMON buildings (same unit at the same offset from its hall) with a base of another map and
 those make up CONTAIN or more of the smaller base - wherever it stands (Brine Errand's west base sits 4 tiles left of Soot
 Vespers' and lacks two of its buildings: 5 of 5 identical; the east base: 4 of 5).
@@ -36,10 +37,12 @@ def bases(path):
     _CACHE[path]=out; return out
 
 def candidates(path,extra=()):
+    import check_start_setup as CS
     me=os.path.realpath(path); out=set()
-    for f in glob.glob(os.path.join(ROOT,'output','**','*.scx'),recursive=True): out.add(os.path.realpath(f))
-    d=os.path.dirname(me); par=os.path.dirname(d)
-    for f in glob.glob(os.path.join(par,'*','*.scx'))+glob.glob(os.path.join(d,'*.scx')): out.add(os.path.realpath(f))
+    for base in (os.path.join(ROOT,'output'), os.path.join(ROOT,'examples')):
+        if os.path.isdir(base):
+            for f in glob.glob(os.path.join(base,'**','*.scx'),recursive=True): out.add(os.path.realpath(f))
+    for f in CS.previous_missions(me, 20): out.add(os.path.realpath(f))
     for e in extra:
         out|={os.path.realpath(f) for f in (glob.glob(os.path.join(e,'**','*.scx'),recursive=True) if os.path.isdir(e) else [e])}
     out.discard(me)

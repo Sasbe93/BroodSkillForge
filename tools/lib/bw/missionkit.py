@@ -21,7 +21,7 @@ Needs the same files as sclib: the isomtool binary and the tileset files (extern
 """
 import math, random, struct, os, sys
 from collections import deque
-import sclib
+import sclib, rampctx
 from sclib import (Map, TOOLS, TSNAMES, BUILDSIZE, MINERAL, GEYSER, STARTLOC, doodad_catalog_all, _megafeat,
                    _doodad_edge, DOODAD_EDGE_PEAK, place_doodads)
 
@@ -344,7 +344,12 @@ def auto_ramps(m, ti, cx, cy, r, angles, need=2, max_top=2500):
             nx, ny = x+dx, y+dy
             if 0 <= nx < m.W and 0 <= ny < m.H and ny*m.W+nx not in top and ti.walk(nx, ny): top.add(ny*m.W+nx); q.append((nx, ny))
     assert len(top) < max_top, 'plateau top is not isolated before ramps (it already connects to low ground)'
-    ids = ramp_ids(m.ts); out = []
+    ids = ramp_ids(m.ts); out = []; ctx = rampctx.load(m.ts); cids = []
+    if ctx is not None:
+        cat, _ = doodad_catalog_all(m.ts)
+        cids = [d for d in ids if str(d) in ctx['ramps'] and rampctx.is_ramp(ctx, d)]
+        if not cids:
+            cids = [int(k) for k in ctx['ramps'] if rampctx.is_ramp(ctx, int(k)) and cat[int(k)]['w'] >= 8 and cat[int(k)]['h'] >= 5]
     for a in list(angles)+[a for a in range(0, 360, 10) if a not in angles]:
         if len(out) >= need: break
         ex = None
@@ -354,6 +359,8 @@ def auto_ramps(m, ti, cx, cy, r, angles, need=2, max_top=2500):
             if ti.lvl(x, y) == 0 and ti.walk(x, y): ex, ey = x, y; break
         if ex is None or any(math.hypot(ex-a2, ey-b2) < 8 for a2, b2, _ in out): continue
         got = place_ramp(m, ids, (ex-4, ey-3), radius=8, maxscore=16.0, tries=20000, top=top, peak=15.0)
+        if not got and ctx is not None:
+            got = rampctx.place_ramp_ctx(m, (ex-4, ey-3), top, dids=cids or None, radius=8)
         if got: out.append((ex, ey, got))
     return out
 
@@ -500,7 +507,15 @@ def spawn_source_doodad(m, x, y, radius=8, maxscore=14.0):
     ids = _j.load(open(os.path.join(TOOLS, '..', '..', '..', 'data', 'bw', 'doodad_categories.json')))['tilesets'].get(TSNAMES[m.ts], {}).get('spawn_source', [])
     cat = doodad_catalog_all(m.ts)[0]; ids = [d for d in ids if d in cat]
     if not ids: return []
-    return sclib.place_ramps(m, ids, [(x - 1, y - 1)], radius=radius, maxscore=maxscore)
+    got = sclib.place_ramps(m, ids, [(x - 1, y - 1)], radius=radius, maxscore=maxscore)
+    if not got:
+        ctx = rampctx.load(m.ts)
+        if ctx is not None:
+            cids = [d for d in ids if str(d) in ctx['ramps']]
+            if cids:
+                r = rampctx.place_cliff_ctx(m, (x - 1, y - 1), cids, radius=radius)
+                if r: got = [r]
+    return got
 
 # ---------- cast, voiced lines, briefing ----------
 class Cast:

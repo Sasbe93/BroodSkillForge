@@ -117,6 +117,16 @@ that a human playtester rejected.
 - **C15 The self-review is evidence, not advertising.** The t1039 self-review admitted that later waves "carried the
   action count over the band": content added for a metric is forbidden, and the gate refuses such answers. Claims the
   check data contradicts FAIL (check 68). State the difficulty mechanism or say honestly that there is one difficulty.
+- **C16 A tool refusal is not a tileset fact — Ice has ramps (t1042).** When `missionkit.auto_ramps` and check 26
+  (`DOODAD_EDGE_PEAK=15`) rejected every Ice ramp, an agent concluded "the Ice tileset has no ramps" and built an Ice
+  mission without ramps. Blizzard's own Ice campaign maps (`EXPTerran01`, `EXPZerg02`, `EXPZerg Bonus`, `EXPProtoss04`)
+  and `ColorlessFate` all have real 8x5 and 6x5 Ice ramps (doodads 0, 1, 292, 293, 295, 296). Their dark rock meets
+  white snow with border colour steps of 47-59, so the pixel limit rejected them, and missing `ice.vf4` made
+  `bw_ramp_size` count 4x4/2x3 cliff mouths, ice falls and mine entrances as mini ramps. `rampctx.py` +
+  `data/bw/ramp_context_ice.json` judge Ice ramps/cliffs by their Blizzard ring context (`H`/`L`/`E`),
+  `missionkit.auto_ramps` and `spawn_source_doodad` fall back to it automatically, `seams.py` handles Ice deco
+  doodads on native snow, and `bw_ramp_size` skips the cliff decorations. Rule: when a tool refuses a tileset
+  feature, check Blizzard's official maps of that tileset before believing the refusal.
 - **D7 Destroy targets can morph.** A Hatchery that becomes a Lair is not destroyed; count the whole chain
   (`m.target_gone` / `m.target_stands` + `m.T_each`). Side objectives vary; at most one destroy side objective
   per mission.
