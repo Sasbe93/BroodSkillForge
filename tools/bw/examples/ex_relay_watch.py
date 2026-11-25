@@ -23,7 +23,7 @@ from sclib import *
 import missionkit as K
 
 SLUG, NAME = 'ex_relay_watch', 'Ex_Relay_Watch'
-P1, P2, P8, P12 = 0, 1, 7, 11
+P1, P2, P3, P8, P12 = 0, 1, 2, 7, 11
 DIRT, HDIRT, MUD, WATER, GRASS, HGRASS, ASPH, ROCKY = 2, 3, 4, 5, 6, 7, 14, 15     # Badlands ISOM
 W, H = 128, 96
 TIMER = 1200
@@ -51,10 +51,10 @@ print('ramps', ramps); assert len(ramps) == 2, 'the centre mesa needs two ramps'
 ti = K.TerrainInfo(m)
 
 # ---------------- players ----------------
-m.ownr = [6, 5, 0, 0, 0, 0, 0, 3] + [0]*4          # human Terran, Protoss (P2), stranded crew (rescuable P8)
-m.side = [1, 2, 7, 7, 7, 7, 7, 1] + [4]*4
+m.ownr = [6, 5, 5, 0, 0, 0, 0, 3] + [0]*4          # human Terran, Protoss AI (P2), Protoss script/guards (P3), stranded crew (rescuable P8)
+m.side = [1, 2, 2, 7, 7, 7, 7, 1] + [4]*4
 m.colr = [2, 1, 0, 3, 4, 5, 6, 7]; sclib.RENDER_COLR = m.colr
-m.forces = [0, 1, 3, 3, 3, 3, 3, 0]; m.forcenames = ['Signal Corps', 'Templar', '', '']; m.forceflags = [0, 0, 0, 0]
+m.forces = [0, 1, 1, 3, 3, 3, 3, 0]; m.forcenames = ['Signal Corps', 'Templar', '', '']; m.forceflags = [0, 0, 0, 0]
 g = K.Grid(m)
 
 # ---------------- the player's thin start ----------------
@@ -83,7 +83,7 @@ for name, rx, ry in RELAYS:
     m.unit(TURRET, rx, ry, P12); g.add_raw(m.units[-1])
     m.loc(name, rx-5, ry-4, rx+7, ry+6)
     TT.put(PYLON, rx+4, ry+2, 3); TT.put(CANNON, rx+3, ry-1, 3)
-    K.scatter(m, g, ZEALOT, 2, rx-2, ry+3, P2, 0.8); K.scatter(m, g, DRAGOON, 1, rx+1, ry+4, P2, 0.5)
+    K.scatter(m, g, ZEALOT, 2, rx-2, ry+3, P3, 0.8); K.scatter(m, g, DRAGOON, 1, rx+1, ry+4, P3, 0.5)
 # the stranded Goliath crew in the western canyon (more than 8 tiles from any Protoss)
 K.scatter(m, g, GOLIATH, 3, 22, 86, P8, 1.0)
 m.loc('Western Canyon', 18, 82, 28, 92)
@@ -91,7 +91,7 @@ m.loc('Western Canyon', 18, 82, 28, 92)
 # (open canyon floor: each patrol charges the path when the player passes instead of waiting to be walked around;
 # check objective_paths, K.route_guard)
 for k, (near, grp_) in enumerate([((22, 60), [(ZEALOT, 2), (DRAGOON, 1)]), ((21, 75), [(DRAGOON, 2)])]):
-    print('guard pack', near, K.route_guard(m, g, P2, grp_, (HX+8, HY), (22, 86), near, f'Canyon Patrol {k+1}'))
+    print('guard pack', near, K.route_guard(m, g, P3, grp_, (HX+8, HY), (22, 86), near, f'Canyon Patrol {k+1}'))
 # the forward gateway north of the centre: the north waves warp in there (check spawn_visible: a visible source)
 FWD = TT.put(PYLON, 95, 18, 4); FGW = TT.put(GATEWAY, 92, 17, 4)
 m.loc('Forward Gateway', FGW[0]-3, FGW[1]-3, FGW[0]+8, FGW[1]+7)
@@ -145,7 +145,7 @@ m.town_ai(P2, 'PMEx', (CX, CY))
 # capture: own troops at a relay and no Protoss unit or building left there -> the relay's turret joins (REWARD_WHY)
 for k, (name, rx, ry) in enumerate(RELAYS):
     m.T([P1], [m.cond(3, loc=L(name), player=P1, qty=3, unit=MEN, cmp=0), m.cond(3, loc=L(name), player=P2, qty=0, unit=MEN, cmp=10),
-               m.cond(3, loc=L(name), player=P2, qty=0, unit=BUILDINGS, cmp=10)],
+               m.cond(3, loc=L(name), player=P3, qty=0, unit=MEN, cmp=10), m.cond(3, loc=L(name), player=P2, qty=0, unit=BUILDINGS, cmp=10)],
         [m.act(48, loc=L(name), player=P12, unit=TURRET, num=P1, mod=0, flags=0x04), m.setsw(1+k), m.setsw(9)]
         + CAST.say([(VAR, "[emotion: excited] Relay %s is ours! (0.3) Signal is *up*." % name.split()[0].lower())], L(name)))
 ALL = [m.SW(1), m.SW(2), m.SW(3)]
@@ -157,11 +157,11 @@ NORTH_W = [[(ZEALOT, 3)], [(DRAGOON, 3), (ZEALOT, 1)], [(ZEALOT, 4), (HT, 1)], [
 EAST_W = [[(DRAGOON, 2), (ZEALOT, 1)], [(ZEALOT, 5)], [(DRAGOON, 3), (REAVER, 1)], [(ZEALOT, 4), (DRAGOON, 4), (HT, 2)]]
 SOUTH_W = [[(ZEALOT, 2), (DRAGOON, 2)], [(HT, 2), (ZEALOT, 3)], [(ARCHON, 2), (DRAGOON, 3)]]
 FWD_UP = [m.cond(3, loc=L('Forward Gateway'), player=P2, qty=1, unit=GATEWAY, cmp=0)]
-K.waves(m, P2, [170, 470, 770, 1070], L('North Gate'), L('North Relay'), lambda i: NORTH_W[i], extra_conds=MAIN_UP + FWD_UP)
-K.waves(m, P2, [270, 570, 870, 1140], L('East Gate'), L('Centre Relay'), lambda i: EAST_W[i], extra_conds=MAIN_UP)
+K.waves(m, P3, [170, 470, 770, 1070], L('North Gate'), L('North Relay'), lambda i: NORTH_W[i], extra_conds=MAIN_UP + FWD_UP)
+K.waves(m, P3, [270, 570, 870, 1140], L('East Gate'), L('Centre Relay'), lambda i: EAST_W[i], extra_conds=MAIN_UP)
 # the south column is the templar's field army marching out of a cave mouth in the south-eastern cliffs: it does not depend on the
 # Templar Hall, so breaking the hall early never ends all pressure on the relays (check enemy_base_pressure)
-K.waves(m, P2, [370, 670, 970], L('South Gate'), L('South Relay'), lambda i: SOUTH_W[i])
+K.waves(m, P3, [370, 670, 970], L('South Gate'), L('South Relay'), lambda i: SOUTH_W[i])
 m.T([P1], [m.ET(600)], CAST.say([(ASH, "[emotion: contemptuous] Still here? (0.3) Then the relays will be your graves.")], L('Home Base')))
 # side objective: the stranded crew (pointed out ~3 minutes in); rescued by the engine when reached
 m.T([P1], [m.ET(180)],
@@ -188,6 +188,6 @@ m.T([P1], [m.cond(2, player=P1, qty=0, unit=CC, cmp=10)], [m.text('\x06The Comma
 
 import trigsim
 exlib.finish(m, SLUG, NAME, 'EXAMPLE: Relay Watch', 'Example mission (VibeBroodForge): take the three relays and keep them until the uplink completes.',
-             sum([[trigsim.at(300 + 120*k, f'the {n} picket falls', trigsim.kill(P2, ANYUNIT, n)),
+             sum([[trigsim.at(300 + 120*k, f'the {n} picket falls', lambda s, n=n: (trigsim.kill(P2, ANYUNIT, n)(s), trigsim.kill(P3, ANYUNIT, n)(s))),
                    trigsim.at(301 + 120*k, f'marines reach the {n}', trigsim.spawn(P1, MARINE, n, 3))] for k, (n, _, _) in enumerate(RELAYS)], [])
              + [trigsim.at(TIMER + 5, 'the countdown ends with the relays held', lambda *a: None)])

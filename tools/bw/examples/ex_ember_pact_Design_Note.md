@@ -78,6 +78,7 @@ SCENE_VIEW: victory :: Fort Wren :: alliance-vision
 WAVE_SOURCE: Nest Gate W :: building :: the West Nest hatchery; its siege waves walk out of the nest and stop when it dies
 WAVE_SOURCE: Nest Gate E :: building :: the East Nest hatchery; its siege waves walk out of the nest and stop when it dies
 WAVE_SOURCE: Hive Gate :: building :: the Brood Hive's sunken line; the hive waves walk out of the main and stop when the hive dies
+SCRIPT_PLAYER: P5 :: no AI :: scripted Nest/Hive Gate waves, find-site guards, and road packs (P2 runs ZMEx/ZARx only)
 
 ## Flow
 PHASES: hero, base, combat, assault

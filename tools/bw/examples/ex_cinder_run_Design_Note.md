@@ -48,6 +48,7 @@ OBJECTIVE_PATHS: Infest the wrecked outpost's Command Center :: Home Nest to the
 ## Wave sources
 WAVE_SOURCE: Compound Gate :: building :: the compound's bunkers and barracks; the waves and the vulture pursuit march out of its gate and stop when its Command Center falls
 WAVE_SOURCE: Road Ambush :: building :: the wrecked forward outpost; its crew runs out to cut the road once Ixa leaves the pens, and nobody comes once the outpost is infested
+SCRIPT_PLAYER: P4 :: no AI :: scripted Compound Gate waves, Road Ambush pursuit, and far road/pen guards (P3 runs TMEx only)
 
 ## Rescue setup
 The captives (Queen and three Drones, Rescuable P8) stand in the walled pocket on the pen shelf, more than 8 tiles from

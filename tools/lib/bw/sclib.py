@@ -366,11 +366,17 @@ class Map:
             'leaderboards cannot be removed in BW and stay after the objective is done: use progress text messages (or set m.allow_leaderboard for a whole-mission board)' 
         # voice lines: each Transmission blocks for its measured WAV duration; add a fixed gap after it,
         # and wrap the trigger in the 'talking' lock so no two conversations can overlap.
-        if not getattr(s,'_instag',False) and any(a[26]==44 and struct.unpack_from('<I',a,16)[0] not in (0,7) and struct.unpack_from('<I',a,12)[0] not in (0xC1A5,0xF05F) and struct.unpack_from('<H',a,24)[0] not in HEROES|{101,33,202,194} for a in acts):
+        _cr=[a for a in acts if a[26]==44 and struct.unpack_from('<I',a,16)[0] not in (0,7) and struct.unpack_from('<I',a,12)[0] not in (0xC1A5,0xF05F) and struct.unpack_from('<H',a,24)[0] not in HEROES|{101,33,202,194}]
+        _crlocs={struct.unpack_from('<I',a,0)[0] for a in _cr}
+        _mlocs=[a for a in acts if a[26]==38 and struct.unpack_from('<I',a,20)[0] in _crlocs]
+        _keep_inline=bool(_mlocs) and len({struct.unpack_from('<I',a,16)[0] for a in _cr})==1 and list({struct.unpack_from('<I',a,16)[0] for a in _cr})==list(players) and sum(a[27] for a in _cr)<=4
+        if not getattr(s,'_instag',False) and _cr and not _keep_inline:
             # Rule: enemy trigger spawns trickle out one small group (<=4) after another, 5 s apart, from that enemy's own trigger
-            new=[]; per={}
+            new=[]; per={}; prep=[]
             for a in acts:
                 pl=struct.unpack_from('<I',a,16)[0]
+                if _mlocs and (a in _mlocs or (a[26]==8 and struct.unpack_from('<I',a,12)[0]==0)):
+                    prep.append(a); continue
                 if a[26]==44 and pl not in (0,7) and struct.unpack_from('<I',a,12)[0] not in (0xC1A5,0xF05F) and struct.unpack_from('<H',a,24)[0] not in HEROES|{101,33,202,194}:
                     per.setdefault(pl,[[],[]])[0].append(a); continue
                 if a[26]==46 and pl in per: per[pl][1].append(a); continue
@@ -384,6 +390,7 @@ class Map:
                 seq=[]
                 for i,ch in enumerate(chunks):
                     if i: seq.append(s.wait(5000))
+                    if prep: seq+=prep
                     cnt={}
                     for a in ch: cnt[a]=cnt.get(a,0)+1
                     for a,k in cnt.items(): b=bytearray(a); b[27]=k; seq.append(bytes(b))
@@ -399,11 +406,11 @@ class Map:
         if nx: acts=[y for a in acts for y in ([s.act(41,s=s.S(nx),flags=0x04),a] if a[26]==1 else [a])]   # Set Next Scenario before Victory
         out=[];talk=False;t=0;tl=[]
         # the pause after a line is set by the NEXT line's gap (gap=0 -> interruption: starts right away)
-        voice=[a for a in acts if a[26] in (7,8)]
+        voice=[a for a in acts if a[26]==7 or (a[26]==8 and struct.unpack_from('<I',a,12)[0]>0)]
         nextgap={id(a):s._getgap(b,s.GAP) for a,b in zip(voice,voice[1:])}
         for a in acts:
             typ=a[26]
-            if typ in (7,8):
+            if typ==7 or (typ==8 and struct.unpack_from('<I',a,12)[0]>0):
                 g,sch=nextgap.get(id(a),(s.GAP,False))
                 ms=struct.unpack_from('<I',a,20 if typ==7 else 12)[0]; tl.append((t,t+ms,g,sch))
                 a=s._clean(a)
@@ -536,6 +543,13 @@ class Map:
         if (p in (0,7) or clash or u in HEROES) and u!=101 and loc!=64: s.storylocs=getattr(s,'storylocs',set())|{loc}
         return s.act(44,loc=loc,player=p,unit=u,mod=n,time=0xC1A5 if clash else 0)
     def order(s,p,u,src,dst,o=2): return s.act(46,loc=src,player=p,unit=u,mod=o,num=dst)
+    def moveloc(s,loc,unit,player,area=64): return s.act(38,loc=area,player=player,num=loc,unit=unit,flags=0x14)
+    OVERLORD_UNLOAD_WAV='sound\\Misc\\ZOvTra01.wav'
+    def wav_ref(s,path,ms=0):
+        sid=s.S(path)
+        if sid not in s.wavs: s.wavs.append(sid)
+        return sid,ms
+    def sfx(s,path): sid,_=s.wav_ref(path,0); return s.act(8,wav=sid,time=0,flags=0x04)
     def obj(s,t): return s.act(12,s=s.S(t),flags=0x04)
     def ping(s,loc): return s.act(28,loc=loc,flags=0x04)
     def ai(s,script,loc=None,keep=False):
@@ -794,7 +808,9 @@ def validate(path):
     strs=[st[o:].split(b'\0')[0].decode('utf-8') for o in offs]
     wavs=[w for w in struct.unpack('<512I',s['WAV ']) if w]
     for w in wavs:
-        data=bytes(m.extract_file(strs[w-1])); assert data[:4]==b'RIFF', strs[w-1]
+        nm=strs[w-1]
+        if nm.lower().startswith('sound\\'): continue
+        data=bytes(m.extract_file(nm)); assert data[:4]==b'RIFF', nm
     del m   # release the map before LoadMap opens it (an open handle locks it on Windows: error 32)
     r=subprocess.run([sys.executable,'-c',f"import eudplib as ep; ep.LoadMap({os.path.abspath(path)!r}); print('LOADMAP_OK')"],capture_output=True,text=True,errors='replace',cwd=tempfile.gettempdir())
     assert 'LOADMAP_OK' in r.stdout, r.stdout+r.stderr

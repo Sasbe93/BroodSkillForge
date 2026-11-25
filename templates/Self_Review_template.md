@@ -5,7 +5,7 @@ refuses the map when the file is missing, a question is unanswered, an answer is
 25 words, generic, the same as another answer, or copied from another map's self-review. It also refuses an answer
 that admits content was added to reach a metric ("that carried the action count over the band"): such content is
 forbidden, remove it or give it a reason the player feels (docs/quality-bar.md, Anti-gaming).
-Brood War maps answer Q1-Q13; `tools/bw/check_review_claims.py` compares the answers with the check data and fails
+Brood War maps answer Q1-Q14; `tools/bw/check_review_claims.py` compares the answers with the check data and fails
 claims the data contradicts ("every revealer is removed" while one stays).
 
 Answer as the player who plays the map for the first time, not as the builder. Every answer names concrete
@@ -50,3 +50,6 @@ Lines starting with '>' are hints and are ignored. Write "none" only with the re
 
 ## Q13 Points of interest
 > what there is to find away from the objective route: caches, side objectives, guarded expansions, lore scenes, plateaus, with coordinates; which large areas stay empty and why
+
+## Q14 Reward weight vs effort
+> for every optional objective and secret: the effort to earn it (encounters, path length, risk) and the concrete reward (unit type/count, stats/tech/resources); why the reward clearly outweighs the effort, or REWARD_SMALL_OK reason (or state honestly that there are no optional objectives or secrets)

@@ -21,6 +21,7 @@ GOOD = {
  'Q11': 'North waves warp in at the forward gateway at (92, 17) and stop when it falls; east waves leave the Templar Hall at (110, 46); south waves come out of the cave doodad at (90, 76); killing the Nexus at (110, 46) stops the north and east waves.',
  'Q12': 'The last scripted wave comes at 1140 s; victory comes at the 20 minute countdown (1200 s), so the gap is 60 s, and the town AI keeps attacking until then; earliest victory is also 1200 s because it is timed.',
  'Q13': 'Away from the relays: the stranded Goliath crew at (22, 86), the forward gateway at (92, 17), two free expansions at (106, 10) and (106, 80); the north-west corner (0-32, 0-32) stays empty because it is cliff and water.',
+ 'Q14': 'The optional Goliath crew at (22, 86) costs clearing one Zergling/Hydralisk camp (6 units) and grants 6 Goliaths plus +1 vehicle weapons (Set Score/upgrade or Alan Schezar hero variant), clearly outweighing the effort.',
 }
 TITLES = {q: t for q, t, h in SR.QUESTIONS + SR.QUESTIONS_BW}
 ok = True
@@ -52,8 +53,9 @@ expect('too short', dict(GOOD, Q4='All difficulties are fine.'), 'too short')
 expect('generic answer', dict(GOOD, Q5='Every scripted mechanic was checked carefully and works as intended for every instance in the whole mission, nothing was found that could break, all good and tested thoroughly by me.'), 'generic')
 expect('copied answer', dict(GOOD, Q8=GOOD['Q7']), 'copies the answer')
 expect('template hint as answer', dict(GOOD, Q1=SR.QUESTIONS[0][2] + ' ' + SR.QUESTIONS[0][2]), 'template hint')
-expect("copied from another map's self-review", GOOD, 'copies 13 answers', others=True)
+expect("copied from another map's self-review", GOOD, 'copies 14 answers', others=True)
 expect('BW question missing (Q11 wave sources)', {k: v for k, v in GOOD.items() if k != 'Q11'}, 'lacks Q11')
+expect('BW question missing (Q14 reward weight)', {k: v for k, v in GOOD.items() if k != 'Q14'}, 'lacks Q14')
 # t1041: Cursor's Brine Errand self-review admitted content added to reach a metric (Q7)
 BRINE_Q7 = ('The design note has no *_OK line. I added the later ultralisk mixes because a slow walk home still needed pressure after '
             '10 minutes, and that also carried the action count over the band. They are not copies of the two-zergling pack.')

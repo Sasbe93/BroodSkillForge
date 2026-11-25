@@ -23,7 +23,7 @@ from sclib import *
 import missionkit as K
 
 SLUG, NAME = 'ex_hask_hunt', 'Ex_Hask_Hunt'
-P1, P2, P3 = 0, 1, 2
+P1, P2, P3, P4 = 0, 1, 2, 3
 DIRT, HDIRT, DMUD, TAR, DUNES, PIT, HDUNES, CRAGS, HCRAGS, ROCKY, COMPOUND = 2, 3, 4, 5, 8, 9, 10, 11, 12, 15, 16   # Desert ISOM
 W, H = 128, 128
 HASK = 100                      # Alexei Stukov hero unit, renamed: the enemy general (own slot P3)
@@ -49,10 +49,10 @@ print('ramps', ramps); assert len(ramps) >= 1, 'the plateau needs a ramp'
 ti = K.TerrainInfo(m)
 
 # ---------------- players ----------------
-m.ownr = [6, 5, 5, 0, 0, 0, 0, 0] + [0]*4          # human Zerg, Terran (P2), General Hask (P3, own slot)
-m.side = [0, 1, 1, 7, 7, 7, 7, 7] + [4]*4
+m.ownr = [6, 5, 5, 5, 0, 0, 0, 0] + [0]*4          # human Zerg, Terran AI (P2), General Hask (P3, own slot), Terran script/guards (P4)
+m.side = [0, 1, 1, 1, 7, 7, 7, 7] + [4]*4
 m.colr = [5, 0, 7, 3, 4, 1, 6, 2]; sclib.RENDER_COLR = m.colr     # purple brood, red Terrans, white general
-m.forces = [0, 1, 1, 3, 3, 3, 3, 3]; m.forcenames = ['Brood', 'Hask Command', '', '']; m.forceflags = [0, 2 | 8, 0, 0]
+m.forces = [0, 1, 1, 1, 3, 3, 3, 3]; m.forcenames = ['Brood', 'Hask Command', '', '']; m.forceflags = [0, 2 | 8, 0, 0]
 g = K.Grid(m)
 
 # ---------------- the brood: Hatchery and Spawning Pool ----------------
@@ -96,20 +96,20 @@ K.scatter(m, g, TANK, 2, 104, 107, P2, 0.8); K.scatter(m, g, MARINE, 4, 101, 106
 # the two guards on the open stretch to the plateau charge the road when the brood passes (waiting there they could be
 # walked around; check objective_paths, K.route_guard)
 for k, (near, grp) in enumerate([((24, 92), [(MARINE, 3)]), ((47, 71), [(MARINE, 3), (MEDIC, 1)]), ((62, 57), [(VULTURE, 2), (FIREBAT, 2)])]):
-    print('guard pack', near, K.route_guard(m, g, P2, grp, (HX+8, HY), (60, 34), near, f'Post Road {k+1}'))
+    print('guard pack', near, K.route_guard(m, g, P4, grp, (HX+8, HY), (60, 34), near, f'Post Road {k+1}'))
 # the same on the southern road to the bolt hole
 for k, (near, grp) in enumerate([((36, 112), [(MARINE, 3)]), ((56, 106), [(FIREBAT, 2), (MARINE, 2)]),
                                  ((70, 110), [(VULTURE, 2), (MARINE, 2)]), ((84, 104), [(GOLIATH, 1), (MARINE, 3)])]):
-    print('guard pack', near, K.route_guard(m, g, P2, grp, (HX+8, HY), (104, 108), near, f'South Road {k+1}'))
+    print('guard pack', near, K.route_guard(m, g, P4, grp, (HX+8, HY), (104, 108), near, f'South Road {k+1}'))
 for (cx, cy), grp in [((39, 93), [(FIREBAT, 2), (MARINE, 2)]),        # a picket watching the road from the dunes
                       ((18, 74), [(MARINE, 2), (FIREBAT, 1)]),
                       ((22, 54), [(MARINE, 3)])]:
-    for u, n in grp: K.scatter(m, g, u, n, cx, cy, P2, 1.3)
+    for u, n in grp: K.scatter(m, g, u, n, cx, cy, P4, 1.3)
 
 # ---------------- locations ----------------
 m.loc('Home Nest', HX-4, HY-8, HX+18, HY+10)
 m.loc('Bone Ridge', 20, 34, 30, 44)
-K.scatter(m, g, MARINE, 2, 26, 41, P2, 0.6)   # a Terran spotter pair on the ridge
+K.scatter(m, g, MARINE, 2, 26, 41, P4, 0.6)   # a Terran spotter pair on the ridge
 K.free_loc(m, g, 'Terran Gate', CX-14, CY+20, 3, 6)
 K.free_loc(m, g, 'Expansion Gate', EX-14, EY+6, 3, 6)
 K.free_loc(m, g, 'Hive Front', HX+18, HY-6, 3, 6)
@@ -156,17 +156,17 @@ m.T([P1], [m.ALWAYS()],
 m.town_ai(P2, 'TMEx', (CX, CY)); m.town_ai(P2, 'TARx', (EX, EY), area=(EX-14, EY-9, EX+9, EY+10))
 MAIN_UP = [m.cond(3, loc=L('Terran Hall'), player=P2, qty=1, unit=CC, cmp=0)]
 # the main's waves run until the slowest planned finish (Hard 36 min; check pressure_tail) and grow towards the end
-K.waves(m, P2, [150, 300, 450, 620, 800, 980, 1160, 1340, 1500, 1660, 1820, 1990], L('Terran Gate'), L('Home Nest'),
+K.waves(m, P4, [150, 300, 450, 620, 800, 980, 1160, 1340, 1500, 1660, 1820, 1990], L('Terran Gate'), L('Home Nest'),
         lambda i: [(MARINE, 3 + min(1, i//2))] + ([(FIREBAT, 2)] if i % 2 else []) + ([(VULTURE, 2)] if i >= 3 else []) + ([(TANK, 1)] if i >= 5 else [])
                   + ([(GOLIATH, 2)] if i >= 8 else []) + ([(MEDIC, 2)] if i >= 10 else []), extra_conds=MAIN_UP)
 # the expansion's squads stop once its Command Center is gone (check nest_waves)
-K.waves(m, P2, [380, 700, 1040], L('Expansion Gate'), L('Home Nest'), [(MARINE, 4), (MEDIC, 1)],
+K.waves(m, P4, [380, 700, 1040], L('Expansion Gate'), L('Home Nest'), [(MARINE, 4), (MEDIC, 1)],
         extra_conds=[m.cond(3, loc=L('Expansion Hall'), player=P2, qty=1, unit=CC, cmp=0)])
 # side objective: the overlook (~3 minutes in); reaching it reveals the general's bolt hole for the rest of the mission
 m.T([P1], [m.ET(180)],
     m.scene_reveal(L('Bone Ridge'), P1)
     + CAST.say([(ULZ, "[emotion: interested] Bone Ridge overlooks the whole valley. (0.3) Send a drone or a ling there.")], L('Bone Ridge'))
-    + [m.order(P2, MARINE, L('Bone Ridge'), L('Bone Ridge')), m.ping(L('Bone Ridge')), m.setsw(7), m.setsw(9), m.text('\x07OBJECTIVES UPDATED\x01 - press F10 to review.')])
+    + [m.order(P4, MARINE, L('Bone Ridge'), L('Bone Ridge')), m.ping(L('Bone Ridge')), m.setsw(7), m.setsw(9), m.text('\x07OBJECTIVES UPDATED\x01 - press F10 to review.')])
 m.T([P1], [m.SW(7), m.cond(3, loc=L('Bone Ridge'), player=P1, qty=1, unit=MEN, cmp=0)],
     CAST.say([(ULZ, "[emotion: knowing] I see a fortress in the south-east, *empty* of purpose. (0.3) A bolt hole. He has planned to run.")], L('Bone Ridge'))
     + m.reveal(P1, L('Fallback Bunker'), permanent=True, why='the overlook reward: the bolt hole stays visible') + [m.setsw(8), m.setsw(9)])

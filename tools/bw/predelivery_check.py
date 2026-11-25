@@ -135,6 +135,13 @@ Review t1040 ('Brine Errand'); thresholds are uncalibrated guesses, see docs/bw-
 66 base_defeat (check_base_defeat.py): base missions have a base-loss defeat or NO_BASE_DEFEAT, never a defeat at t=0
 67 base_copy (check_base_copy.py): enemy bases are not copied from examples or earlier outputs (BASE_COPY_OK)
 68 review_claims (check_review_claims.py): the self-review's claims match the check data (pressure, difficulty, guards)
+   (plus Q14 reward weight vs effort)
+Cold Reactor playtest rules (t1043, t1047):
+69 transport_spawn (check_transport_spawn.py): transport drop spawns bind via Move Location onto transport + Play WAV (TRANSPORT_SPAWN_OK)
+70 script_player_ai (check_script_player_ai.py): Town/Attack AI computer players do not own scripted waves or far standing guards (SCRIPT_PLAYER / SCRIPT_PLAYER_OK)
+71 takeover_base (check_takeover_base.py): handed-over bases / building groups have minerals within 12 tiles (TAKEOVER_BARE_OK)
+72 bunker_occupancy (check_bunker_occupancy.py): bunkers meant to be manned run AI script EnBk (BUNKER_OK)
+73 isolated_units (check_isolated_units.py): computer ground units must not sit stranded on unramped/unreachable terrain (ISOLATED_UNIT_OK)
    quality_metrics (t1040): Map Revealers / Scanner Sweeps are no spawns, Wait-0 hyper triggers no actions, orders that
    cannot move anything no orders
 """
@@ -713,6 +720,13 @@ def run_safe(path):
     R+=_guard(R,'66 base defeat',lambda: check_base_defeat.run(path),[])
     R+=_guard(R,'67 base copy',lambda: check_base_copy.run(path),[])
     R+=_guard(R,'68 self-review claims vs data',lambda: check_review_claims.run(path),[])
+    # Cold Reactor playtest checks (t1043, t1047): checks 69-73
+    import check_transport_spawn, check_script_player_ai, check_takeover_base, check_bunker_occupancy, check_isolated_units
+    R+=_guard(R,'69 transport spawn',lambda: check_transport_spawn.run(path),[])
+    R+=_guard(R,'70 script player ai',lambda: check_script_player_ai.run(path),[])
+    R+=_guard(R,'71 takeover base',lambda: check_takeover_base.run(path),[])
+    R+=_guard(R,'72 bunker occupancy',lambda: check_bunker_occupancy.run(path),[])
+    R+=_guard(R,'73 isolated units',lambda: check_isolated_units.run(path),[])
     return R
 if __name__=='__main__':
     rc=0

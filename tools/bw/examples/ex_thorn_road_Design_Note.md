@@ -56,6 +56,7 @@ REWARD_WHY: Watch Stone :: +100 gas :: the charge left in the old watch stone's 
 WAVE_SOURCE: Ford Ambush :: building :: a Dominion bunker beside the ford; the squad runs out from behind it when the caravan reaches the ford
 WAVE_SOURCE: Temple Ambush :: building :: a Dominion bunker below the temple stair; the squad runs out from behind it
 WAVE_SOURCE: Ridge Ambush :: building :: a Dominion bunker at the ridge; called by the listening post, so no ambush once the post is gone
+SCRIPT_PLAYER: P5 :: no AI :: scripted road ambushes, Listening Post patrol, and road/ridge guards (P2 runs TMEx only)
 
 ## Base loss
 NO_BASE_DEFEAT: the mission is lost when Archivist Telar falls; the outpost only trains the escort, and losing it already leaves the caravan unprotected

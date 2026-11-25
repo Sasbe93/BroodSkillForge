@@ -23,7 +23,7 @@ from sclib import *
 import missionkit as K
 
 SLUG, NAME = 'ex_thorn_road', 'Ex_Thorn_Road'
-P1, P2, P3, P4 = 0, 1, 2, 3
+P1, P2, P3, P4, P5 = 0, 1, 2, 3, 4
 DIRT, HDIRT, MUD, WATER, JUNGLE, RJUNGLE, HJUNGLE, RUINS, HRUINS, ROCKY, TEMPLE_ = 2, 3, 4, 5, 8, 9, 10, 11, 12, 15, 16   # Jungle ISOM
 W, H = 128, 96
 TELAR = 87                      # Aldaris hero unit, renamed: the archivist (allied computer hero in his own slot)
@@ -52,10 +52,10 @@ print('ramps', ramps); assert len(ramps) == 1, 'the temple plateau needs its sta
 ti = K.TerrainInfo(m)
 
 # ---------------- players ----------------
-m.ownr = [6, 5, 5, 5, 0, 0, 0, 0] + [0]*4          # human Protoss, Terran (P2), caravan (P3), archivist hero slot (P4)
-m.side = [2, 1, 2, 2, 7, 7, 7, 7] + [4]*4
+m.ownr = [6, 5, 5, 5, 5, 0, 0, 0] + [0]*4          # human Protoss, Terran AI (P2), caravan (P3), archivist hero slot (P4), Terran script/guards (P5)
+m.side = [2, 1, 2, 2, 1, 7, 7, 7] + [4]*4
 m.colr = [9, 0, 5, 4, 2, 3, 6, 7]; sclib.RENDER_COLR = m.colr     # teal player, red Terrans, brown caravan, purple archivist
-m.forces = [0, 1, 0, 0, 3, 3, 3, 3]; m.forcenames = ['Templar', 'Dominion', '', '']; m.forceflags = [0, 0, 0, 0]
+m.forces = [0, 1, 0, 0, 1, 3, 3, 3]; m.forcenames = ['Templar', 'Dominion', '', '']; m.forceflags = [0, 0, 0, 0]
 g = K.Grid(m)
 
 # ---------------- the player's small base ----------------
@@ -85,17 +85,17 @@ m.loc('Dominion Hall', CX-1, CY-1, CX+5, CY+4)
 # the listening post north of the road: Academy (cannot lift) and a bunker; while it stands the ridge ambush comes
 LX, LY = 62, 30
 TT.put(ACADEMY, LX, LY, 3); TT.put(BUNKER, LX+5, LY+3, 3); TT.put(TURRET, LX-3, LY+3, 3); TT.put(TURRET, LX+3, LY-3, 3)   # two turrets: no striking spot for a Scout raid (objective_shortcuts)
-K.scatter(m, g, MARINE, 3, LX+3, LY+6, P2, 1.0)
+K.scatter(m, g, MARINE, 3, LX+3, LY+6, P5, 1.0)
 m.loc('Listening Post', LX-5, LY-3, LX+8, LY+7)
 # road guards
 for (cx, cy), grp in [((44, 66), [(MARINE, 3)]), ((66, 56), [(FIREBAT, 2), (MARINE, 2)]), ((90, 34), [(MARINE, 3), (GOLIATH, 1)]), ((70, 36), [(MARINE, 2), (VULTURE, 1)]), ((108, 20), [(VULTURE, 2), (MARINE, 2)])]:
-    for u, n in grp: K.scatter(m, g, u, n, cx, cy, P2, 1.3)
+    for u, n in grp: K.scatter(m, g, u, n, cx, cy, P5, 1.3)
 # the picket and the north-bank patrol on the way to the listening post stand on open ground: they charge the path when
 # the player passes instead of waiting to be walked around (K.route_guard; check objective_paths)
 for k, (near, grp) in enumerate([((38, 58), [(MARINE, 3)]), ((56, 44), [(MARINE, 2), (FIREBAT, 2)])]):
-    print('guard pack', near, K.route_guard(m, g, P2, grp, (HX+8, HY), (LX, LY), near, f'Post Road {k+1}'))
+    print('guard pack', near, K.route_guard(m, g, P5, grp, (HX+8, HY), (LX, LY), near, f'Post Road {k+1}'))
 # the lookout on the temple plateau: a siege tank and marines above the road (one stair up)
-K.scatter(m, g, TANK, 1, 78, 45, P2, 0.5); K.scatter(m, g, MARINE, 2, 76, 47, P2, 0.8)
+K.scatter(m, g, TANK, 1, 78, 45, P5, 0.5); K.scatter(m, g, MARINE, 2, 76, 47, P5, 0.8)
 
 # ---------------- route locations ----------------
 WP = ['Caravan Camp']
@@ -111,8 +111,8 @@ for name, x, y in [('Ford Ambush', 58, 72), ('Temple Ambush', 78, 60), ('Ridge A
     m.loc(name + ' Bunker', bx-2, by-2, bx+5, by+4)
 m.loc('Home Base', HX-4, HY-8, HX+20, HY+10)
 # two places off the road worth the detour (check points_of_interest: empty quarters of the map)
-K.find_site(m, g, 'Old Reliquary', 80, 78, [(MARINE, 2), (FIREBAT, 1)], P2, trigger=False)
-K.find_site(m, g, 'Watch Stone', 20, 46, [(VULTURE, 2)], P2, trigger=False)
+K.find_site(m, g, 'Old Reliquary', 80, 78, [(MARINE, 2), (FIREBAT, 1)], P5, trigger=False)
+K.find_site(m, g, 'Watch Stone', 20, 46, [(VULTURE, 2)], P5, trigger=False)
 
 # ---------------- doodads ----------------
 nd, left = K.dress(m, [DIRT, JUNGLE, RJUNGLE, MUD], [HDIRT], forbid=K.auto_forbid(m, [(HX-12, HY-14, HX+22, HY+14), (CX-18, CY-14, CX+12, CY+14), (110, 6, 124, 20)]),
@@ -171,8 +171,8 @@ for a, b in zip(WP[1:-1], WP[2:]):
         [m.order(P4, TELAR, L(a), L(b)), m.order(P3, ANYUNIT, L(a), L(b))])
     amb, grp, extra = AMBUSH.get(a, (None, None, None))
     if amb:
-        m.T([P2], [m.cond(3, loc=L(a), player=P4, qty=1, unit=TELAR, cmp=0)] + extra,
-            [m.create(P2, u, n, L(amb)) for u, n in grp] + [m.order(P2, ANYUNIT, L(amb), L(b), o=3)])
+        m.T([P5], [m.cond(3, loc=L(a), player=P4, qty=1, unit=TELAR, cmp=0)] + extra,
+            [m.create(P5, u, n, L(amb)) for u, n in grp] + [m.order(P5, ANYUNIT, L(amb), L(b), o=3)])
 m.T([P1], [m.cond(3, loc=L('Ford'), player=P4, qty=1, unit=TELAR, cmp=0)],
     CAST.say([(HAL, "[emotion: smug] There they are. (beat) Squad two, hit the ford.")], L('Ford Ambush')))
 # side objective: announced ~2.5 minutes in; the listening post calls the ridge ambush while it stands
@@ -180,7 +180,7 @@ m.T([P1], [m.ET(150)],
     m.scene_reveal(L('Listening Post'), P1)
     + CAST.say([(VAE, "[emotion: wary] A Dominion listening post, north of the road. (0.3) It reports every step we take."),
                 (VAE, "[emotion: calm] *Silence* it, and the ridge will be quiet.")], L('Listening Post'))
-    + [m.order(P2, MARINE, L('Listening Post'), L('Listening Post')), m.ping(L('Listening Post')), m.setsw(7), m.setsw(9), m.text('\x07OBJECTIVES UPDATED\x01 - press F10 to review.')])
+    + [m.order(P5, MARINE, L('Listening Post'), L('Listening Post')), m.ping(L('Listening Post')), m.setsw(7), m.setsw(9), m.text('\x07OBJECTIVES UPDATED\x01 - press F10 to review.')])
 m.T([P1], [m.SW(7), m.cond(3, loc=L('Listening Post'), player=P2, qty=0, unit=ACADEMY, cmp=10)],
     CAST.say([(HAL, "[emotion: annoyed] Post, report. (beat) Post? ...Blast it, we are blind on the ridge.")], L('Listening Post')) + [m.setsw(8), m.setsw(9)])
 m.T([P1], [m.SW(7), m.SW(8, False), m.cond(3, loc=L('Ridge Foot'), player=P4, qty=1, unit=TELAR, cmp=0)],

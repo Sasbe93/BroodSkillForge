@@ -55,6 +55,7 @@ SCENE_VIEW: the fleet docks :: Station :: own units present
 WAVE_SOURCE: North Gate :: building :: the mouth of the north hive beside its sunken colonies; the waves stop when its hatchery falls
 WAVE_SOURCE: East Pass :: building :: the east hive cluster behind the tar pit; the waves stop when its hatchery falls
 WAVE_SOURCE: South Dunes :: edge :: the deep dunes beyond the southern map edge; the brood comes in from off the map and stops when the east cluster falls
+SCRIPT_PLAYER: P3 :: no AI :: scripted North/East/South waves and find-site guards (P2 runs ZMEx/ZARx only)
 
 ## Rewards
 REWARD_WHY: Old Drill :: +150 minerals :: a full ore bin at the station's old drill on the western mesa, guarded by two hydralisks

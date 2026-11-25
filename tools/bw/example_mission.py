@@ -32,7 +32,7 @@ import missionkit as K
 
 OUT = os.path.join(ROOT, 'output', 'example_mission'); os.makedirs(OUT, exist_ok=True)
 NAME = 'Example_Mission'; MAP = os.path.join(OUT, NAME + '.scx')
-P1, P2, P8, NEU = 0, 1, 7, 11
+P1, P2, P3, P8, NEU = 0, 1, 2, 7, 11
 DIRT, HDIRT, MUD, WATER, GRASS, HGRASS, ASPH, ROCKY = 2, 3, 4, 5, 6, 7, 14, 15      # Badlands ISOM brushes
 W, H = 128, 96
 
@@ -63,10 +63,10 @@ ramps = K.auto_ramps(m, ti, 100, 24, 15, angles=[135, 200], need=2)
 print('ramps', ramps); assert len(ramps) == 2, 'ridge needs two ramps'
 
 # ---------------- players ----------------
-m.ownr = [6, 5, 0, 0, 0, 0, 0, 3] + [0]*4          # human, computer, rescuable (P8)
-m.side = [1, 0, 7, 7, 7, 7, 7, 1] + [4]*4          # Terran, Zerg, -, Terran survey squad
+m.ownr = [6, 5, 5, 0, 0, 0, 0, 3] + [0]*4          # human, Zerg AI (P2), Zerg script/guards (P3), rescuable (P8)
+m.side = [1, 0, 0, 7, 7, 7, 7, 1] + [4]*4          # Terran, Zerg AI, Zerg script/guards, -, Terran survey squad
 m.colr = [1, 0, 2, 3, 4, 5, 6, 7]; sclib.RENDER_COLR = m.colr
-m.forces = [0, 1, 3, 3, 3, 3, 3, 0]; m.forcenames = ['Outpost', 'Brood', '', '']; m.forceflags = [2, 0, 0, 0]
+m.forces = [0, 1, 1, 3, 3, 3, 3, 0]; m.forcenames = ['Outpost', 'Brood', '', '']; m.forceflags = [2, 0, 0, 0]
 g = K.Grid(m)
 
 # ---------------- player base: SW outpost ----------------
@@ -125,15 +125,15 @@ m.loc('Ravine Camp', RX-6, RY-6, RX+8, RY+6)
 # The track is open ground: a pack standing beside it could simply be walked around (check objective_paths does not count
 # a pack passed with a detour of at most 20 %), so each pack charges the track when the player passes (K.route_guard).
 for k, near in enumerate([(46, 82), (66, 82)]):
-    print('guard pack', near, K.route_guard(m, g, P2, [(ZERGLING, 4)], (HX+8, HY), (RX, RY), near, f'Track {k+1}'))
+    print('guard pack', near, K.route_guard(m, g, P3, [(ZERGLING, 4)], (HX+8, HY), (RX, RY), near, f'Track {k+1}'))
 # hydralisk pickets above the track, on the straight line from the outpost to the camp: a lifted Barracks flown to the
 # ravine (land, train a marine there) meets the same two fights as the walk (check objective_shortcuts)
-K.scatter(m, g, HYDRA, 2, 48, 73, P2, 1.0)
-K.scatter(m, g, HYDRA, 2, 70, 78, P2, 1.0)
+K.scatter(m, g, HYDRA, 2, 48, 73, P3, 1.0)
+K.scatter(m, g, HYDRA, 2, 70, 78, P3, 1.0)
 # two more scout packs on the ridge road, so the main destroy path has three encounters
 # (the two packs plus the ridge gate) for a 6-minute budget of the hatchery objective
 for k, near in enumerate([(36, 46), (60, 22)]):
-    print('guard pack', near, K.route_guard(m, g, P2, [(ZERGLING, 4)], (HX+8, HY), (EX, EY), near, f'Road {k+1}'))
+    print('guard pack', near, K.route_guard(m, g, P3, [(ZERGLING, 4)], (HX+8, HY), (EX, EY), near, f'Road {k+1}'))
 
 # ---------------- locations ----------------
 m.loc('Outpost', HX-4, HY-10, HX+24, HY+12)
@@ -206,8 +206,8 @@ m.T([P1], [m.ET(121), m.SW(5, False), m.cond(2, player=P8, qty=0, unit=MEN, cmp=
 WAVES = [[(ZERGLING, 3)], [(ZERGLING, 2), (HYDRA, 1)], [(HYDRA, 3)], [(ZERGLING, 6)],
          [(ZERGLING, 2), (HYDRA, 3)], [(ZERGLING, 4), (HYDRA, 2)], [(HYDRA, 5), (ZERGLING, 1)], [(ZERGLING, 8), (HYDRA, 3)]]
 for i, t in enumerate(range(240, 1500, 160)):
-    acts = [m.create(P2, u, n, L('Ridge Gate')) for u, n in WAVES[i]] + [m.order(P2, ANYUNIT, L('Ridge Gate'), L('Outpost Front'))]
-    m.T_each([P2], [m.ET(t)], m.target_stands(P2, HATCH, L('Ridge Hall')), acts, switch=120+i)   # one copy per chain type, runs once
+    acts = [m.create(P3, u, n, L('Ridge Gate')) for u, n in WAVES[i]] + [m.order(P3, ANYUNIT, L('Ridge Gate'), L('Outpost Front'))]
+    m.T_each([P3], [m.ET(t)], m.target_stands(P2, HATCH, L('Ridge Hall')), acts, switch=120+i)   # one copy per chain type, runs once
 # victory / defeat
 m.T([P1], m.target_gone(P2, HATCH, L('Ridge Hall')),
     [m.obj(objtext(False, True))]

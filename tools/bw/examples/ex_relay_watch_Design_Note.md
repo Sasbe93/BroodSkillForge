@@ -47,6 +47,7 @@ OBJECTIVE_PATHS: Find the stranded Goliath crew in the Western Canyon :: base to
 WAVE_SOURCE: North Gate :: building :: a forward gateway and pylon north of the centre; the north waves warp in there and stop when the gateway or the Templar Hall falls
 WAVE_SOURCE: East Gate :: building :: the Templar Hall's gateways and cannons; the centre waves walk out of the main and stop when its Nexus falls
 WAVE_SOURCE: South Gate :: cave :: a cave mouth in the south-eastern cliffs; the templar's field army marches out of it
+SCRIPT_PLAYER: P3 :: no AI :: scripted North/East/South waves, relay pickets, and Canyon Patrol (P2 runs PMEx only)
 
 ## AI
 - P2 runs the expansion town AI (PMEx) on its Nexus from the first second; two free expansion sites (north-east, south-east) give it room to expand.

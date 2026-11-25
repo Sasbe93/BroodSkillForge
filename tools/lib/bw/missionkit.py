@@ -16,6 +16,8 @@ mission design (objective, map layout, start setup, enemy, story, rewards).
   CREEP_SRC, ZERG_HALLS, PROTOSS_FREE  unit id sets: creep sources, the Zerg hall morph chain, Protoss without power
   Town            buildings of one owner placed race-correctly (Zerg on creep, Protoss in pylon power, Terran anywhere)
   waves()         scripted attack waves at elapsed times, optionally gated on the producing building still standing
+  overlord_drop() transport-bound drop (Move Location onto transport + Play WAV + Create Unit)
+  load_bunker()   load infantry into a bunker with AI script 'EnBk' (Enter Closest Bunker)
   auto_forbid()   doodad keep-out boxes around given boxes, placed units and locations
 Needs the same files as sclib: the isomtool binary and the tileset files (external/README.md).
 """
@@ -591,6 +593,39 @@ def waves(m, owner, times, src, dst, groups, alts=None, switch0=None, extra_cond
         acts = [m.create(owner, u, n, src) for u, n in gr] + [m.order(owner, 229, src, dst)]
         if alts: m.T_each([owner], [m.ET(t)] + list(extra_conds), alts, acts, switch=None if switch0 is None else switch0+i)
         else: m.T([owner], [m.ET(t)] + list(extra_conds), acts)
+
+def overlord_drop(m, owner, loc, units, sound=Map.OVERLORD_UNLOAD_WAV, transport=57,
+                  transport_owner=None, search=64, order_to=None, conds=None):
+    """Transport-bound drop (Cold Reactor t1043, check transport_spawn): moves `loc` onto the transport unit
+    (default 57 Hero Yggdrasill in its own colour; 42 Overlord, 11 Dropship, 69 Shuttle), plays the unload WAV
+    (default StarCraft built-in sound\\Misc\\ZOvTra01.wav, SoundID 43 / 0x02B), and creates the dropped units
+    (plus optional Order to `order_to`). Returns the action list; if `conds` is given, also registers m.T([owner], ...)."""
+    if isinstance(loc, str): li = m.L(loc)
+    elif isinstance(loc, (tuple, list)): li = m.loc(f'Drop {loc[0]},{loc[1]}', loc[0]-2, loc[1]-2, loc[0]+2, loc[1]+2)
+    else: li = loc
+    tp = owner if transport_owner is None else transport_owner
+    if isinstance(units, tuple) and len(units) == 2 and isinstance(units[0], int): items = [units]
+    else: items = [(u, 1) if isinstance(u, int) else tuple(u) for u in units]
+    snd_act = m.sfx(sound) if isinstance(sound, str) else m.wav(sound)
+    acts = [m.moveloc(li, transport, tp, area=search), snd_act] + [m.create(owner, u, n, li) for u, n in items]
+    if order_to is not None:
+        dst = m.L(order_to) if isinstance(order_to, str) else order_to
+        acts.append(m.order(owner, 229, li, dst))
+    if conds is not None:
+        m.T([owner], conds, acts)
+    return acts
+
+def load_bunker(m, player, loc, conds=None):
+    """Load infantry into a bunker with AI script 'EnBk' (Enter Closest Bunker, action 16; Cold Reactor t1043,
+    check bunker_occupancy). `loc` may be a location name, index, or (bx, by) tile center (creates a 6x6 location)."""
+    if isinstance(loc, str): li = m.L(loc)
+    elif isinstance(loc, (tuple, list)):
+        bx, by = int(round(loc[0])), int(round(loc[1]))
+        li = m.loc(f'Bunker {bx},{by}', max(0, bx-3), max(0, by-3), min(m.W, bx+3), min(m.H, by+3))
+    else: li = loc
+    acts = [m.ai('EnBk', loc=li)]
+    m.T([player], [m.ALWAYS()] if conds is None else list(conds), acts)
+    return acts
 
 def auto_forbid(m, boxes=(), unit_margin=2):
     """doodad keep-out boxes: the given boxes, a margin around every placed unit and every location"""

@@ -3,7 +3,7 @@
 is missing or unanswered, an answer is a placeholder, too short, generic (no concrete map reference), or copied
 (the same answer twice, the template's hint text, or another map's self-review), and when it admits that content was
 added to reach a metric ('carried the action count over the band', 'to reach the threshold'; t1041). Brood War maps answer
-Q1-Q13 (QUESTIONS + QUESTIONS_BW); tools/bw/check_review_claims.py compares the answers with the check data.
+Q1-Q14 (QUESTIONS + QUESTIONS_BW); tools/bw/check_review_claims.py compares the answers with the check data.
 
 A concrete reference is at least one of: a coordinate '(x, y)' or 'x,y', a time ('90 s', '4:30', 't=120'), a quoted
 or back-quoted name, or a word that is a location, trigger, function, quest or unit name of this map (the vocabulary
@@ -48,6 +48,10 @@ QUESTIONS_BW = [      # review t1040 (Brine Errand): Brood War questions after Q
     ('Q13', 'Points of interest',
      'what there is to find away from the objective route: caches, side objectives, guarded expansions, lore scenes, plateaus, '
      'with coordinates; which large areas stay empty and why'),
+    ('Q14', 'Reward weight vs effort',
+     'for every optional objective and secret: the effort to earn it (encounters, path length, risk) and the concrete reward '
+     '(unit type/count, stats/tech/resources); why the reward clearly outweighs the effort, or REWARD_SMALL_OK reason '
+     '(or state honestly that there are no optional objectives or secrets)'),
 ]
 # admissions that content was added to reach a metric (t1041: Cursor's Brine Errand self-review, Q7: 'I added the later
 # ultralisk mixes because a slow walk home still needed pressure ..., and that also carried the action count over the band')

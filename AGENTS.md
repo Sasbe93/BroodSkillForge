@@ -87,8 +87,11 @@ A request for "a mission", "a random mission" or "a map with a story" is a campa
    check 51); remove every Map Revealer with 'Remove Unit', never '... At Location' (check 61); few pauses; a portrait
    that fits each speaker (`Gender:` / `Unit:`, check 65); each area its own doodad mix, wrecks only with a reason, and
    something to find in most areas (`missionkit.find_site`; checks 63-64); a base-loss defeat armed after the first
-   building (check 66); bases built for this map (check 67). The self-review answers Q1-Q13 and must match the check
-   data (check 68); never add content to reach a metric.
+   building (check 66); bases built for this map (check 67). Keep transport spawns bound to their transport (`Move Location` + `Play WAV`, `missionkit.overlord_drop`, check 69);
+   separate Town AI players from no-AI script/guard players (`SCRIPT_PLAYER:`, check 70); give handed-over bases
+   minerals within 12 tiles (`TAKEOVER_BARE_OK`, check 71); load manned bunkers with `EnBk` (`missionkit.load_bunker`,
+   check 72); never strand computer ground units on unramped plateaus (`ISOLATED_UNIT_OK`, check 73). The self-review
+   answers Q1-Q14 (reward weight vs effort in Q14) and must match the check data (check 68); never add content to reach a metric.
 4. **Build on an example (structure only):** pick one of the BW example missions (`docs/bw-example-missions.md`:
    `tools/bw/example_mission.py` and `tools/bw/examples/`, every complexity level and mission type) and copy its
    STRUCTURE only: the build pipeline, the design-note sections and the trigger, voice and check conventions. Never copy

@@ -22,7 +22,7 @@ from sclib import *
 import missionkit as K
 
 SLUG, NAME = 'ex_last_light', 'Ex_Last_Light'
-P1, P2 = 0, 1
+P1, P2, P3 = 0, 1, 2
 DIRT, HDIRT, DMUD, TAR, DUNES, PIT, HDUNES, CRAGS, HCRAGS, ROCKY, COMPOUND = 2, 3, 4, 5, 8, 9, 10, 11, 12, 15, 16   # Desert ISOM
 W, H = 128, 96
 TIMER = 900
@@ -52,10 +52,10 @@ print('ramps', ramps); assert len(ramps) == 2, 'the mesa needs two ramps'
 ti = K.TerrainInfo(m)
 
 # ---------------- players ----------------
-m.ownr = [6, 5, 0, 0, 0, 0, 0, 0] + [0]*4
-m.side = [1, 0, 7, 7, 7, 7, 7, 7] + [4]*4
+m.ownr = [6, 5, 5, 0, 0, 0, 0, 0] + [0]*4
+m.side = [1, 0, 0, 7, 7, 7, 7, 7] + [4]*4
 m.colr = [0, 5, 2, 3, 4, 1, 6, 7]; sclib.RENDER_COLR = m.colr
-m.forces = [0, 1, 3, 3, 3, 3, 3, 3]; m.forcenames = ['Station', 'Brood', '', '']; m.forceflags = [2, 0, 0, 0]
+m.forces = [0, 1, 1, 3, 3, 3, 3, 3]; m.forcenames = ['Station', 'Brood', '', '']; m.forceflags = [2, 0, 0, 0]
 g = K.Grid(m)
 
 # ---------------- the station: established (held for months) ----------------
@@ -99,7 +99,7 @@ K.free_loc(m, g, 'South Dunes', 34, H - 3, 3, 4)
 # five places worth leaving the station for (check points_of_interest: empty areas, the bare plateau)
 SITES = [('Old Drill', 25, 45, [(HYDRA, 2)]), ('Ore Cache', 88, 76, [(ZERGLING, 4)]), ('Gas Tanks', 88, 18, [(HYDRA, 2), (ZERGLING, 2)]),
          ('Relay Mast', 12, 78, [(ZERGLING, 3)]), ('Prospector Camp', 108, 82, [(ZERGLING, 4)])]
-for name, x, y, grd in SITES: print('site', name, K.find_site(m, g, name, x, y, grd, P2, trigger=False))
+for name, x, y, grd in SITES: print('site', name, K.find_site(m, g, name, x, y, grd, P3, trigger=False))
 K.free_loc(m, g, 'Station Front N', HX+3, HY-18, 3, 6)
 K.free_loc(m, g, 'Station Front E', HX+24, HY+2, 3, 6)
 K.free_loc(m, g, 'Station Front S', HX+2, HY+20, 3, 6)
@@ -139,9 +139,9 @@ m.town_ai(P2, 'ZMEx', (NX, NY)); m.town_ai(P2, 'ZARx', (EX, EY), area=(EX-12, EY
 NORTH = m.target_stands(P2, HATCH, L('North Hall')); EAST = m.target_stands(P2, HATCH, L('East Hall'))
 def grp(base):
     return lambda i: [(ZERGLING, 4)] + [(HYDRA, min(4, 1+i))] + ([(ULTRA, 1)] if i >= 3 else [])
-K.waves(m, P2, [100, 280, 460, 640, 800], L('North Gate'), L('Station'), grp('n'), alts=NORTH, switch0=120)
-K.waves(m, P2, [190, 400, 610, 820], L('East Pass'), L('Station'), grp('e'), alts=EAST, switch0=130)
-K.waves(m, P2, [330, 560, 760], L('South Dunes'), L('Station'), lambda i: [(ZERGLING, 4), (ZERGLING, 4)] + ([(HYDRA, 3)] if i else []), alts=EAST, switch0=140)
+K.waves(m, P3, [100, 280, 460, 640, 800], L('North Gate'), L('Station'), grp('n'), alts=NORTH, switch0=120)
+K.waves(m, P3, [190, 400, 610, 820], L('East Pass'), L('Station'), grp('e'), alts=EAST, switch0=130)
+K.waves(m, P3, [330, 560, 760], L('South Dunes'), L('Station'), lambda i: [(ZERGLING, 4), (ZERGLING, 4)] + ([(HYDRA, 3)] if i else []), alts=EAST, switch0=140)
 # the find sites: what the miners left behind
 K.site_trigger(m, 'Old Drill', P1, minerals=150, acts=CAST.say([(KELL, "[emotion: gruff] Our old drill on the mesa. (0.3) Somebody left a full ore bin up there.")], L('Old Drill')))
 K.site_trigger(m, 'Ore Cache', P1, minerals=100, acts=CAST.say([(KELL, "[emotion: counting] Ore sacks from the east shaft. (0.3) A hundred more. I counted.")], L('Ore Cache')))

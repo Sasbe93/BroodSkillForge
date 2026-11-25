@@ -160,5 +160,12 @@ QUEST_IDLE_OK: <location or trigger> :: <reason>     (only when an objective is 
 WAVE_VARIETY_OK: <reason>     (only when identical waves are the story)
 SCRIPTED_PLAYER_ORDER_OK: <reason>     (only when timed triggers must move the player's units, e.g. inside a cutscene)
 SPAWN_SOURCE_OK: <reason>     (only when waves may appear beside the player with no visible source, e.g. a warp-in)
+SCRIPT_PLAYER: P<n> :: no AI :: <what this dedicated no-AI computer player owns (scripted waves, road guards)>
+TAKEOVER_BARE_OK: <location> :: <reason a handed-over base has no minerals within 12 tiles>   (check 71)
+TRANSPORT_SPAWN_OK: <location> :: <reason a transport wave spawn does not bind via Move Location + Play WAV>   (check 69)
+SCRIPT_PLAYER_OK: P<n> :: <reason a Town AI player also owns scripted orders or far standing guards>   (check 70)
+BUNKER_OK: <x,y|all> :: <reason infantry beside a bunker do not run EnBk>   (check 72)
+ISOLATED_UNIT_OK: <x,y|group> :: <purpose for computer ground units on terrain unreachable on foot>   (check 73)
+REWARD_SMALL_OK: <reason an optional/secret reward is intentionally modest>   (Self-review Q14 / check 68)
 Every *_OK line needs a concrete reason of its own (4+ words); placeholders FAIL (check 59). Delete unused lines.
 QUALITY_BAND_OK: <reason>     (only when the map is deliberately below the band, e.g. a short no-base hero mission on a small map)

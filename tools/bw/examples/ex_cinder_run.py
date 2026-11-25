@@ -25,7 +25,7 @@ from sclib import *
 import missionkit as K
 
 SLUG, NAME = 'ex_cinder_run', 'Ex_Cinder_Run'
-P1, P3, P8 = 0, 2, 7
+P1, P3, P4, P8 = 0, 2, 3, 7
 DIRT, LAVA, HDIRT, HLAVA, SHALE, HSHALE, MAGMA, BROKEN = 2, 3, 4, 5, 6, 7, 8, 9     # Ashworld ISOM
 W, H = 128, 96
 ICC = 130
@@ -51,10 +51,10 @@ print('ramps', ramps); assert len(ramps) == 2, 'the pen shelf needs two ramps'
 ti = K.TerrainInfo(m)
 
 # ---------------- players ----------------
-m.ownr = [6, 0, 5, 0, 0, 0, 0, 3] + [0]*4          # human Zerg, Terran compound (P3), captives (rescuable P8)
-m.side = [0, 7, 1, 7, 7, 7, 7, 0] + [4]*4
+m.ownr = [6, 0, 5, 5, 0, 0, 0, 3] + [0]*4          # human Zerg, Terran compound AI (P3), Terran script/guards (P4), captives (rescuable P8)
+m.side = [0, 7, 1, 1, 7, 7, 7, 0] + [4]*4
 m.colr = [3, 1, 0, 2, 4, 5, 6, 7]; sclib.RENDER_COLR = m.colr
-m.forces = [0, 3, 1, 3, 3, 3, 3, 0]; m.forcenames = ['Brood', 'Compound', '', '']; m.forceflags = [2, 0, 0, 0]
+m.forces = [0, 3, 1, 1, 3, 3, 3, 0]; m.forcenames = ['Brood', 'Compound', '', '']; m.forceflags = [2, 0, 0, 0]
 m.tech = K.tech_level('Zerg', 'mid', drop={QUEEN})   # middle chapter: Lair tier, no Hive tier; no Queens (only Ixa counts)
 g = K.Grid(m)
 
@@ -79,12 +79,12 @@ m.loc('Compound Hall', CX-1, CY-1, CX+5, CY+4)
 # the wrecked forward outpost: a damaged Command Center (infestable), one bunker, no crew to run it (AI_IDLE_OK)
 OX, OY = 58, 52
 m.unit(CC, OX, OY, P3, hp=40); g.add_raw(m.units[-1])
-TT.put(BUNKER, OX+6, OY+4, 4); K.scatter(m, g, MARINE, 3, OX+5, OY+7, P3, 1.0)
+TT.put(BUNKER, OX+6, OY+4, 4); K.scatter(m, g, MARINE, 3, OX+5, OY+7, P4, 1.0)
 m.loc('Outpost', OX-2, OY-2, OX+9, OY+10)
 # guards along the road
 for (cx, cy), grp in [((38, 68), [(FIREBAT, 2), (MARINE, 2)]), ((84, 38), [(MARINE, 4), (TANK, 1)])]:
-    for u, n in grp: K.scatter(m, g, u, n, cx, cy, P3, 1.4)
-m.loc('Pen Ramp Guard', 100, 28, 108, 36); K.scatter(m, g, MARINE, 3, 103, 31, P3, 1.0); K.scatter(m, g, GOLIATH, 1, 104, 32, P3, 0.5)
+    for u, n in grp: K.scatter(m, g, u, n, cx, cy, P4, 1.4)
+m.loc('Pen Ramp Guard', 100, 28, 108, 36); K.scatter(m, g, MARINE, 3, 103, 31, P4, 1.0); K.scatter(m, g, GOLIATH, 1, 104, 32, P4, 0.5)
 
 # ---------------- the captives in the pen pocket (> 8 tiles from any Terran) ----------------
 K.scatter(m, g, QUEEN, 1, 118, 42, P8, 0.6); K.scatter(m, g, DRONE, 3, 117, 44, P8, 1.0)
@@ -96,9 +96,9 @@ K.free_loc(m, g, 'Compound Gate', CX-10, CY+18, 3, 6)
 K.free_loc(m, g, 'Road Ambush', 64, 62, 3, 6)
 K.free_loc(m, g, 'Hive Front', HX+16, HY-2, 3, 6)
 # things to find off the road (check points_of_interest: empty quarters of the map); payouts are set once the cast exists
-K.find_site(m, g, 'Survey Camp', 10, 44, [(MARINE, 2)], P3, trigger=False)
-K.find_site(m, g, 'Gas Cache', 90, 76, [(FIREBAT, 2)], P3, trigger=False)
-K.find_site(m, g, 'Ash Crag', 44, 16, [(MARINE, 2), (FIREBAT, 1)], P3, trigger=False)
+K.find_site(m, g, 'Survey Camp', 10, 44, [(MARINE, 2)], P4, trigger=False)
+K.find_site(m, g, 'Gas Cache', 90, 76, [(FIREBAT, 2)], P4, trigger=False)
+K.find_site(m, g, 'Ash Crag', 44, 16, [(MARINE, 2), (FIREBAT, 1)], P4, trigger=False)
 
 # ---------------- doodads ----------------
 nd, left = K.dress(m, [DIRT, SHALE, BROKEN], [HDIRT], forbid=K.auto_forbid(m, [(HX-12, HY-14, HX+20, HY+14), (CX-14, CY-6, CX+12, CY+20), (110, 34, 126, 50)]),
@@ -142,7 +142,7 @@ m.town_ai(P3, 'TMEx', (CX, CY))
 # Terran waves toward the Home Nest while the compound's Command Center stands (Command Center cannot morph: no chain)
 COMPOUND_UP = [m.cond(3, loc=L('Compound Hall'), player=P3, qty=1, unit=CC, cmp=0)]
 # the waves keep coming until the slowest planned finish (Hard 30 min, check pressure_tail) and grow towards the end
-K.waves(m, P3, [200, 330, 470, 610, 760, 910, 1060, 1210, 1360, 1510, 1640], L('Compound Gate'), L('Home Nest'),
+K.waves(m, P4, [200, 330, 470, 610, 760, 910, 1060, 1210, 1360, 1510, 1640], L('Compound Gate'), L('Home Nest'),
         lambda i: [(MARINE, 3 + min(1, i//2))] + ([(FIREBAT, 2)] if i % 2 else []) + ([(VULTURE, 2)] if i >= 3 else [])
                   + ([(GOLIATH, 2)] if i >= 7 else []) + ([(TANK, 1)] if i >= 9 else []), extra_conds=COMPOUND_UP)
 # side objective: announced ~2 minutes in, with the ability hint (only a Queen can infest a damaged Command Center)
@@ -150,7 +150,7 @@ m.T([P1], [m.ET(140)],
     m.scene_reveal(L('Outpost'), P1)
     + CAST.say([(SES, "[emotion: interested] Their forward outpost is *broken*. (0.3) Its Command Center burns at less than half strength."),
                 (SES, "[emotion: cold] A Queen can infest it. (0.4) Then it is ours: a nest on their own road.")], L('Outpost'))
-    + [m.order(P3, MARINE, L('Outpost'), L('Outpost')), m.ping(L('Outpost')), m.setsw(7), m.setsw(9), m.text('\x07OBJECTIVES UPDATED\x01 - press F10 to review.')])
+    + [m.order(P4, MARINE, L('Outpost'), L('Outpost')), m.ping(L('Outpost')), m.setsw(7), m.setsw(9), m.text('\x07OBJECTIVES UPDATED\x01 - press F10 to review.')])
 m.T([P1], [m.SW(7), m.cond(2, player=P1, qty=1, unit=ICC, cmp=0)],
     CAST.say([(IXA, "[emotion: savage] Mine now. (beat) Let them *see* what they built for us.")], L('Outpost')) + [m.setsw(8), m.setsw(9)])
 m.T([P1], [m.SW(7), m.SW(8, False), m.cond(2, player=P3, qty=0, unit=CC, cmp=10), m.cond(2, player=P1, qty=0, unit=ICC, cmp=10)],
@@ -162,9 +162,9 @@ m.T([P1], [m.cond(3, loc=L('Holding Pens'), player=P1, qty=1, unit=QUEEN, cmp=0)
     + [m.setsw(1), m.setsw(9), m.ping(L('Home Nest'))])
 # pursuit: the compound sends vultures and marines out of its gate (while it stands), and the outpost's crew cuts the road
 # (only while the outpost is still Terran: an infested outpost sends nobody) - check spawn_visible / nest_waves
-m.T([P3], [m.SW(1)] + COMPOUND_UP, [m.create(P3, VULTURE, 3, L('Compound Gate')), m.create(P3, MARINE, 4, L('Compound Gate')), m.order(P3, ANYUNIT, L('Compound Gate'), L('Road Ambush'))])
-m.T([P3], [m.SW(1), m.cond(3, loc=L('Holding Pens'), player=P1, qty=0, unit=QUEEN, cmp=10), m.cond(3, loc=L('Outpost'), player=P3, qty=1, unit=CC, cmp=0)],
-    [m.create(P3, MARINE, 4, L('Road Ambush')), m.create(P3, FIREBAT, 2, L('Road Ambush')), m.order(P3, ANYUNIT, L('Road Ambush'), L('Hive Front'))])
+m.T([P4], [m.SW(1)] + COMPOUND_UP, [m.create(P4, VULTURE, 3, L('Compound Gate')), m.create(P4, MARINE, 4, L('Compound Gate')), m.order(P4, ANYUNIT, L('Compound Gate'), L('Road Ambush'))])
+m.T([P4], [m.SW(1), m.cond(3, loc=L('Holding Pens'), player=P1, qty=0, unit=QUEEN, cmp=10), m.cond(3, loc=L('Outpost'), player=P3, qty=1, unit=CC, cmp=0)],
+    [m.create(P4, MARINE, 4, L('Road Ambush')), m.create(P4, FIREBAT, 2, L('Road Ambush')), m.order(P4, ANYUNIT, L('Road Ambush'), L('Hive Front'))])
 # the find sites pay out (the brood devours what the Terrans left)
 K.site_trigger(m, 'Survey Camp', P1, minerals=100, acts=CAST.say([(SES, "[emotion: cold] A survey camp. (0.3) Consume its stores.")], L('Survey Camp')))
 K.site_trigger(m, 'Gas Cache', P1, gas=100, acts=CAST.say([(SES, "[emotion: interested] Vespene, sealed in their canisters. (0.3) Break them open.")], L('Gas Cache')))

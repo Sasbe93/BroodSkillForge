@@ -24,7 +24,7 @@ from sclib import *
 import missionkit as K
 
 SLUG, NAME = 'ex_ember_pact', 'Ex_Ember_Pact'
-P1, P2, P3, P4, P12 = 0, 1, 2, 3, 11
+P1, P2, P3, P4, P5, P12 = 0, 1, 2, 3, 4, 11
 DIRT, HDIRT, MUD, WATER, JUNGLE, RJUNGLE, HJUNGLE, RUINS, HRUINS, ROCKY, TEMPLE_ = 2, 3, 4, 5, 8, 9, 10, 11, 12, 15, 16   # Jungle ISOM
 W, H = 128, 128
 QUILL = 20                      # Jim Raynor (Marine) hero unit, renamed: the colony's marshal (allied hero, own slot P4)
@@ -49,10 +49,10 @@ print('ramps', ramps); assert len(ramps) >= 1, 'the fort plateau needs a ramp'
 ti = K.TerrainInfo(m)
 
 # ---------------- players ----------------
-m.ownr = [6, 5, 5, 5, 0, 0, 0, 0] + [0]*4          # human Protoss, Zerg (P2), colony (P3), Marshal Quill (P4, own slot)
-m.side = [2, 0, 1, 1, 7, 7, 7, 7] + [4]*4
+m.ownr = [6, 5, 5, 5, 5, 0, 0, 0] + [0]*4          # human Protoss, Zerg AI (P2), colony (P3), Marshal Quill (P4), Zerg script/guards (P5)
+m.side = [2, 0, 1, 1, 0, 7, 7, 7] + [4]*4
 m.colr = [9, 5, 2, 7, 4, 3, 6, 0]; sclib.RENDER_COLR = m.colr     # teal Protoss, purple brood, blue colony, white marshal
-m.forces = [0, 1, 2, 2, 3, 3, 3, 3]; m.forcenames = ['Strike Team', 'Brood', 'Fort Wren', '']; m.forceflags = [0, 0, 0, 0]
+m.forces = [0, 1, 2, 2, 1, 3, 3, 3]; m.forcenames = ['Strike Team', 'Brood', 'Fort Wren', '']; m.forceflags = [0, 0, 0, 0]
 m.alliance_switch = {P3: 2, P4: 2}                 # truce at the start, real alliance (and vision) at the pact
 g = K.Grid(m)
 
@@ -100,19 +100,19 @@ m.loc('Brood Hive', BX-1, BY-1, BX+5, BY+4)
 # packs on the way to the fort and to the hive
 for (cx, cy), grp in [((34, 88), [(HYDRA, 2), (ZERGLING, 2)]),
                       ((80, 46), [(HYDRA, 3)]), ((92, 34), [(ZERGLING, 4), (HYDRA, 2)]), ((100, 26), [(HYDRA, 2), (LURKER, 1)]), ((72, 50), [(ZERGLING, 4)])]:
-    for u, n in grp: K.scatter(m, g, u, n, cx, cy, P2, 1.3)
+    for u, n in grp: K.scatter(m, g, u, n, cx, cy, P5, 1.3)
 # the two packs on the open old road charge it when the strike team passes (waiting there they could be walked around;
 # check objective_paths, K.route_guard)
 for k, (near, grp) in enumerate([((24, 100), [(ZERGLING, 4)]), ((48, 78), [(ZERGLING, 4), (HYDRA, 1)])]):
-    print('guard pack', near, K.route_guard(m, g, P2, grp, (SX, SY), (FX, FY), near, f'Old Road {k+1}'))
+    print('guard pack', near, K.route_guard(m, g, P5, grp, (SX, SY), (FX, FY), near, f'Old Road {k+1}'))
 # things to find in the quiet parts of the map (check points_of_interest); payouts once the cast exists
-CX0, CY0 = K.find_site(m, g, 'Stasis Cell', 52, 16, [(ZERGLING, 4)], P2, trigger=False)
+CX0, CY0 = K.find_site(m, g, 'Stasis Cell', 52, 16, [(ZERGLING, 4)], P5, trigger=False)
 m.loc('Stasis Cell Zealots', CX0-4, CY0-4, CX0+8, CY0+8)
 K.scatter(m, g, ZEALOT, 2, CX0+2, CY0+5, P12, 0.6)
-K.find_site(m, g, 'Khaydarin Cache', 102, 80, [(HYDRA, 3)], P2, trigger=False)
-K.find_site(m, g, 'Supply Drop', 86, 110, [(ZERGLING, 4)], P2, trigger=False)
-K.find_site(m, g, 'Old Shrine', 6, 82, [(ZERGLING, 3), (HYDRA, 1)], P2, trigger=False)
-K.find_site(m, g, 'Brood Outpost', 106, 48, [(HYDRA, 3), (LURKER, 1), (ZERGLING, 4)], P2, trigger=False)   # a guarded brood camp, nothing to collect
+K.find_site(m, g, 'Khaydarin Cache', 102, 80, [(HYDRA, 3)], P5, trigger=False)
+K.find_site(m, g, 'Supply Drop', 86, 110, [(ZERGLING, 4)], P5, trigger=False)
+K.find_site(m, g, 'Old Shrine', 6, 82, [(ZERGLING, 3), (HYDRA, 1)], P5, trigger=False)
+K.find_site(m, g, 'Brood Outpost', 106, 48, [(HYDRA, 3), (LURKER, 1), (ZERGLING, 4)], P5, trigger=False)   # a guarded brood camp, nothing to collect
 
 # ---------------- locations ----------------
 m.loc('Landing', SX-6, SY-8, SX+8, SY+6)
@@ -174,13 +174,13 @@ SIEGE = [[[(ZERGLING, 6)], [(HYDRA, 3)], [(ZERGLING, 4), (HYDRA, 2)], [(HYDRA, 4
          [[(ZERGLING, 2), (HYDRA, 2)], [(ZERGLING, 8)], [(HYDRA, 5)], [(LURKER, 1), (ZERGLING, 4)], [(HYDRA, 4), (LURKER, 1), (ZERGLING, 4)]]]
 for k, (name, nx, ny) in enumerate(NESTS):
     gate = 'Nest Gate W' if k == 0 else 'Nest Gate E'
-    K.waves(m, P2, [150 + 60*k, 330 + 60*k, 510 + 60*k, 690 + 60*k, 870 + 60*k], L(gate), L('Fort Wren'),
+    K.waves(m, P5, [150 + 60*k, 330 + 60*k, 510 + 60*k, 690 + 60*k, 870 + 60*k], L(gate), L('Fort Wren'),
             lambda i, k=k: SIEGE[k][i], alts=m.target_stands(P2, HATCH, L(name)), switch0=100 + 10*k)
 # the Brood Hive keeps attacking the fort while it stands, up to the slowest planned finish (Hard 38 min; check
 # pressure_tail): the last phase is no empty walk to the hive
 HIVE_WAVES = [[(HYDRA, 4)], [(ZERGLING, 6), (ULTRA, 1)], [(MUTA, 4)], [(HYDRA, 4), (LURKER, 2)], [(ZERGLING, 8), (ULTRA, 1)],
               [(MUTA, 5), (HYDRA, 3)], [(ULTRA, 2), (ZERGLING, 8)], [(HYDRA, 6), (LURKER, 2), (MUTA, 3)], [(ULTRA, 2), (HYDRA, 6), (ZERGLING, 8)]]
-K.waves(m, P2, [1000, 1150, 1300, 1450, 1600, 1750, 1900, 2000, 2110], L('Hive Gate'), L('Fort Wren'),
+K.waves(m, P5, [1000, 1150, 1300, 1450, 1600, 1750, 1900, 2000, 2110], L('Hive Gate'), L('Fort Wren'),
         lambda i: HIVE_WAVES[i], alts=m.target_stands(P2, HATCH, L('Brood Hive')), switch0=130)
 # phase 2: the strike team reaches the fort -> the pact (switch 2): alliance with vision, the outpost wakes (REWARD_WHY)
 m.T([P1], [m.cond(3, loc=L('Fort Wren'), player=P1, qty=2, unit=MEN, cmp=0)],

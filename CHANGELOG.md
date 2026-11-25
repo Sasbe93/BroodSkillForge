@@ -57,6 +57,33 @@ Playtest and map review of 'Brine Errand' (review t1040) and its self-review (t1
 - `check_base_copy.py`: fixed `candidates()` so it checks `output/`, `examples/`, previous missions of the same series,
   and `--against`, never arbitrary neighbour folders on disk.
 
+### Added & Fixed (Cold Reactor playtest feedback, t1043, t1044-t1047)
+- **Checks 69-73 (wired into `tools/bw/predelivery_check.py`):**
+  - 69 `check_transport_spawn.py`: transport drop spawns (`WAVE_SOURCE: ... :: transport` or transport+unit triggers)
+    must bind the spawn location via `Move Location` (action 38) onto the transport unit (`11`/`42`/`57`/`69`) and play
+    an unload WAV (`Play WAV` action 8; `TRANSPORT_SPAWN_OK`).
+  - 70 `check_script_player_ai.py`: Town/Attack AI computer players (`TMEx`/`ZMEx`/`PMEx`) must not own scripted
+    wave triggers or far (`> 16` tiles) standing guards (`SCRIPT_PLAYER` / `SCRIPT_PLAYER_OK`).
+  - 71 `check_takeover_base.py`: handed-over bases (`Give Units` of a town hall or `>= 3` buildings) must have mineral
+    fields within 12 tiles (`TAKEOVER_BARE_OK`).
+  - 72 `check_bunker_occupancy.py`: manned bunkers must run AI script `EnBk` (`Enter Closest Bunker`; WARN on nearby
+    preplaced infantry without `EnBk`, FAIL on garrison claims or tight `Order` onto a bunker; `BUNKER_OK`).
+  - 73 `check_isolated_units.py`: flood-fills ground walkability (reusing `walkgrid` + `rampctx` cliff-doodad filtering)
+    from the human start; FAILs computer ground units stranded on unramped plateaus (`ISOLATED_UNIT_OK`) and WARNs when
+    ranged cliff units threaten a reachable path below.
+- **Self-review Q14 (`Reward weight vs effort`):** added Q14 to `tools/lib/self_review.py`, `templates/Self_Review_template.md`,
+  `tools/selftest_self_review.py`, and reward-claim cross-checks in `tools/bw/check_review_claims.py` (68). Rewards must
+  clearly outweigh effort (`REWARD_SMALL_OK`); equally valid options with no ranking include a larger unit group,
+  customised hero variants (e.g. Hero Alan Schezar unit 17, weapons 9/10), tech/upgrades, or a real resource source.
+- **Builders:** `sclib.Map.moveloc`, `sclib.Map.wav_ref`, `sclib.Map.sfx`, `sclib.Map.OVERLORD_UNLOAD_WAV`
+  (`sound\Misc\ZOvTra01.wav`, SoundID 43), built-in `sound\` exemption in `sclib.validate()`, stagger preservation for
+  transport-bound triggers in `sclib.Map.T()`, and `missionkit.overlord_drop()` + `missionkit.load_bunker()`.
+- **Examples:** updated 7 example missions (`example_mission.py`, `ex_cinder_run.py`, `ex_ember_pact.py`,
+  `ex_hask_hunt.py`, `ex_last_light.py`, `ex_relay_watch.py`, `ex_thorn_road.py`) and their design notes to move
+  scripted waves and road guards onto dedicated no-AI `SCRIPT_PLAYER` slots; rebuilt and verified 0 FAIL across all 8.
+- **Docs & tests:** updated `docs/bw-mission-rules.md`, `templates/Design_Note_template.md`, `AGENTS.md`,
+  `docs/quality-bar.md`, `docs/review-prompt.md`, `docs/lessons.md`, and added `tools/bw/selftest_t1043_checks.py`.
+
 ### Changed
 - All eight example missions rebuilt to the new rules (route guards, visible wave sources, pressure until the end,
   points of interest, fitting portraits, Gender/Unit fields, varied doodads); all pass the predelivery check.

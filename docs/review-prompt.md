@@ -34,8 +34,11 @@ self-review is true until the map shows it. Work only on copies; do not change t
    in the provenance record).
    Also look for: Map Revealers that stay after their scene (removed only 'At Location', which does nothing to them),
    long quiet tails after the last wave, waves with no visible source, packs the player simply walks around, the same
-   doodad mix everywhere, wrecks with no story, empty quarters or plateaus, a speaker whose portrait or voice does not
-   fit the character, an enemy base copied from an example, and self-review claims the data contradicts.
+   doodad mix everywhere, wrecks with no story, empty quarters or plateaus, computer ground units stranded on unramped
+   plateaus, transport spawns not bound to the moving transport or missing unload WAV, scripted waves/guards sharing a
+   slot with a Town AI, bare handed-over bases without minerals, un-loaded bunker garrisons, meager optional rewards,
+   a speaker whose portrait or voice does not fit the character, an enemy base copied from an example, and self-review
+   claims the data contradicts.
 5. **Check each scripted mechanic per instance**: every copy of a repeated mechanic (each relay, each wave source,
    each rescue) on its own.
 6. **Report** in this order:

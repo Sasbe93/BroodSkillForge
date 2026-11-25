@@ -154,3 +154,23 @@ that a human playtester rejected.
 ## Economy and AI
 - **E1 Every computer player with a base runs its town AI at a location centred on its own hall from mission
   start**, or its workers never mine (predelivery check 48).
+
+## Cold Reactor lessons (t1043, t1044-t1047)
+- **C17 Optional rewards must clearly outweigh the effort; no ranking among real reward types (t1044-t1046).** Giving
+  one or two plain units for a hard optional detour feels pointless. Make the reward substantially beat the effort —
+  equally valid options (no ranking) are a larger unit group (e.g. a substantial squad of Goliaths), a customised hero
+  variant (e.g. Hero Alan Schezar unit 17, weapons 9/10, renamed/re-statted via `m.rename` — remember each needs its own
+  player-unit setup and one hero id = one custom name/stat block), tech/upgrades, or a real resource source (`REWARD_WHY`,
+  Q14, `REWARD_SMALL_OK`). Likewise, a base handed over to the player needs minerals within ~12 tiles or real substance,
+  not an empty tactical shell (check 71 `takeover_base`, `TAKEOVER_BARE_OK`).
+- **C18 Transport drops, script players, bunkers and isolated plateaus (t1043, t1047).**
+  - Transport drops must bind their spawn location to the transport (`Move Location` onto Yggdrasill 57 / Overlord 42 /
+    Dropship 11 / Shuttle 69 before `Create Unit`) and play an unload WAV (`sound\Misc\ZOvTra01.wav`, SoundID 43;
+    `missionkit.overlord_drop`, check 69 `transport_spawn`).
+  - Keep scripted attack waves and standing road guards on a dedicated computer player without AI (`SCRIPT_PLAYER:`),
+    separate from Town/Attack AI players (`TMEx`/`ZMEx`/`PMEx`), so the AI does not hijack them (check 70 `script_player_ai`).
+  - Bunkers meant to be manned need `Run AI Script At Location` `'EnBk'` (`Enter Closest Bunker`, `missionkit.load_bunker`),
+    not infantry standing beside them (check 72 `bunker_occupancy`).
+  - Do not leave computer ground units stranded on unramped plateaus/cliffs with no ground path from the player (`ISOLATED_UNIT_OK`,
+    check 73 `isolated_units`); note on Ice (`ice.cv5` without `.vf4`), non-ramp 4x4 cliff cave doodads (`did=8`) must be
+    excluded by `rampctx` so cliff walls do not look walkable.

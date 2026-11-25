@@ -49,6 +49,7 @@ HERO_SLOT: General Hask :: P3 :: faction P2
 ## Wave sources
 WAVE_SOURCE: Terran Gate :: building :: the main's bunkers and barracks; the waves march out of the main and stop when its Command Center falls
 WAVE_SOURCE: Expansion Gate :: building :: the expansion's barracks and bunker; its squads stop when the expansion's Command Center falls
+SCRIPT_PLAYER: P4 :: no AI :: scripted Terran/Expansion Gate waves, road guard packs, and Bone Ridge spotters (P2 runs TMEx/TARx only)
 
 ## AI
 - P2 runs its town AI (TMEx) on the main Command Center and an Area Town AI (TARx) at the expansion from the first second.

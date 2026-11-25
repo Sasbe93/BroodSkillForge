@@ -68,9 +68,10 @@ A map can be tuned to pass checks without being better for the player. The tools
   answer that admits it ("that also carried the action count over the band", review t1041), and check 68 review_claims
   compares the self-review's claims with the check data. A row below the band is fixed with content the player feels,
   or explained with `QUALITY_BAND_OK`, never padded.
-- **Bypassable and decorative content does not count.** Guard packs the player can walk around (detour of at most
-  20 %) are no path encounter (check 51), doodads only placed to raise the type count still fail region_sameness
-  (check 63), and a cache nobody reaches by walking fails nothing but earns nothing either: judge it in Q13.
+- **Bypassable, stranded and decorative content does not count.** Guard packs the player can walk around (detour of
+  at most 20 %) are no path encounter (check 51), doodads only placed to raise the type count still fail
+  region_sameness (check 63), computer ground units stranded on unramped plateaus FAIL without purpose
+  (`ISOLATED_UNIT_OK`, check 73), and optional rewards must clearly outweigh the effort (Q14, `REWARD_SMALL_OK`).
 Limits: dead-trigger detection relies on the idle simulation's hard victory (a victory that needs player action
 leaves every trigger counted); the floor warning is a prompt, not proof.
 
