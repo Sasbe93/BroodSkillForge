@@ -43,6 +43,16 @@ as your workspace (agents read this file from the workspace root), and run every
    `python3 tools/provenance.py stamp <map>`. Never switch the record off (`VIBEFORGE_PROVENANCE=0`) for a delivered map.
    Log the agent and model you really are; if you do not know a version, write `unknown`, never a guess.
 
+11. **User-edited maps (ScmDraft) - intake:** import them with `scximport.load_scx` (repairs black/null terrain tiles
+   automatically and syncs TILE; the repaired coordinates are in `m.black_fix`; report them). Check or repair a map by
+   hand with `python3 tools/bw/check_black_tiles.py MAP` and `python3 tools/bw/fix_black_tiles.py MAP --out FIXED --png
+   before_after.png` (changes only the null tiles, never neighbours, units or doodads). Black tiles FAIL the predelivery
+   check (74) and `tools/deliver.py` refuses them in both mission and ranked mode. Keep the user's own layout faults as
+   documented exemptions (`<map>.doodad_ok.json`, `<map>.mineral_layout_ok.json`), never by moving their content.
+12. **Every used player slot P1-P8 needs a start location and OWNR human/computer** (check 76): otherwise BW never
+   creates that player's units and never runs its triggers in a Use Map Settings game. Create Unit cannot create units
+   for P9-P12. Mineral fields mix Type 1/2/3 (176/177/178) with the same amounts (`Map.save` mixes them; check 75).
+
 ## Never
 - Never deliver an existing map as your result: old test maps, other agents' files, maps found anywhere on the
   machine, or a repository example. Build from scratch with the builders. The gate refuses test-map titles

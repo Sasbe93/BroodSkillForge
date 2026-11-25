@@ -148,3 +148,31 @@ rules (optional per campaign) > classic standards (Blizzard defaults).
   unreachable on foot from the human player's area unless they serve a stated purpose (air units, drop/transport
   targets, scripted scene, or ranged high-ground defenders threatening a reachable path below). Exemption
   `ISOLATED_UNIT_OK: <x,y|group> :: <purpose>`. [check: 73 isolated_units]
+
+## Cold Reactor v4 rules (t1051, t1052)
+- **No black tiles:** a null terrain tile (MTXM value without a cv5 group or with megatile 0) is drawn black in the
+  game. ScmDraft leaves them after terrain edits. Intake (`scximport.load_scx`) repairs them automatically with the
+  best-fitting tile of the tileset for the four neighbouring edges and syncs TILE; by hand: `tools/bw/fix_black_tiles.py
+  MAP --out FIXED [--png before_after.png] [--json report.json]` (writes only MTXM/TILE). [check: 74 black_tiles;
+  `tools/deliver.py` refuses black tiles in mission and ranked mode]
+- **Mixed mineral types:** mineral fields use all three types (Type 1/2/3 = units 176/177/178) mixed within each
+  cluster, amounts unchanged. `Map.save` mixes them (`sclib.mix_mineral_types`, clusters within 6 tiles; switch off with
+  `m.mix_minerals = False`). FAIL: 7+ fields of one type only, or a type under 15 % on 12+ fields; WARN: a mono-type line
+  of 4+ fields. Exemption `MINERAL_TYPES_OK: <reason>`. [check: 75 mineral_types]
+- **Every used player slot is open:** in a Use Map Settings game a player P1-P8 exists only when it has a start
+  location and OWNR 5 (computer) or 6 (human). Without one its pre-placed units are never created and its triggers
+  never run (Cold Reactor v3: two of three Ursadons, the feral brood and Rurik did not exist in game). P9-P12 units
+  always exist, but Create Unit cannot target P9-P12. A slot-only start location stands 16+ tiles (Chebyshev) from any
+  resource so it does not look like a base. `trigsim` models this (`Sim.active`, `Sim.inactive_units`). [check: 76
+  player_slots]
+- **Waits block the owner's other triggers:** BW runs a player's triggers in order and a Wait stops the rest of that
+  player's list. Keep mechanics that must react at once (location followers, ambush orders, pickups, nest/pupa logic)
+  on a player whose triggers have no Wait; wave spawns are staged with 5 s Waits on the spawning player; timers with a
+  Wait get their own player. A preserved spawner keeps its staged Create Unit trigger preserved (`sclib`, t1051).
+  [judgement; selftest `tools/bw/selftest_t1051_checks.py`]
+- **User-map exemptions are files, not edits:** layout faults the user placed himself stay as placed and are
+  documented next to the map: `<map>.doodad_ok.json` (`{"doodads":[{"at":[x,y],"reason":...}]}`, doodad seams and tile
+  peaks), `<map>.mineral_layout_ok.json` (`{"resources":[{"at":[x,y],"reason":...}]}`, within 1 tile, reason of 4+
+  words), plus the existing resback/highground/hallgap/ramp_ok files. [checks: predelivery doodad seams/peaks,
+  check_bw_rules mineral_layout]
+

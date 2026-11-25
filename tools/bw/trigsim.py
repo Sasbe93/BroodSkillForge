@@ -13,7 +13,7 @@ from sclib import *
 def grp(g,u):
     if g==ANYUNIT: return u!=STARTLOC
     if g==MEN: return u not in B and u!=STARTLOC
-    if g==BUILDINGS: return u in B and u not in (MINERAL,GEYSER)
+    if g==BUILDINGS: return u in B and u not in MINERALS+(GEYSER,)
     return g==u
 def cmpok(v,q,c): return v>=q if c==0 else v<=q if c==1 else v==q
 class Sim:
@@ -27,16 +27,25 @@ class Sim:
             if nm: s.locs[i+1]=(l,t,r,b,st(nm))
         s.lname={v[4]:k for k,v in s.locs.items()}
         s.units=[]  # [player,uid,x,y,alive]
+        # BW lobby: in a Use Map Settings game a slot P1-P8 exists only when it has a start location and OWNR is
+        # human (6) or computer (5); otherwise its pre-placed units are never created and its triggers never run
+        # (t1051: Cold Reactor v3 Ursadons/feral brood of P4/P6/P7/P8 without start locations). P9-P12 always exist.
+        ownr=S.get('OWNR',b'\6'*12)
+        sl={S['UNIT'][i+16] for i in range(0,len(S['UNIT']),36) if struct.unpack_from('<H',S['UNIT'],i+8)[0]==STARTLOC}
+        s.active={p for p in range(12) if p>=8 or (p in sl and ownr[p] in (5,6))}
+        s.inactive_units=0
         for i in range(0,len(S['UNIT']),36):
             px,py,uid=struct.unpack_from('<HHH',S['UNIT'],i+4); own=S['UNIT'][i+16]
-            if uid!=STARTLOC: s.units.append([own,uid,px,py])
+            if uid==STARTLOC: continue
+            if own not in s.active: s.inactive_units+=1; continue
+            s.units.append([own,uid,px,py])
         s.trigs=[]
         T=S['TRIG']
         for i in range(0,len(T),2400):
             conds=[struct.unpack_from('<IIIHBBBBH',T,i+k*20) for k in range(16)]
             acts=[struct.unpack_from('<IIIIIIHBBB3x',T,i+320+k*32) for k in range(64)]
             pl=T[i+2372:i+2400]
-            s.trigs.append(dict(c=[c for c in conds if c[5]],a=[a for a in acts if a[7]],p=[j for j in range(8) if pl[j]],done=False,idx=i//2400))
+            s.trigs.append(dict(c=[c for c in conds if c[5]],a=[a for a in acts if a[7]],p=[j for j in range(8) if pl[j] and j in s.active],done=False,idx=i//2400))
         s.sw=set(); s.deaths=collections.Counter(); s.cd=0; s.t=0; s.log=[]; s.result=None; s.spawns=[]; s.p1spawns=[]
     def inloc(s,u,L):
         if L==64 or L not in s.locs: return True
@@ -74,7 +83,8 @@ class Sim:
             if time!=0xC1A5: s.spawns.append((s.t,pl,unit,mod or 1))
             if pl==0: s.p1spawns.append((s.t,pl,unit,mod or 1))
             x,y=s.center(loc)
-            for _ in range(mod or 1): s.units.append([pl,unit,x,y])
+            if pl<8:   # BW: Create Unit cannot create units for P9-P12 (create for a normal player, then Give)
+                for _ in range(mod or 1): s.units.append([pl,unit,x,y])
         elif typ==46:
             x,y=s.center(num)
             for u in s.units:

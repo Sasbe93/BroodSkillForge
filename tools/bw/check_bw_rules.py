@@ -33,6 +33,11 @@ def rect(u,shrink=0):
 def run(path):
     strict_chk(path)
     s=C.sections(path); W,H,wk,lvl=C.walkgrid(s); U=C.units(s)
+    # <map>.mineral_layout_ok.json {"resources":[{"at":[tx,ty],"reason":"..."}]} (t1051): resources the map owner placed
+    # himself in a supplied ScmDraft map and wants kept; within 1 tile, reason >= 4 words, printed as EXEMPT
+    import os as _os, json as _json
+    _mf=_os.path.splitext(path)[0]+'.mineral_layout_ok.json'
+    _mok=_json.load(open(_mf)).get('resources',[]) if _os.path.exists(_mf) else []
     BLK=[u for u in U if u['id'] in (176,177,178) and u['res']<=50]
     for u in BLK:   # blockers: footprint must still be on walkable ground (minable from at least one side)
         x0,y0,x1,y1=rect(u)
@@ -77,7 +82,10 @@ def run(path):
                 if v is u: continue
                 a,b,c2,d=rect(v,2)
                 if any(a<u['x']+(px-u['x'])*k/L<c2 and b<u['y']+(py-u['y'])*k/L<d for k in range(L+1)):
-                    F.append(f'mineral_layout resource at {u["x"]//32},{u["y"]//32} blocked by {v["x"]//32},{v["y"]//32}'); break
+                    _e=next((e for e in _mok if abs(u['x']//32-e['at'][0])<=1 and abs(u['y']//32-e['at'][1])<=1 and len(e.get('reason','').split())>=4),None)
+                    if _e: I.append(f'EXEMPT mineral_layout resource at {u["x"]//32},{u["y"]//32} blocked by {v["x"]//32},{v["y"]//32} - {_e["reason"]}')
+                    else: F.append(f'mineral_layout resource at {u["x"]//32},{u["y"]//32} blocked by {v["x"]//32},{v["y"]//32}')
+                    break
         nb+=1
     I.append(f'{nb} resource clusters checked, {len(R)} resources')
     try:

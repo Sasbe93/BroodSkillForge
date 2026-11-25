@@ -24,7 +24,7 @@ Needs the same files as sclib: the isomtool binary and the tileset files (extern
 import math, random, struct, os, sys
 from collections import deque
 import sclib, rampctx
-from sclib import (Map, TOOLS, TSNAMES, BUILDSIZE, MINERAL, GEYSER, STARTLOC, doodad_catalog_all, _megafeat,
+from sclib import (Map, TOOLS, TSNAMES, BUILDSIZE, MINERAL, MINERALS, GEYSER, STARTLOC, doodad_catalog_all, _megafeat,
                    _doodad_edge, DOODAD_EDGE_PEAK, place_doodads)
 
 AIR = {42, 43, 44, 8, 12, 58, 70, 72, 9, 11, 60, 71, 84, 45, 47, 62}   # air units (never need ground spots)
@@ -92,7 +92,7 @@ class Grid:
             w, h = BUILDSIZE[uid]; x0, y0 = px//32-w//2, py//32-h//2
             for yy in range(y0, y0+h):
                 for xx in range(x0, x0+w): g.occ.add((xx, yy))
-            if uid == MINERAL:      # keep the mining lane free
+            if uid in MINERALS:      # keep the mining lane free
                 for yy in range(y0-2, y0+h+2):
                     for xx in range(x0-2, x0+w+2): g.block.add((xx, yy))
         elif uid not in AIR and uid != STARTLOC: g.occ.add((px//32, py//32))

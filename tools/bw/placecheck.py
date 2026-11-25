@@ -72,7 +72,7 @@ def check_data(W,H,mtxm,unitb,dd2b,ts,mrgn=b''):
     blds=[(u,px,py,o) for u,px,py,o in U if u in B]
     for u,px,py,o in blds:
         w,h=B[u]; x0,y0=px//32-w//2,py//32-h//2
-        stats['resources' if u in (MINERAL,GEYSER) else 'buildings']+=1
+        stats['resources' if u in MINERALS+(GEYSER,) else 'buildings']+=1
         elev=set()
         for yy in range(y0,y0+h):
             for xx in range(x0,x0+w):
@@ -128,7 +128,7 @@ def check_data(W,H,mtxm,unitb,dd2b,ts,mrgn=b''):
         sx,sy=start[0]; best=min(((abs(i%W-sx)+abs(i//W-sy)),comp[i]) for i in range(W*H) if comp[i]>=0); main=best[1]
     stats['main_component_tiles']=sum(1 for c in comp if c==main)
     for u,px,py,o in U:
-        if u==STARTLOC or u in AIR or u in (MINERAL,GEYSER): continue
+        if u==STARTLOC or u in AIR or u in MINERALS+(GEYSER,): continue
         if u in B:
             w,h=B[u]; x0,y0=px//32-w//2,py//32-h//2
             ring=[(xx,yy) for xx in range(x0-1,x0+w+1) for yy in range(y0-1,y0+h+1) if 0<=xx<W and 0<=yy<H and not(x0<=xx<x0+w and y0<=yy<y0+h)]
@@ -174,7 +174,7 @@ def autofix(m,log=print,player_creep_colonies=False):
     moved=added=0; player_offcreep=[]
     errs=run(); base=score(errs)
     for rnd in range(6):
-        bad=[e for e in errs if e[1] not in HALLS and e[1] not in (MINERAL,GEYSER)]
+        bad=[e for e in errs if e[1] not in HALLS and e[1] not in MINERALS+(GEYSER,)]
         if not bad: break
         done=set()
         for e in bad:

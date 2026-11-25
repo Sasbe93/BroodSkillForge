@@ -41,12 +41,13 @@ MARINE,FIREBAT,MEDIC,GHOST,VULTURE,TANK,GOLIATH,WRAITH,BC,VALK,SCV=0,32,34,1,2,5
 CC,BARRACKS,FACTORY,SUPPLY,BUNKER,TURRET,ACADEMY,REFINERY,STARPORT,EBAY=106,111,113,109,125,124,112,110,114,122
 ZEALOT,DRAGOON,ARCHON,REAVER,CARRIER,SCOUT,DT,HT,PROBE,NEXUS,GATEWAY,PYLON,CANNON=65,66,68,83,72,70,61,67,64,154,160,156,162
 MINERAL,GEYSER,STARTLOC,CRYSTAL,TEMPLE,XEL_TEMPLE,STASIS=176,188,214,173,174,175,168
+MINERALS=(176,177,178)   # Mineral Field Type 1/2/3: mixed in every map for visual variety (Sasbe t1051, mix_mineral_types)
 ANYUNIT,MEN,BUILDINGS=229,230,231
 # hero units + map revealer + beacons are never multiplied by the difficulty wave scale (fixes duplicate Kerrigan)
 HEROES={101,10,16,17,19,20,21,22,23,25,27,28,29,48,49,51,52,53,54,75,76,77,78,79,86,87,88,98,99,100}|set(range(191,200))
 BUILDSIZE={HATCH:(4,3),LAIR:(4,3),HIVE:(4,3),POOL:(3,2),HYDEN:(3,2),EXTRACTOR:(4,2),CREEP:(2,2),SUNKEN:(2,2),SPORE:(2,2),EVO:(3,2),
  CC:(4,3),BARRACKS:(4,3),FACTORY:(4,3),SUPPLY:(3,2),BUNKER:(3,2),TURRET:(2,2),ACADEMY:(3,2),STARPORT:(4,3),EBAY:(3,2),
- NEXUS:(4,3),GATEWAY:(4,3),PYLON:(2,2),CANNON:(2,2),MINERAL:(2,1),GEYSER:(4,2),CRYSTAL:(4,3),TEMPLE:(7,4),XEL_TEMPLE:(13,6),STASIS:(4,3)}
+ NEXUS:(4,3),GATEWAY:(4,3),PYLON:(2,2),CANNON:(2,2),MINERAL:(2,1),177:(2,1),178:(2,1),GEYSER:(4,2),CRYSTAL:(4,3),TEMPLE:(7,4),XEL_TEMPLE:(13,6),STASIS:(4,3)}
 # Terran addons (2x2) and remaining buildings. An addon sits at parent top-left + (4,1) tiles (= parent centre + (96,16) px)
 # AND must be linked to its parent in the UNIT section (use Map.addon(); see check_addon_attached.py).
 COMSAT_,NUKESILO_,CTOWER_,COVERT_,PHYSICS_,MSHOP_=107,108,115,117,118,120
@@ -92,7 +93,7 @@ def _voice_script_render(script,voice,pitch,rate,fx,out):
                 q=subprocess.run(_edge_tts()+['--voice',voice,f'--pitch={pitch}',f'--rate={r}','--text',text,'--write-media',m],capture_output=True)
                 if q.returncode==0 and os.path.getsize(m)>1000: break
                 import time; time.sleep(3+k*4)
-            else: raise RuntimeError('edge-tts failed: '+q.stderr.decode(errors='replace')[-300:])
+            else: raise RuntimeError(f'edge-tts failed (voice {voice}, pitch {pitch}, rate {r}, text {text!r}): '+q.stderr.decode(errors='replace')[-300:])
             subprocess.run(['ffmpeg','-y','-loglevel','error','-i',m,'-ar','24000','-ac','1',w],check=True)
             return sf.read(w,dtype='float32')[0]
     a,_=VD.render(script,synth,24000,1.0)
@@ -216,7 +217,7 @@ class Map:
             w,h=BUILDSIZE[uid]; px,py=int(x*32+w*16),int(y*32+h*16)
         else: px,py=int(x*32+16),int(y*32+16)
         if uid in GASB and res==0: res=5000   # fix: a pre-placed Refinery/Extractor/Assimilator keeps its gas (was 0)
-        valid=0x10 if uid in (MINERAL,GEYSER) else 0x1F if uid!=STARTLOC else 0
+        valid=0x10 if uid in MINERALS+(GEYSER,) else 0x1F if uid!=STARTLOC else 0
         # unique class instance (serial): len(s.units)+1 repeated a serial after gas_building() popped a geyser,
         # and add-on links point at serials, so they must be unique
         ser=max([getattr(s,'_ser',0)]+[struct.unpack_from('<I',r,0)[0] for r in s.units[-1:]])+1; s._ser=ser
@@ -403,7 +404,9 @@ class Map:
                     part,seq=seq[:60],seq[60:]
                     sw=getattr(s,'stagsw',150); s.stagsw=sw+1; assert sw<240,'out of switches'
                     new.append(s.setsw(sw)); s._instag=True
-                    s.T([pl],[s.SW(sw)],[s.setsw(sw,False)]+part); s._instag=False
+                    # a preserved spawner (timer loop) needs a preserved staged trigger too, else it spawns only once (t1051 larvae)
+                    rep=[s.act(3,flags=0x04)] if any(b[26]==3 for b in acts) else []
+                    s.T([pl],[s.SW(sw)],[s.setsw(sw,False)]+part+rep); s._instag=False
             acts=new
         nx=getattr(s,'nextmap',None)
         if nx: acts=[y for a in acts for y in ([s.act(41,s=s.S(nx),flags=0x04),a] if a[26]==1 else [a])]   # Set Next Scenario before Victory
@@ -724,6 +727,7 @@ class Map:
         assert not bad, f'rescue hero without a player unit within {maxd} tiles: {bad}'
     def save(s,path,name,desc):
         s._presave(); s.check_rescue_heroes()
+        if getattr(s,'mix_minerals',True): s.units=mix_mineral_types(s.units)   # t1051: Type 1/2/3 mixed
         W,H=s.W,s.H
         sn,sd=s.S(name),s.S(desc); fn=[s.S(x) for x in s.forcenames]
         # UNIx
@@ -878,7 +882,7 @@ def render(path,png,labels,title):
         if u==STARTLOC: dr.ellipse([x-9,y-9,x+9,y+9],outline=(255,255,255,255),width=3); continue
         if u in BUILDSIZE:
             w,h=BUILDSIZE[u]; w*=16*S; h*=16*S
-            col=UC.get(o,(200,200,200)) if u not in (MINERAL,GEYSER) else ((110,200,255) if u==MINERAL else (90,230,120))
+            col=UC.get(o,(200,200,200)) if u not in MINERALS+(GEYSER,) else ((110,200,255) if u in MINERALS else (90,230,120))
             if u in (CRYSTAL,TEMPLE,XEL_TEMPLE,STASIS): col=(255,230,80)
             dr.rectangle([x-w,y-h,x+w,y+h],fill=col+(235,),outline=(0,0,0,255))
         else: dr.ellipse([x-3,y-3,x+3,y+3],fill=UC.get(o,(200,200,200))+(255,),outline=(0,0,0,255))
@@ -1101,3 +1105,25 @@ def _vanilla_pupg(pupx):
     gmx=pupx[o:o+46]; o+=61; gst=pupx[o:o+46]; o+=61
     df=[pupx[o+p*61:o+p*61+46] for p in range(12)]
     r=b''.join(mx)+b''.join(st)+gmx+gst+b''.join(df); assert len(r)==1748; return r
+
+def mix_mineral_types(units, seed=0):
+    """Re-type every mineral field (176/177/178) so each mineral line mixes Type 1, 2 and 3 (Sasbe t1051: 'nutze alle
+    3 arten von mineralienfeldern, um visuell abwechslungsreich zu sein'). Amounts, positions and owners stay.
+    units: list of 36-byte UNIT records (Map.units); returns the new list. Map.save() calls it unless
+    Map.mix_minerals is False. Check: tools/bw/check_mineral_types.py (predelivery 75)."""
+    idx=[i for i,u in enumerate(units) if struct.unpack_from('<H',u,8)[0] in MINERALS]
+    pos={i:struct.unpack_from('<HH',units[i],4) for i in idx}
+    cl=[]
+    for i in idx:
+        x,y=pos[i]; hit=[c for c in cl if any(abs(x-pos[j][0])<=6*32 and abs(y-pos[j][1])<=6*32 for j in c)]
+        if hit:
+            for c in hit[1:]: hit[0].extend(c); cl.remove(c)
+            hit[0].append(i)
+        else: cl.append([i])
+    PAT=(0,2,1,1,0,2,2,1,0,1,2,0)        # irregular, every 3 consecutive fields hold at least two types
+    out=list(units)
+    for ci,c in enumerate(cl):
+        c.sort(key=lambda j:(pos[j][1],pos[j][0]))
+        for k,j in enumerate(c):
+            b=bytearray(out[j]); struct.pack_into('<H',b,8,MINERALS[PAT[(k+ci*5+seed)%len(PAT)]]); out[j]=bytes(b)
+    return out

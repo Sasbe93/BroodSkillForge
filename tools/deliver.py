@@ -14,6 +14,8 @@ This is the ONLY supported way to hand a map, mission or campaign chapter to a u
   - the self-review is missing, unanswered, a placeholder, generic or copied (Self_Review_<map>.md from
     templates/Self_Review_template.md; tools/lib/self_review.py),
   - an exception line (*_OK) in the design note has no concrete reason (all of them are listed in the report),
+  - the terrain has black (null) tiles in MTXM or TILE (tools/bw/check_black_tiles.py; repair with
+    tools/bw/fix_black_tiles.py; ScmDraft imports are repaired on intake by scximport.load_scx),
   - the opening review fails (tools/bw/opening_review.py: enemies in the start base, rescuables under fire, a quest
     already done with nobody moving); its idle-playthrough timeline is packed as OPENING_REVIEW.txt.
 On success it writes output/delivery/<map>_delivery.zip with the map, the design note, the voice script, the
@@ -86,6 +88,16 @@ def run(cmd, env=None):
     return p.returncode, p.stdout + p.stderr
 
 
+def black_tiles(mp, rep):
+    """black (null) terrain tiles refuse every map, mission or ranked (t1052: ScmDraft edits left black patches)"""
+    rc, out = run([sys.executable, 'tools/bw/check_black_tiles.py', os.path.abspath(mp)])
+    fails = [l for l in out.splitlines() if l.startswith('FAIL')]
+    crash = 'Traceback (most recent call last)' in out
+    rep['checks']['black_tiles'] = {'status': 'CRASH' if crash else 'FAIL' if fails or rc else 'OK', 'fails': fails[:5]}
+    if fails or rc or crash:
+        rep['problems'].append('black tiles: null terrain tiles drawn black - repair with python3 tools/bw/fix_black_tiles.py MAP --png (keeps neighbours, units and doodads)')
+
+
 def gate(mp, ranked=False, note=None):
     rep = {'map': os.path.basename(mp), 'time': datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
            'problems': [], 'checks': {}, 'mode': None}
@@ -98,6 +110,7 @@ def gate(mp, ranked=False, note=None):
     except Exception: rep['commit'] = None
     try: rep['dirty'] = bool(subprocess.check_output(['git', '-C', ROOT, 'status', '--porcelain', '--', 'tools', 'data'], text=True).strip())
     except Exception: rep['dirty'] = None
+    black_tiles(mp, rep)
     if ranked:
         rep['mode'] = 'ranked'
         provenance(mp, rep)

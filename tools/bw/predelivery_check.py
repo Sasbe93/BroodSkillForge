@@ -142,6 +142,9 @@ Cold Reactor playtest rules (t1043, t1047):
 71 takeover_base (check_takeover_base.py): handed-over bases / building groups have minerals within 12 tiles (TAKEOVER_BARE_OK)
 72 bunker_occupancy (check_bunker_occupancy.py): bunkers meant to be manned run AI script EnBk (BUNKER_OK)
 73 isolated_units (check_isolated_units.py): computer ground units must not sit stranded on unramped/unreachable terrain (ISOLATED_UNIT_OK)
+74 black_tiles (check_black_tiles.py): no null terrain tiles (black squares) in MTXM or TILE; repair: tools/bw/fix_black_tiles.py, scximport intake
+75 mineral_types (check_mineral_types.py): mineral fields mix Type 1/2/3 (FAIL: one type only on 7+ fields, or a type under 15 % on 12+ fields; WARN: a mineral line of 4+ fields with one type; MINERAL_TYPES_OK exempts)
+76 player_slots (check_player_slots.py): every player P1-P8 that owns units/triggers or is a Create/Give target has a start location and an open OWNR slot (else BW never creates its units nor runs its triggers); no Create Unit for P9-P12
    quality_metrics (t1040): Map Revealers / Scanner Sweeps are no spawns, Wait-0 hyper triggers no actions, orders that
    cannot move anything no orders
 """
@@ -334,7 +337,17 @@ def run(path,R=None):
     res(not BADWAV,f"all dialogue sound files readable from the MPQ {BADWAV or ''}")
     R.append('     gaps: '+' '.join(f'{k[0]}{v}' for k,v in lines))
     # 9 terrain
-    sb=_guard(R,'26 doodad seams',lambda: seams.doodad_seams(S),[]); res(not sb,f'terrain doodads blend in (no hard rectangles) {sb[:8] or ""}'+(f' ... {len(sb)} total' if len(sb)>8 else ''))
+    # <map>.doodad_ok.json {"doodads":[{"at":[tx,ty],"reason":"..."}]} (t1051): doodads the map owner placed himself in a
+    # supplied ScmDraft map and wants kept; within 2 tiles, reason >= 4 words, every exemption printed
+    _dok=os.path.splitext(path)[0]+'.doodad_ok.json'; _dex=json.load(open(_dok)).get('doodads',[]) if os.path.exists(_dok) else []
+    def _dfilter(lst,label):
+        out=[]
+        for q in lst:
+            e=next((e for e in _dex if abs(q[1][0]-e['at'][0])<=2 and abs(q[1][1]-e['at'][1])<=2 and len(e.get('reason','').split())>=4),None)
+            if e: R.append(f'EXEMPT {label} doodad {q[0]} at {tuple(q[1])} - {e["reason"]}')
+            else: out.append(q)
+        return out
+    sb=_dfilter(_guard(R,'26 doodad seams',lambda: seams.doodad_seams(S),[]),'doodad seams'); res(not sb,f'terrain doodads blend in (no hard rectangles) {sb[:8] or ""}'+(f' ... {len(sb)} total' if len(sb)>8 else ''))
     # 10 referenced structures exist
     texts=[st(struct.unpack_from('<I',x,4)[0]) for c,a,_ in trigs for x in a if x[26] in (7,9,12)]
     texts+=[st(struct.unpack_from('<I',B,t+320+i*32+4)[0]) for t in range(0,len(B),2400) for i in range(64) if B[t+320+i*32+26] in (3,4,8)]
@@ -480,8 +493,10 @@ def run(path,R=None):
             if x[26]==57:
                 g=struct.unpack_from('<I',x,16)[0]; stt=struct.unpack_from('<H',x,24)[0]
                 for q in pl: rel[(q,g)]=stt
+    # a Give of one building type (e.g. infested Supply Depots handed over, t1051) is a takeover, not a captive rescue
     resc={p for p in range(8) if ownr[p]==3}|{struct.unpack_from('<I',x,16)[0] for c,a2,pl in trigs for x in a2
-          if x[26]==48 and struct.unpack_from('<I',x,20)[0] in hum and struct.unpack_from('<I',x,16)[0]<8 and ownr[struct.unpack_from('<I',x,16)[0]]==5}
+          if x[26]==48 and struct.unpack_from('<I',x,20)[0] in hum and struct.unpack_from('<I',x,16)[0]<8 and ownr[struct.unpack_from('<I',x,16)[0]]==5
+          and not (106<=struct.unpack_from('<H',x,24)[0]<228 and struct.unpack_from('<H',x,24)[0] not in (214,))}
     enem={p for p in range(8) if ownr[p]==5 and p not in resc and not any(fz[p]==fz[h] for h in hum)}
     def fights(e,r):
         st_=rel.get((e,r),rel.get((e,13)))
@@ -563,7 +578,7 @@ def run(path,R=None):
                 bad.append(f'{"BRIEFING " if br else ""}str{j} \\x{c:02x}'+(f' speaker "{spk.group(1)}"' if spk else '')+f': "{vis[:40]}"')
     res(not bad,f'text contrast (briefing allowlist \\x01-04,06,07; in-game no dark codes; {len(bsids)} briefing strings) {bad[:12] or ""}{" ...%d total"%len(bad) if len(bad)>12 else ""}')
     # 26 hard seams at tile doodads
-    sp=_guard(R,'26 doodad peaks',lambda: seams.doodad_peaks(S,15.0),[]); res(not sp,f'tile doodads / rock-cliff blocks blend (no border edge step >15) {sp[:8] or ""}'+(f' ... {len(sp)} total' if len(sp)>8 else ''))
+    sp=_dfilter(_guard(R,'26 doodad peaks',lambda: seams.doodad_peaks(S,15.0),[]),'doodad peaks'); res(not sp,f'tile doodads / rock-cliff blocks blend (no border edge step >15) {sp[:8] or ""}'+(f' ... {len(sp)} total' if len(sp)>8 else ''))
     # 27 rescue hero at start must have a mobile human-player unit within 2 tiles
     _HERO={10,16,17,19,20,21,22,23,25,27,28,29,52,54,61,63,64,65,66,68,74,75,76,77,78,79,80,81,86,87,88,98,99,100,101,102}
     _cust={i for i in range(228) if S.get('UNIx',b'\1'*228)[i]==0}
@@ -735,6 +750,11 @@ def run_safe(path):
     R+=_guard(R,'71 takeover base',lambda: check_takeover_base.run(path),[])
     R+=_guard(R,'72 bunker occupancy',lambda: check_bunker_occupancy.run(path),[])
     R+=_guard(R,'73 isolated units',lambda: check_isolated_units.run(path),[])
+    import check_black_tiles, check_mineral_types
+    R+=_guard(R,'74 black tiles',lambda: check_black_tiles.run(path),[])
+    R+=_guard(R,'75 mineral types',lambda: check_mineral_types.run(path),[])
+    import check_player_slots
+    R+=_guard(R,'76 player slots',lambda: check_player_slots.run(path),[])
     return R
 if __name__=='__main__':
     rc=0

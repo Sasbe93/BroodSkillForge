@@ -115,7 +115,7 @@ def _unit_words(uid):
         n = json.load(open(os.path.join(ROOT, 'data', 'bw', 'bw_unit_ids.json'))).get(str(uid), '')
     except Exception:
         n = ''
-    return {w.lower() for w in re.split(r'[_\s]+', n) if len(w) >= 4 and w.lower() not in ('terran', 'zerg', 'protoss')}
+    return {w.lower() for w in re.split(r'[_\s]+', n) if len(w) >= 3 and w.lower() not in ('terran', 'zerg', 'protoss')}   # 3: 'SCV' (t1051)
 
 def run(path):
     R = []

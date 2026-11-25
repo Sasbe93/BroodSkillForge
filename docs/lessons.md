@@ -174,3 +174,11 @@ that a human playtester rejected.
   - Do not leave computer ground units stranded on unramped plateaus/cliffs with no ground path from the player (`ISOLATED_UNIT_OK`,
     check 73 `isolated_units`); note on Ice (`ice.cv5` without `.vf4`), non-ramp 4x4 cliff cave doodads (`did=8`) must be
     excluded by `rampctx` so cliff walls do not look walkable.
+- **C19 A trigger test that cannot see the engine's lobby proves nothing (t1051).**
+  - Cold Reactor v3 passed every simulated test, yet two of three Ursadons and the feral brood never existed in game:
+    their players had no start location, so the UMS lobby closed their slots. The simulator created every pre-placed
+    unit. When a mechanic "does nothing" in game, check first whether its player exists (check 76 `player_slots`).
+  - Test timers with their Preserve/Wait semantics: the staged spawn of a preserved larva timer fired once only, and
+    only a replay that re-arms preserved triggers showed it.
+  - Never put reaction mechanics on a player that also owns staged wave spawns: their Waits block the whole list.
+  - Every ScmDraft import gets the black-tile check; repair only the null tiles and report their coordinates.

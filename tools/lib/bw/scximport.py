@@ -8,7 +8,8 @@
 
 Strings, triggers and the briefing are NOT imported (the mission script writes them again); location names are.
 Null terrain tiles (MTXM 0 = black squares ScmDraft leaves when an ISOM edit has no matching tile) are reported by
-null_tiles() and can be repaired with repair_null_tiles() (edge-matched replacement, neighbours unchanged)."""
+repaired on import (fix_black=True, blacktiles.repair: edge-matched replacement of only those tiles, neighbours
+unchanged; TILE nulls are synced from MTXM); m.black_fix lists (x, y, old, new). Check: tools/bw/check_black_tiles.py."""
 import struct, os
 import sclib
 
@@ -30,7 +31,7 @@ def chk_strings(S):
         st = S['STR ']; c = struct.unpack_from('<H', st)[0]; offs = struct.unpack_from(f'<{c}H', st, 2)
     return [''] + [st[o:].split(b'\0')[0].decode('utf-8', 'replace') for o in offs]
 
-def load_scx(path, keep=('THG2', 'TILE', 'MASK', 'UPRP', 'UPUS')):
+def load_scx(path, keep=('THG2', 'TILE', 'MASK', 'UPRP', 'UPUS'), fix_black=True):
     S, _ = chk_sections(path); strs = chk_strings(S)
     W, H = struct.unpack('<HH', S['DIM ']); ts = struct.unpack('<H', S['ERA '])[0] % 8
     m = sclib.Map(W, H, ts, 2)
@@ -49,6 +50,15 @@ def load_scx(path, keep=('THG2', 'TILE', 'MASK', 'UPRP', 'UPUS')):
         m.mrgn[i] = struct.pack('<IIIIHH', x0, y0, x1, y1, m.S(name), fl)
         m.locs[name] = (i+1, x0/32, y0/32, x1/32, y1/32)
     m.keep_sections = {k: S[k] for k in keep if k in S}
+    m.black_fix = []
+    if fix_black:   # intake rule (t1049/t1052): black squares ScmDraft left are repaired on import, only those tiles
+        import blacktiles
+        T = blacktiles.Tileset(ts)
+        m.mtxm, m.black_fix = blacktiles.repair(m.mtxm, W, H, T)
+        if 'TILE' in m.keep_sections:
+            m.keep_sections['TILE'] = blacktiles.sync_tile(m.mtxm, m.keep_sections['TILE'][:W*H*2], W, H, T)
+        if m.black_fix: print(f'scximport: repaired {len(m.black_fix)} black (null) terrain tile(s): ' + ', '.join(f'({x},{y})' for x, y, _, _ in m.black_fix))
+        assert not blacktiles.null_tiles(m.mtxm, T), 'null tiles left after repair'
     return m, S
 
 def null_tiles(mtxm, cv5):

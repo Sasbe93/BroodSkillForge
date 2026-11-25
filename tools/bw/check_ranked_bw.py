@@ -81,8 +81,9 @@ def dij(W,H,wk,src):
             if 0<=X<W and 0<=Y<H and wk[Y][X] and (dx==0 or dy==0 or (wk[y][X] and wk[Y][x])):
                 if d+c<D[Y][X]: D[Y][X]=d+c; heapq.heappush(pq,(d+c,X,Y))
     return D
-def near_walk(W,H,wk,x,y):
-    for r in range(0,8):
+def near_walk(W,H,wk,x,y,r=7):
+    rmax=r   # check_isolated_units passes r=2 (crashed with TypeError before t1051)
+    for r in range(0,rmax+1):
         for dy in range(-r,r+1):
             for dx in range(-r,r+1):
                 X,Y=x+dx,y+dy

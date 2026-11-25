@@ -2,6 +2,33 @@
 
 All notable changes to VibeBroodForge. Versions follow `VERSION`; older history is in `git log`.
 
+## 0.13.0 - 2026-11-25
+
+Cold Reactor v4 on the user's second ScmDraft edit (t1051) and the black-tile steering (t1052). Rules are listed in
+`docs/bw-mission-rules.md` ("Cold Reactor v4 rules").
+
+### Fixed
+- **Closed player slots:** maps gave units and triggers to players P1-P8 without a start location, so BW never created
+  them (Cold Reactor v3: Ursadons B/C, the feral brood and Rurik). `trigsim` now models open slots (`Sim.active`) and
+  Create Unit for P9-P12 creates nothing.
+- **Staged spawns of preserved triggers spawned only once:** `sclib` moves enemy Create Unit actions into a staged
+  trigger of the spawning player; that trigger now carries Preserve when its source trigger does (timers, e.g. larvae).
+- `check_story_delivery` (41 reward reasons): three-letter unit names ('SCV') are matched.
+- `check_ranked_bw` check 73: `near_walk` crashed with a TypeError (`r=` argument).
+- `predelivery_check` rescue scene: giving a building no longer marks the giver as a captive player.
+
+### Added
+- 74 `check_black_tiles.py` (FAIL on null tiles in MTXM/TILE), `fix_black_tiles.py` (repair tool: MTXM/TILE only,
+  before/after PNG, JSON report), `tools/lib/bw/blacktiles.py`; `scximport.load_scx` repairs black tiles on intake
+  (`m.black_fix`); `tools/deliver.py` refuses black tiles in mission and ranked mode.
+- 75 `check_mineral_types.py`; `sclib.mix_mineral_types` (run by `Map.save`, `m.mix_minerals = False` to switch off);
+  `sclib.MINERALS = (176, 177, 178)` used by placecheck and missionkit.
+- 76 `check_player_slots.py`.
+- Exemption files for the user's own placements: `<map>.doodad_ok.json` (doodad seams/peaks),
+  `<map>.mineral_layout_ok.json` (check_bw_rules mineral layout).
+- `tools/bw/selftest_t1051_checks.py` (fixtures for 74-76 and the staging preserve fix).
+- `sclib` edge-tts errors name voice, pitch, rate and text.
+
 ## 0.12.0 - 2026-11-25
 
 Playtest and map review of 'Brine Errand' (review t1040) and its self-review (t1041). Every rule is listed in
