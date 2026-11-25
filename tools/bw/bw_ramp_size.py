@@ -30,7 +30,7 @@ def clusters(path):
         if not (z&ch).any(): continue
         ys,xs=np.nonzero(z); a,b=int(np.ptp(xs))+1,int(np.ptp(ys))+1
         if (z&w).sum()<6: continue
-        out.append((max(a,b),min(a,b),int((z&ch).sum())))
+        out.append((max(a,b),min(a,b),int((z&ch).sum()),float(xs.mean()),float(ys.mean())))
     return sorted(out,reverse=True)
 if __name__=='__main__':
     for p in sys.argv[1:]:
@@ -39,7 +39,16 @@ if __name__=='__main__':
         print(f'{os.path.basename(p)[:24]:24s} {len(c)} {c[:12]}')
 def check(path):
     c=[x for x in clusters(path) if x[2]>=4]; ok=[x for x in c if x[0]>=8 and x[1]>=5]; F=[]
-    I=[f'ramp_size ramps: {len(ok)}/{len(c)} ramp clusters normal size (>=8x5 tiles); sizes {[x[:2] for x in c][:10]} (refs 18/19 >=35%, main ramps 8x6..16x11)']
+    # documented exemptions (t1048: small ramps the map owner placed himself in ScmDraft and wants kept):
+    # <map>.ramp_ok.json beside the map: {"ramps":[{"at":[x,y],"reason":"..."}]}; a cluster within 4 tiles is exempt (printed)
+    exf=os.path.splitext(path)[0]+'.ramp_ok.json'; ex=[]
+    if os.path.exists(exf):
+        import json
+        for e in json.load(open(exf)).get('ramps',[]):
+            hit=[x for x in c if x[0]<8 and abs(x[3]-e['at'][0])<=4 and abs(x[4]-e['at'][1])<=4]
+            if hit and len(e.get('reason','').split())>=4: ex.append(f'EXEMPT ramp_size: small ramp {hit[0][:2]} at {tuple(e["at"])} - {e["reason"]}')
+            c=[x for x in c if x not in hit]
+    I=ex+[f'ramp_size ramps: {len(ok)}/{len(c)} ramp clusters normal size (>=8x5 tiles); sizes {[x[:2] for x in c][:10]} (refs 18/19 >=35%, main ramps 8x6..16x11)']
     if not c: F.append('ramp_size: no ramps at all - bases on elevation need real full-size ramps')
     elif len(ok)<0.35*len(c): F.append(f'ramp_size: only {len(ok)}/{len(c)} ramps normal size (>=8x5); small ramps not allowed - use composite/large ramp groups')
     small=[x[:2] for x in c if x[0]<8]

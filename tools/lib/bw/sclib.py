@@ -268,7 +268,10 @@ class Map:
             else: s.unit(GEYSER,hx+(-7 if dy<0 else 7),hy+0,11,gas)   # 3-tile gap (was +-6 = 2)
         if not expansion: s.unit(hall,hx,hy,owner)
     def loc(s,name,x0,y0,x1,y1,idx=None):
-        idx=idx or len([k for k in s.locs if k!='Anywhere'])+1
+        if not idx and name in s.locs and name!='Anywhere': idx=s.locs[name][0]   # same name: redefine in place (imported maps)
+        if not idx:   # first free MRGN slot (imported maps may not number their locations 1..n without gaps)
+            used={v[0] for v in s.locs.values()}
+            idx=next(i for i in range(1,256) if i!=64 and i not in used and s.mrgn[i-1]==b'\0'*20)
         s.mrgn[idx-1]=struct.pack('<IIIIHH',int(x0*32),int(y0*32),int(x1*32),int(y1*32),s.S(name),0); s.locs[name]=(idx,x0,y0,x1,y1); return idx
     def L(s,n): return s.locs[n][0]
     # ---------- audio ----------
@@ -759,6 +762,12 @@ class Map:
          ('WAV ',wav),('UNIS',unis),('UPGS',b'\1'*46+b'\0'*552),('TECS',b'\1'*24+b'\0'*192),('SWNM',b'\0'*1024),('COLR',bytes(getattr(s,'colr',[0,1,2,3,4,5,6,7]))),
          ('PUPx',pupx),('PTEx',ptex),('UNIx',unix),('UPGx',b'\1'*61+b'\0'*(794-61)),('TECx',b'\1'*44+b'\0'*(396-44))]
         assert len(pupx)==2318 and len(ptex)==1672
+        # imported maps (scximport.load_scx): sections taken over unchanged from the user's map (THG2 sprites, TILE,
+        # MASK ...) and per-player tech patches replace the generated ones; unknown names are appended
+        for k,v in (getattr(s,'keep_sections',None) or {}).items():
+            i=next((j for j,(n,_) in enumerate(sec) if n==k),None)
+            if i is None: sec.append((k,v))
+            else: sec[i]=(k,v)
         chk=b''.join(k.encode()+struct.pack('<I',len(v))+v for k,v in sec)
         _prov=None
         try:   # hidden provenance record: CHK section VMFP + MPQ file vibeforge\\provenance.json (docs/provenance.md)

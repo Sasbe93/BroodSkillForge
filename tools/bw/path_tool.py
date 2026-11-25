@@ -11,6 +11,8 @@ from check_ally_vision import note_files
 
 FPS=24.0
 THREAT_R=7; AMBUSH_R=3; GAP=10
+MAX_SPAN=30   # path steps: a chain of threats longer than this is several encounters, not one (t1048: a minefield plus packs
+              # lined the whole road and merged into a single 'encounter')
 TOWERS={125,146,162}          # Bunker, Sunken Colony, Photon Cannon
 WORKERS={7,41,64}; SLOC=214
 HALLS={106,107,108,131,132,133,154}
@@ -82,7 +84,7 @@ def encounters(path, threats, ambs=(), rect=None, lname=None, threat_r=THREAT_R,
         if near: hits.append((min(near,key=lambda i:math.hypot(path[i][0]-cx,path[i][1]-cy)), f"triggered attack at '{lname(l) if lname else l}'"))
     hits.sort(); enc=[]
     for i,what in hits:
-        if enc and i-enc[-1][0][-1]<=gap: enc[-1][0].append(i); enc[-1][1].append(what)
+        if enc and i-enc[-1][0][-1]<=gap and i-enc[-1][0][0]<=MAX_SPAN: enc[-1][0].append(i); enc[-1][1].append(what)
         else: enc.append(([i],[what]))
     return enc
 
@@ -101,6 +103,7 @@ class MapView:
         s.U=units(s.S)
         ownr=s.S['OWNR']; s.hum={p for p in range(8) if ownr[p]==6}; s.comp={p for p in range(8) if ownr[p]==5}
         s.rescue={p for p in range(8) if ownr[p]==3}
+        s.given=set()   # (source player, unit type) handed to a human by a Give Units trigger (neutral depot units, t1048)
         fo=s.S.get('FORC',b'')+b'\0'*20; s.forces=list(fo[:8]); s.fflags=list(fo[16:20])
         MR=s.S.get('MRGN',b''); s.MR=MR
         s.locs=[]
@@ -114,6 +117,9 @@ class MapView:
             a=[r[320+i*32:352+i*32] for i in range(64) if r[320+i*32+26]]
             own={q for q in range(28) if r[2372+q]}
             s.trigs.append((c,a,own))
+        for c,a,own in s.trigs:
+            for x in a:
+                if x[26]==48 and u32(x,20) in s.hum: s.given.add((u32(x,16),u16(x,24)))
         s.allied=set()
         for f in range(4):
             mem={p for p in range(8) if s.forces[p]==f}
@@ -286,8 +292,9 @@ def detect_objectives(v):
                 # a rescuable unit of that type first; never the player's own start unit (t1031: the analyser
                 # took the player's start Probe beside the Nexus as the 'cached probe' and measured a 2-tile rescue)
                 cand=[u for u in v.U if u['id']==unit]
-                cand.sort(key=lambda u: (u['o'] not in v.rescue, u['o'] in v.hum and math.hypot(u['x']/32-v.start[0],u['y']/32-v.start[1])<=8))
-                spots=[p for p in spots if p[2]==unit and not any(c['o'] in v.rescue for c in cand)] or [(u['x']/32,u['y']/32,u['id']) for u in cand]
+                resc=lambda u: u['o'] in v.rescue or (u['o'],u['id']) in v.given or (u['o'],229) in v.given
+                cand.sort(key=lambda u: (not resc(u), u['o'] in v.hum and math.hypot(u['x']/32-v.start[0],u['y']/32-v.start[1])<=8))
+                spots=[p for p in spots if p[2]==unit and not any(resc(c) for c in cand)] or [(u['x']/32,u['y']/32,u['id']) for u in cand]
             if not spots:
                 # any rescuable mobile unit
                 spots=[(u['x']/32,u['y']/32,u['id']) for u in v.U if u['o'] in v.rescue and u['id']<106]

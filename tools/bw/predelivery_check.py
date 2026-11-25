@@ -502,6 +502,14 @@ def run(path,R=None):
     # 21 town-hall <-> resource gap (Blizzard layout): geyser 3..5 empty tiles, nearest minerals 2..4 (hall_gap.py)
     import hall_gap
     _hb,_ho=_guard(R,'21 hall gap',lambda: hall_gap.check(units),([],[]))
+    # documented exemptions: <map>.hallgap_exempt.json {"halls":[{"hall":[tx,ty],"reason":"..."}]} (t1048: a hall the map
+    # owner placed himself that is not a mining base, e.g. an infested Command Center beside another town's minerals)
+    _hx=os.path.splitext(path)[0]+'.hallgap_exempt.json'
+    if os.path.exists(_hx):
+        for e in json.load(open(_hx)).get('halls',[]):
+            _hit=[b for b in _hb if abs(int(b.split('(')[1].split(',')[0])-e['hall'][0])<=1 and abs(int(b.split(',')[1].split(')')[0])-e['hall'][1])<=1]
+            if _hit and len(e.get('reason','').split())>=4: R.append(f'EXEMPT town hall resource gaps at hall {tuple(e["hall"])} - {e["reason"]}')
+            _hb=[b for b in _hb if b not in _hit]
     res(not _hb,f'town hall resource gaps (geyser 3..5 tiles, minerals 2..4) {_hb or ""}')
     # 20 base elevation trope: bases not on high ground by default (approve via <map>.highground_ok.json)
     import base_elevation
