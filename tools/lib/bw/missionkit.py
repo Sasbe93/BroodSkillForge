@@ -670,3 +670,24 @@ def tech_level(race, level, drop=(), add=(), player=0):
     pre = {c for u in units for c in sclib.CORE_TECH.get(u, ()) if c in tinfo and tinfo[c]['researched_at'] in off}
     techs |= pre
     return dict(player=player, units=units, upgrades=ups, techs=techs, pre=pre)
+
+
+def load_powerup(m, carrier_loc, worker_player, worker_uid, powerup_uid, ground_owner,
+                 area=64, ground_loc=64, replace=True):
+    """Load a non-Flag powerup (128, 129, 216, 217, 218, 219) onto a worker using Blizzard's Terran08 /
+    EXPZerg02 pattern: center `carrier_loc` on the worker, remove or move the ground powerup onto `carrier_loc`
+    (if `replace=True`, removes ground powerup from `ground_loc` and creates it at `carrier_loc` for `ground_owner`,
+    so the worker immediately picks it up; if `replace=False`, uses MoveUnit (act 39) onto `carrier_loc`).
+    In BW (bwgame.h 18852-18855, 19009-19011), while carried, `Bring` sees the powerup under `worker_player`."""
+    cl = m.L(carrier_loc) if isinstance(carrier_loc, str) else carrier_loc
+    ar = m.L(area) if isinstance(area, str) else area
+    gl = m.L(ground_loc) if isinstance(ground_loc, str) else ground_loc
+    acts = [m.moveloc(cl, worker_uid, worker_player, area=ar)]
+    if replace:
+        acts += [
+            m.act(25, loc=gl, player=ground_owner, unit=powerup_uid, mod=1, flags=0x04),
+            m.act(44, loc=cl, player=ground_owner, unit=powerup_uid, mod=1, time=0xC1A5, flags=0x14),
+        ]
+    else:
+        acts.append(m.moveunit(powerup_uid, ground_owner, gl, cl, n=1))
+    return acts

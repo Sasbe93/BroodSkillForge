@@ -358,7 +358,7 @@ def run(path,R=None):
                 if nm.lower() in sent.lower() and i not in have and not MAKE.search(sent): miss.add((nm,sent.strip()[:70]))
     res(not miss,f'structures named in dialogue/objectives exist on the map {sorted(miss) or ""}')
     # 11: progress displays must go away when the objective is done
-    LB={17,18,19,20,21,33,34,35,36,37,39,40}
+    LB={17,18,19,20,21,33,34,35,36,37,40}
     lbs=[st(struct.unpack_from('<I',x,4)[0]) for c,a2,_ in trigs for x in a2 if x[26] in LB]
     res(not lbs,f'no leaderboards for objective progress (BW cannot remove one: it stays on screen after the objective is done) {lbs or ""}')
     bad=[i for i,(c,a2,_) in enumerate(trigs) if hyper and any(x[26]==3 for x in a2) and not any(x[26]==4 and struct.unpack_from('<I',x,12)[0]>0 for x in a2)

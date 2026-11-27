@@ -43,6 +43,7 @@ ZEALOT,DRAGOON,ARCHON,REAVER,CARRIER,SCOUT,DT,HT,PROBE,NEXUS,GATEWAY,PYLON,CANNO
 MINERAL,GEYSER,STARTLOC,CRYSTAL,TEMPLE,XEL_TEMPLE,STASIS=176,188,214,173,174,175,168
 MINERALS=(176,177,178)   # Mineral Field Type 1/2/3: mixed in every map for visual variety (Sasbe t1051, mix_mineral_types)
 ANYUNIT,MEN,BUILDINGS=229,230,231
+POWERUPS=(128,129,216,217,218,219)
 # hero units + map revealer + beacons are never multiplied by the difficulty wave scale (fixes duplicate Kerrigan)
 HEROES={101,10,16,17,19,20,21,22,23,25,27,28,29,48,49,51,52,53,54,75,76,77,78,79,86,87,88,98,99,100}|set(range(191,200))
 BUILDSIZE={HATCH:(4,3),LAIR:(4,3),HIVE:(4,3),POOL:(3,2),HYDEN:(3,2),EXTRACTOR:(4,2),CREEP:(2,2),SUNKEN:(2,2),SPORE:(2,2),EVO:(3,2),
@@ -348,7 +349,7 @@ class Map:
         g=struct.unpack_from('<H',a,29)[0]; return (g-1 if g else default), bool(a[31])
     @staticmethod
     def _clean(a): return a[:29]+b'\0\0\0' 
-    LEADERBOARD={17,18,19,20,21,33,34,35,36,37,38,39,40}-{38}   # 38 = Move Location, not a leaderboard
+    LEADERBOARD={17,18,19,20,21,33,34,35,36,37,40}   # 38 = Move Location, 39 = Move Unit
     allow_leaderboard=False   # BW cannot hide a leaderboard: it stays on screen after its objective is done
     def T(s,players,conds,acts):
         acts=[a for a in acts if a is not None]
@@ -366,7 +367,7 @@ class Map:
         for i,x in enumerate(acts):
             if x[26]==49 and struct.unpack_from('<I',x,20)[0]<100 and not any(y[26]==44 and y[24:26]==x[24:26] and y[16:20]==x[16:20] for y in acts[:i]):
                 print('WARNING sclib: Modify Unit Hit Points <100% on existing units can heal them - use Kill/real damage instead (predelivery check 15 fails)')
-        assert s.allow_leaderboard or not any(a[26] in (17,18,19,20,21,33,34,35,36,37,39,40) for a in acts), \
+        assert s.allow_leaderboard or not any(a[26] in s.LEADERBOARD for a in acts), \
             'leaderboards cannot be removed in BW and stay after the objective is done: use progress text messages (or set m.allow_leaderboard for a whole-mission board)' 
         # voice lines: each Transmission blocks for its measured WAV duration; add a fixed gap after it,
         # and wrap the trigger in the 'talking' lock so no two conversations can overlap.
@@ -550,6 +551,25 @@ class Map:
         return s.act(44,loc=loc,player=p,unit=u,mod=n,time=0xC1A5 if clash else 0)
     def order(s,p,u,src,dst,o=2): return s.act(46,loc=src,player=p,unit=u,mod=o,num=dst)
     def moveloc(s,loc,unit,player,area=64): return s.act(38,loc=area,player=player,num=loc,unit=unit,flags=0x14)
+    def moveunit(s,unit,player,src,dst,n=0): return s.act(39,loc=src,player=player,num=dst,unit=unit,mod=n,flags=0x14)
+    def setdeaths(s,player,unit,qty,mode=7): return s.act(45,player=player,num=qty,unit=unit,mod=mode,flags=0x14)
+    def cuwp(s,cloaked=None,burrowed=None,intransit=None,hallucinated=None,invincible=None,hp=None,sp=None,ep=None,res=None,hangar=None):
+        """Register a 20-byte UPRP entry (up to 64) and return its 1-based property index for create_prop()."""
+        sprpvalid=((1 if cloaked is not None else 0)|((1 if burrowed is not None else 0)<<1)|((1 if intransit is not None else 0)<<2)|
+                   ((1 if hallucinated is not None else 0)<<3)|((1 if invincible is not None else 0)<<4))
+        sprpflag=((1 if cloaked else 0)|((1 if burrowed else 0)<<1)|((1 if intransit else 0)<<2)|
+                  ((1 if hallucinated else 0)<<3)|((1 if invincible else 0)<<4))
+        prpvalid=(((1<<1) if hp is not None else 0)|((1<<2) if sp is not None else 0)|((1<<3) if ep is not None else 0)|
+                  ((1<<4) if res is not None else 0)|((1<<5) if hangar is not None else 0))
+        rec=struct.pack('<HHBBBBIHHI',sprpvalid,prpvalid,0,hp or 0,sp or 0,ep or 0,res or 0,hangar or 0,sprpflag,0)
+        assert len(rec)==20
+        tbl=getattr(s,'_uprp',[])
+        if rec in tbl: return tbl.index(rec)+1
+        assert len(tbl)<64, 'UPRP table full (max 64 entries)'
+        tbl.append(rec); s._uprp=tbl
+        return len(tbl)
+    def create_prop(s,p,u,n,loc,prop_idx):
+        return s.act(11,loc=loc,player=p,unit=u,mod=n,num=prop_idx,flags=0x1c)
     OVERLORD_UNLOAD_WAV='sound\\Misc\\ZOvTra01.wav'
     def wav_ref(s,path,ms=0):
         sid=s.S(path)
@@ -772,6 +792,13 @@ class Map:
             i=next((j for j,(n,_) in enumerate(sec) if n==k),None)
             if i is None: sec.append((k,v))
             else: sec[i]=(k,v)
+        if getattr(s,'_uprp',None):
+            uprp=b''.join(s._uprp)+b'\0'*((64-len(s._uprp))*20)
+            upus=b'\1'*len(s._uprp)+b'\0'*(64-len(s._uprp))
+            for k,v in (('UPRP',uprp),('UPUS',upus)):
+                i=next((j for j,(n,_) in enumerate(sec) if n==k),None)
+                if i is None: sec.append((k,v))
+                else: sec[i]=(k,v)
         chk=b''.join(k.encode()+struct.pack('<I',len(v))+v for k,v in sec)
         _prov=None
         try:   # hidden provenance record: CHK section VMFP + MPQ file vibeforge\\provenance.json (docs/provenance.md)
