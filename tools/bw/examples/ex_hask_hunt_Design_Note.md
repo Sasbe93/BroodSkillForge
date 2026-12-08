@@ -33,6 +33,9 @@ MISSION_TYPE: destroy-targets :: time-limit :: 1
 
 ## Target duration
 TARGET_DURATION: 28 :: Easy 23 / Hard 36 :: Storm the Command Post and kill the traitor General Hask=8; Fallback Bunker before his dropship arrives=8; Home Nest must not fall=28; overlook at Bone Ridge=4
+POWER_BUDGET: Hatchery, Spawning Pool, five Drones, six Zerglings and two Overlords :: a Terran main with a Command Post plateau, an expansion, road guards and twelve rising waves from two gates :: the brood must grow under pressure before it can storm the plateau
+FIRST_CONTACT: 2:30 :: the first main wave from the Terran Gate reaches the Home Nest at t=150 s :: objective 8:00 (Command Post stormed at the earliest)
+VARIETY: a hunt for a traitor general with a timed second target :: the objective moves to the Fallback Bunker, unlike any other example
 
 ## Start setup
 START_SETUP: build-up :: the second brood: Hatchery, Spawning Pool, five Drones, six Zerglings and two Overlords; everything else grows during the mission

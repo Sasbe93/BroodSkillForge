@@ -35,6 +35,9 @@ MISSION_TYPE: rescue :: none :: 1
 
 ## Target duration
 TARGET_DURATION: 25 :: Easy 20 / Hard 30 :: Nest must not fall=25; captive Queen holding pens=6; Queen back to the Home Nest=6; infest wrecked outpost=3
+POWER_BUDGET: Hatchery, Spawning Pool, Evolution Chamber, six Drones and six Zerglings :: a Terran compound with bunkers and barracks, a wrecked forward outpost, road guards and rising waves with vultures, goliaths and siege tanks :: the compound out-guns the young brood until the Queen is free
+FIRST_CONTACT: 1:30 :: firebats and marines at the first bend of the lava road (38,68) meet the first zerglings sent east :: objective 6:00 (Queen freed from the pens at the earliest)
+VARIETY: a rescue on the lava road with an escort back and an infest side goal :: differs from the hold and escort examples by a growing Zerg base and a pursuit after the rescue
 
 ## Start setup
 START_SETUP: small-base :: the brood's young hive: Hatchery, Spawning Pool, Evolution Chamber, six Drones, six Zerglings; everything else is grown in the mission

@@ -38,6 +38,9 @@ MISSION_TYPE: reach :: none :: 1
 
 ## Target duration
 TARGET_DURATION: 30 :: Easy 25 / Hard 38 :: Reach Fort Wren with the strike team=4; Destroy the West Nest and the East Nest=6; Brood Hive in the north-east=8; Marshal Quill must not fall=24; strike team must not be wiped out=4; Keep colony's Academy standing until both nests fall=8
+POWER_BUDGET: four Zealots, three Dragoons, two High Templar and an Observer, no base until the pact :: two nests with sunken colonies and their own town AI, a Brood Hive with a lurker line and siege waves on the fort :: the strike team is out-numbered on the road and the base arrives only in phase 2
+FIRST_CONTACT: 0:40 :: the zergling and hydralisk pack on the open ruins road at 24,100 charges the strike team :: objective 4:00 (Fort Wren reached at the earliest)
+VARIETY: a no-base landing that turns into a base mission after the pact :: two phases, an ally hero to protect and three nests to break
 
 ## Start setup
 START_SETUP: no-base :: a strike team of four Zealots, three Dragoons, two High Templar and an Observer; the base comes with the pact in phase 2

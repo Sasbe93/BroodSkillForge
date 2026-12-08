@@ -31,6 +31,9 @@ MISSION_TYPE: reach :: none :: 0
 
 ## Target duration
 TARGET_DURATION: 12 :: Easy 10 / Hard 15 :: Crystal Shrine=5; Waygate with Praetor Aunvar=4; find shrine keepers southern ruins=3; Aunvar must not fall=12
+POWER_BUDGET: a templar strike squad around Praetor Aunvar with no production :: zergling, hydralisk and ultralisk packs at the hollow, the shrine approach and the stairs, plus the ambush over the eastern rim :: every pack is a real fight for a squad that cannot replace losses
+FIRST_CONTACT: 0:30 :: the zergling pack in the first hollow at 36,70 attacks the squad on the pilgrim track :: objective 5:00 (Crystal Shrine reached at the earliest)
+VARIETY: a hero-squad reach mission without a base :: the only example with no building at all and an ambush from beyond the map edge
 
 ## Start setup
 START_SETUP: no-base :: a templar strike squad landed by shuttle on the reef; there is nothing to build here

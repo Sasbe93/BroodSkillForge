@@ -43,6 +43,9 @@ that; the rest is the fights on the road, the push on the ridge, and the optiona
 encounter count scales with its budget: about one real fight per 1-2 minutes, and a rescue or reach still has at least
 two threat sources.
 TARGET_DURATION: 10 :: Easy 14 / Hard 8 :: Destroy the Hatchery on the ridge=6; Reach the survey squad=4
+POWER_BUDGET: Command Center, five SCVs, one Barracks and a bunker :: a ridge town with a Hatchery, sunken colonies, steady waves from the Ridge Gate and two zergling packs on the roads :: the enemy starts with clearly more units and buildings, so the player must build up before the ridge
+FIRST_CONTACT: 1:00 :: the zergling packs charge the ridge road and the southern track when the player passes, and the first Ridge Gate wave walks toward the outpost :: objective 4:00 (survey squad reached at the earliest)
+VARIETY: a build-up destroy mission on a ridge with a survey-squad side goal :: chapter 3 of the example campaign turns to Factory and Starport play in another region
 
 ## Objective paths
 OBJECTIVE_PATHS: Destroy the Hatchery on the ridge :: start to the ridge hatchery, about 100 tiles / 33 s at Marine speed (Fastest) :: two zergling packs that charge the ridge road when the player passes (around 36,46 and 60,22; the road is open ground, a waiting pack could be walked around) plus the ridge gate held by Sunken Colonies, zerglings and hydralisks (three path encounters); scripted waves leave Ridge Gate for Outpost Front every 160 s from t=240 s, first arrival about t=256 s, from the north-east :: the player has to fight two packs, then push two ramps and the gate, while the hatchery still feeds those waves

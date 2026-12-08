@@ -33,6 +33,9 @@ MISSION_TYPE: hold :: time-limit :: 3
 
 ## Target duration
 TARGET_DURATION: 21 :: Easy 21 / Hard 21 (the countdown is fixed; difficulty changes wave size) :: Capture all three relay stations=10; Hold out at all three relays until the uplink completes=20; Command Center must stand=20; find stranded Goliath crew western canyon=3
+POWER_BUDGET: Command Center, one Barracks, one Supply Depot, six SCVs and six marines :: a Templar Hall main with an expansion AI, a forward gateway, a cave field army and eleven waves on three relays :: the player must split between three relays while the base is still thin
+FIRST_CONTACT: 1:30 :: the Protoss patrols on the north road meet the first marines sent to the North Relay at 58,14 :: objective 10:00 (all three relays captured at the earliest)
+VARIETY: a capture-then-hold mission on three relays :: unlike Last Light the player first takes the stations and then holds them on separate fronts
 
 ## Start setup
 START_SETUP: build-up :: a thin landing: Command Center, one Barracks, one Supply Depot, six SCVs and six marines; everything else is built while the clock runs

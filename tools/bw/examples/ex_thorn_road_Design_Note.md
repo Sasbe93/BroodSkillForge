@@ -32,6 +32,9 @@ MISSION_TYPE: escort :: none :: 1
 
 ## Target duration
 TARGET_DURATION: 18 :: Easy 15 / Hard 23 :: Escort Archivist Telar to the Warp Conduit=8; Archivist Telar must not fall=18; listening post north of the road=4
+POWER_BUDGET: Nexus, Gateway, Forge, Cybernetics Core, six Probes, four Zealots and two Dragoons :: three Dominion bunkers with ambush squads along the road, the ford guards and a listening post that calls the ridge ambush :: the escort crosses five legs with an ambush on three of them
+FIRST_CONTACT: 2:30 :: the Ford Ambush squad runs out from behind its bunker when the caravan reaches the ford at 52,63 :: objective 8:00 (archivist at the Warp Conduit at the earliest)
+VARIETY: a Protoss escort along a five-leg road :: the only example where the objective walks on its own and the player must clear ahead of it
 
 ## Start setup
 START_SETUP: small-base :: the exarch's outpost: Nexus, Gateway, Forge, Cybernetics Core, two Pylons, six Probes, four Zealots and two Dragoons; two minutes to ready the escort before the caravan leaves

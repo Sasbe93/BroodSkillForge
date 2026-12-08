@@ -85,6 +85,25 @@ PLACEHOLDER = re.compile(r'<[^>\n]{2,60}>|\b(TODO|TBD|FIXME|lorem|n/?a|see above
 CONCRETE = re.compile(r'\(\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*\)|\b-?\d+\s*,\s*-?\d+\b|\b\d+(\.\d+)?\s*(s|sec|seconds|min|minutes)\b|'
                       r'\b\d+:\d\d\b|\bt\s*=\s*\d+|\b(trigger|trig|switch|location|region|wave)\s*#?\d+|\bP\d{1,2}\b|`[^`]{2,60}`|"[^"]{2,60}"|\'[^\'\s]{2,40}\'')
 
+# admissions of shortcuts: work skipped, faked or stubbed instead of built (the gate refuses them; an honest
+# "not tested in game" in Q8 is not a shortcut)
+SHORTCUT = re.compile(r"\b(I|we)\s+(just\s+|simply\s+)?(skipped|faked|stubbed|hard-?coded|left out|cut corners|"
+                      r"did not (?:build|implement|finish|add|make)|didn't (?:build|implement|finish|add|make))\b|"
+                      r"\b(as a|took a|quick|cheap)\s+(shortcut|hack|workaround)\b|\bfor (time|budget|usage) reasons\b|"
+                      r"\b(no|not enough) time to\b|\bplaceholder (audio|voice|voices|terrain|model|models|text|art)\b|"
+                      r"\b(dummy|silent|fake) (audio|voice|voices|sound|sounds|trigger|triggers|wave|waves)\b", re.I)
+
+
+def shortcuts(text):
+    """phrases in the self-review that admit a shortcut (negated statements do not count)"""
+    out = []
+    for m in SHORTCUT.finditer(text):
+        pre = text[max(0, m.start() - 60):m.start()]
+        if NEGATION.search(pre): continue
+        out.append(text[max(0, m.start() - 40):m.end() + 10].replace('\n', ' ').strip())
+    return out
+
+
 
 def find(mp):
     d = os.path.dirname(os.path.abspath(mp)); base = os.path.splitext(os.path.basename(mp))[0]
@@ -138,6 +157,9 @@ def problems(mp, vocab=(), game='bw', template_text='', others=()):
             if difflib.SequenceMatcher(None, n, n2).ratio() > 0.85:
                 P.append(f'self-review {q} copies the answer to {q2}'); break
         seen[q] = n
+    for a in shortcuts(open(f, encoding='utf8', errors='replace').read()):
+        P.append(f'self-review admits a shortcut ("...{a}..."): build it properly, or remove the feature and say so in the '
+                 'design note (docs/quality-system.md, self-review)')
     for a in admissions(open(f, encoding='utf8', errors='replace').read()):
         P.append(f'self-review admits content added to reach a metric ("...{a}...") - content added to hit a number is forbidden '
                  '(docs/quality-bar.md, anti-gaming): remove it, or give it a design reason the player can see')

@@ -27,6 +27,9 @@ MISSION_TYPE: hold :: hold-timer :: 0
 
 ## Target duration
 TARGET_DURATION: 16 :: Easy 16 / Hard 16 (the timer is fixed; difficulty changes wave size) :: Survive until the evacuation fleet arrives=15; Command Center must stand=15
+POWER_BUDGET: an established station with Command Center, two Barracks, Academy, Factory and Engineering Bay :: two hive clusters and the southern dunes send waves on three approaches for fifteen minutes :: the station holds only if all three bunker lines are kept
+FIRST_CONTACT: 1:00 :: the first North Gate wave comes down the valley road to the bunkers at 61,46 :: objective 15:00 (the evacuation fleet arrives on the fixed timer)
+VARIETY: a Terran hold against three approaches with a fixed timer :: the only example that starts with a finished base and has no route to walk
 
 ## Start setup
 START_SETUP: established :: a mining station held for months: Command Center, two Barracks, Academy, Factory and Engineering Bay already stand
