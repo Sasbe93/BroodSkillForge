@@ -65,7 +65,10 @@ expect('enemy_near_start: enemy Marine 3 tiles from the start',O.enemy_near_star
 expect('enemy_near_start: accepted with ENEMY_NEAR_START_OK',O.enemy_near_start(v2,notes+'\nENEMY_NEAR_START_OK: the opening ambush is the tutorial fight of this fixture\n'),False)
 expect('rescue_under_fire: official example',O.rescue_under_fire(v,notes),False)
 guard=next(u for u in v.U if u['o']==en and O.armed(u['id']))
-rq=sorted(v.rescue)[0]
+# the example's survey squad is a computer slot handed over by Give Units (player_slots needs OWNR computer/human),
+# so the fixture marks an unused slot P4-P7 as rescuable in the parsed view
+rq=sorted(v.rescue)[0] if v.rescue else next(p for p in range(3,7) if p not in v.comp and p not in v.hum)
+v.rescue=set(v.rescue)|{rq}
 v3=copy.copy(v); v3.U=v.U+[dict(o=rq,id=64,x=guard['x']+32,y=guard['y'])]
 orig=O.hostile_rel; O.hostile_rel=lambda vv: {(en,13):0}
 try: expect('rescue_under_fire: rescuable Probe beside a hostile guard',O.rescue_under_fire(v3,notes),True)

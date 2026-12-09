@@ -63,7 +63,7 @@ ramps = K.auto_ramps(m, ti, 100, 24, 15, angles=[135, 200], need=2)
 print('ramps', ramps); assert len(ramps) == 2, 'ridge needs two ramps'
 
 # ---------------- players ----------------
-m.ownr = [6, 5, 5, 0, 0, 0, 0, 3] + [0]*4          # human, Zerg AI (P2), Zerg script/guards (P3), rescuable (P8)
+m.ownr = [6, 5, 5, 0, 0, 0, 0, 5] + [0]*4          # human, Zerg AI (P2), Zerg script/guards (P3), computer slot for the survey squad handed over by Give Units (P8)
 m.side = [1, 0, 0, 7, 7, 7, 7, 1] + [4]*4          # Terran, Zerg AI, Zerg script/guards, -, Terran survey squad
 m.colr = [1, 0, 2, 3, 4, 5, 6, 7]; sclib.RENDER_COLR = m.colr
 m.forces = [0, 1, 1, 3, 3, 3, 3, 0]; m.forcenames = ['Outpost', 'Brood', '', '']; m.forceflags = [2, 0, 0, 0]
@@ -71,6 +71,11 @@ g = K.Grid(m)
 
 # ---------------- player base: SW outpost ----------------
 m.unit(STARTLOC, HX*32+64, HY*32+48, P1, pixel=True); g = K.Grid(m)
+# slot-only start locations: in a Use Map Settings game P1-P8 exist only with a start location and OWNR computer/human.
+# P3 (scripted waves and road guards) and P8 (the survey squad) get one each, 16+ tiles from any resource so
+# they do not look like a base (check 76 player_slots).
+m.unit(STARTLOC, 24*32+16, 10*32+16, P3, pixel=True)
+m.unit(STARTLOC, 32*32+16, 10*32+16, P8, pixel=True)
 pg = K.res_base(m, g, ti, HX, HY, 'left', 8, [1500, 1200, 1500, 1800], 5000, P1, CC, plan=PPLAN)
 for b, cx, cy in [(SUPPLY, HX+8, HY-5), (SUPPLY, HX+8, HY+7), (BARRACKS, HX+12, HY-1)]: K.put(m, g, b, cx, cy, P1, 0, 5)
 K.put(m, g, 125, HX+18, HY-4, P1, 0, 4)                              # Bunker (id 125) toward the road
@@ -115,7 +120,7 @@ for x in range(XX+4, XX+7):
 K.scatter(m, g, ZERGLING, 4, XX-6, XY, P2, 1.5)
 m.loc('Fen Town', XX-12, XY-9, XX+9, XY+10)
 
-# ---------------- the stranded survey squad (rescuable P8) in the SE ravine ----------------
+# ---------------- the stranded survey squad (P8) in the SE ravine ----------------
 RX, RY = 88, 82
 dep = K.put(m, g, SUPPLY, RX+3, RY-2, P8, 0, 4); bun = K.put(m, g, 125, RX-2, RY-3, P8, 0, 4)
 K.scatter(m, g, MARINE, 3, RX, RY+1, P8, 1.2); K.scatter(m, g, 32, 1, RX+1, RY+2, P8, 0.8); K.scatter(m, g, 34, 1, RX-1, RY+2, P8, 0.8)
@@ -191,7 +196,7 @@ m.T([P1], [m.ET(120)],
     + CAST.say([(OKA, "[emotion: dry] Captain, Okafor again. The ravine is *quiet*... for now. (0.3) We still have our depot and a bunker down here."),
               (VARN, "[emotion: calm] Send anyone east along the side road, and the squad is ours again.")], L('Ravine Camp'))
     + [m.ping(L('Ravine Camp')), m.obj(objtext(True)), m.text('\x07OBJECTIVES UPDATED\x01 - press F10 to review.')])
-# reward: reaching the camp -> the squad joins (engine rescue) and hands over its depot and bunker (Give Units)
+# reward: reaching the camp -> the squad joins (Give Units) and hands over its depot and bunker
 m.T([P1], [m.ET(121), m.cond(3, loc=L('Ravine Camp'), player=P1, qty=1, unit=MEN, cmp=0)],
     [m.act(48, loc=L('Ravine Camp'), player=P8, unit=ANYUNIT, mod=0, num=P1, flags=0x14)]
     + CAST.say([(OKA, "[emotion: cheerful] Took you long enough. (beat) The depot and the bunker are yours, Captain. So are *we*."),
