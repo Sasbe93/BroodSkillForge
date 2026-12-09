@@ -1,0 +1,27 @@
+{
+  "_comment": "Registry of the good examples. tools/selftest_examples.py runs the current gate checks over every entry. When a good example is found to be bad, move it to moved_to_bad with the reason and the replacement; never leave a failing example listed as good.",
+  "good": [
+    {"id": "GOOD-BW-DESIGN-NOTE", "kind": "design_note", "path": "templates/Design_Note_example_bw_mission.md",
+     "teaches": "A complete design note: every required line with concrete values of its own mission, paths and shortcuts per objective, honest review. Take the structure of the note, never its mission."},
+    {"id": "GOOD-BW-NOTE-GLASS-REEF", "kind": "design_note", "path": "tools/bw/examples/ex_glass_reef_Design_Note.md",
+     "teaches": "A no-base hero squad mission note: START_SETUP, guarded legs, shortcut reasoning (principle only)."},
+    {"id": "GOOD-BW-NOTE-LAST-LIGHT", "kind": "design_note", "path": "tools/bw/examples/ex_last_light_Design_Note.md",
+     "teaches": "A survive mission note: visible timer, waves from real sources and several directions (principle only)."},
+    {"id": "GOOD-BW-NOTE-CINDER-RUN", "kind": "design_note", "path": "tools/bw/examples/ex_cinder_run_Design_Note.md",
+     "teaches": "A rescue-and-return note with a long dangerous path both ways (principle only)."},
+    {"id": "GOOD-BW-NOTE-THORN-ROAD", "kind": "design_note", "path": "tools/bw/examples/ex_thorn_road_Design_Note.md",
+     "teaches": "An escort note with an ally hero in his own slot and ambushes (principle only)."},
+    {"id": "GOOD-BW-NOTE-RELAY-WATCH", "kind": "design_note", "path": "tools/bw/examples/ex_relay_watch_Design_Note.md",
+     "teaches": "A capture-and-hold note with a counted objective and a hold countdown (principle only)."},
+    {"id": "GOOD-BW-NOTE-HASK-HUNT", "kind": "design_note", "path": "tools/bw/examples/ex_hask_hunt_Design_Note.md",
+     "teaches": "A boss-hunt note with a twist and an escape countdown (principle only)."},
+    {"id": "GOOD-BW-NOTE-EMBER-PACT", "kind": "design_note", "path": "tools/bw/examples/ex_ember_pact_Design_Note.md",
+     "teaches": "A multi-phase note: truce, alliance by trigger, vision starting at the pact (principle only)."}
+  ],
+  "full": [
+    {"id": "GOOD-BW-EXAMPLE-MISSIONS-BUILD", "teaches": "Every example mission builds end to end and passes the full predelivery check. Needs isomtool, tileset files, edge-tts and ffmpeg (docs/bw-terrain-setup.md, DEPENDENCIES.md); skipped when they are missing.",
+     "needs": ["tools/lib/bw/isomtool"],
+     "commands": ["python3 tools/bw/example_mission.py"]}
+  ],
+  "moved_to_bad": []
+}
