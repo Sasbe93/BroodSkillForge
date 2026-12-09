@@ -33,7 +33,7 @@ def rect(u,shrink=0):
 def run(path):
     strict_chk(path)
     s=C.sections(path); W,H,wk,lvl=C.walkgrid(s); U=C.units(s)
-    # <map>.mineral_layout_ok.json {"resources":[{"at":[tx,ty],"reason":"..."}]} (t1051): resources the map owner placed
+    # <map>.mineral_layout_ok.json {"resources":[{"at":[tx,ty],"reason":"..."}]}: resources the map owner placed
     # himself in a supplied ScmDraft map and wants kept; within 1 tile, reason >= 4 words, printed as EXEMPT
     import os as _os, json as _json
     _mf=_os.path.splitext(path)[0]+'.mineral_layout_ok.json'

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""isolated_units (Cold Reactor t1047): ground units must not sit stranded on unramped/unreachable terrain.
+"""isolated_units: ground units must not sit stranded on unramped/unreachable terrain.
    python3 tools/bw/check_isolated_units.py MAP.scx|scenario.chk [...]      (exit 1 on FAIL)
 
 In Cold Reactor, Zerg ground units stood on cliffs/plateaus with no ramp leading there, just idling and adding nothing

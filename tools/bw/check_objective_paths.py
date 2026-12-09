@@ -21,11 +21,11 @@ rules, not a missing TARGET_DURATION or OBJECTIVE_PATHS line):
   5 the main objective cannot be finished before the first path encounter or scripted wave (a walk to
     victory over empty ground while the first wave is still minutes away is a FAIL)
   6 encounters are counted once: a threat cluster on the way out and on the way back is one encounter
-  7 a rescue, reach, escort or destroy target is at least 12 tiles from the player start (t1031: a 'rescue' 2 tiles
+  7 a rescue, reach, escort or destroy target is at least 12 tiles from the player start (a 'rescue' 2 tiles
     from the Nexus)
-  8 (t1040) a guard cluster the player can walk around with a detour of at most 20 % (keeping 7 tiles from its units)
+  8 a guard cluster the player can walk around with a detour of at most 20 % (keeping 7 tiles from its units)
     is no encounter (Brine Errand: guard packs beside the route, 100 instead of 94 tiles)
-  9 (t1040) a required rescue, reach or escort objective with scripted waves has at least 2 waves whose spawn or destination is
+  9 a required rescue, reach or escort objective with scripted waves has at least 2 waves whose spawn or destination is
     within 10 tiles of its route (beyond 20 tiles from the start) or of its target (Brine Errand: all 28 waves went to
     the player's landing, none to the rescue route)
 Escort routes are also covered here (and in more detail by escort_route_challenge, check 46).
@@ -69,9 +69,9 @@ def bypassable(v,item,labels):
 
 def path_encounters(o,v=None):
     """distinct threat clusters on the objective's own routes. A cluster that lies on both the way out and the way
-    back (or on two legs) counts once (t1031: one Marine group beside a 2-tile rescue was counted on the way there
+    back (or on two legs) counts once (one Marine group beside a 2-tile rescue was counted on the way there
     and on the way back, and the rescue passed the two-encounter baseline). With the MapView v, a guard cluster the
-    player can walk around with a detour of at most 20 % does not count (t1040: Brine Errand's guard packs beside the
+    player can walk around with a detour of at most 20 % does not count (Brine Errand's guard packs beside the
     rescue route were passed with 100 instead of 94 tiles); they are listed in o['bypassed']."""
     typ=o.get('type')
     groups=[]; o['bypassed']=[]

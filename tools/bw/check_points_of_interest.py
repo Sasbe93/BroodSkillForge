@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""points_of_interest (review t1040, 'Brine Errand'): there is something to find all over the map, not only on the
+"""points_of_interest ('Brine Errand'): there is something to find all over the map, not only on the
 objective route. python3 tools/bw/check_points_of_interest.py MAP.scx [...]   (run from the repository root; exit 1 on FAIL)
 
-Sasbe: 'apart from the two Zerg bases and the person to rescue there was not much to discover.'
+Owner: 'apart from the two Zerg bases and the person to rescue there was not much to discover.'
 
 Points of interest (POIs) read from the map: every unit not owned by a human player (enemy bases, guard packs, neutral
 or rescuable units, resources, power-ups, special buildings; not critters, start locations or Map Revealers), human units

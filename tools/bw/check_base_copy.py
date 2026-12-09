@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""base_copy (review t1040): enemy bases are built for this map, not pasted from an example or an earlier map.
+"""base_copy: enemy bases are built for this map, not pasted from an example or an earlier map.
    python3 tools/bw/check_base_copy.py MAP.scx [--against DIR_OR_MAP ...]      (run from the repository root; exit 1 on FAIL)
 
 Brine Errand's east Zerg base (hatchery at 106,41.5, creep colonies at 102,46 and 110,46, pool at 112.5,43, town location

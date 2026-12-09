@@ -2,7 +2,7 @@
 """tech_restriction: an early or mid campaign mission restricts the player's tech tree; full tech must be declared.
    python3 tools/bw/check_tech_restriction.py MAP.scx [...]      (run from the repository root; exit 1 on FAIL)
 
-Sasbe t1025: an early-looking mission offered the whole Terran tree (Battlecruiser, Ghost, Nuclear Silo, every
+Owner feedback: an early-looking mission offered the whole Terran tree (Battlecruiser, Ghost, Nuclear Silo, every
 upgrade). Blizzard's campaigns hand out tech chapter by chapter. Brood War has no trigger action for tech: the
 restriction lives in the map's Unit / Upgrade / Tech settings (PUNI, PUPx/UPGx, PTEx/TECx; sclib Map.tech).
 Design note:

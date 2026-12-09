@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixtures for Cold Reactor checks 69-73 (t1043, t1047), Q14 review claims, and sclib/missionkit helpers.
+"""Fixtures for Cold Reactor checks 69-73, Q14 review claims, and sclib/missionkit helpers.
    python3 tools/bw/selftest_t1043_checks.py
 """
 import os, sys, shutil, tempfile

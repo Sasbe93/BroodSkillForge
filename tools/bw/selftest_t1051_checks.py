@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixtures for the t1051/t1052 checks and fixes: black tiles (check 74 + fix_black_tiles + intake repair),
+"""Fixtures for the checks and fixes: black tiles (check 74 + fix_black_tiles + intake repair),
 mineral type mix (check 75, sclib.mix_mineral_types), player slots (check 76, trigsim slot model) and the staged-spawn
 preserve fix in sclib (a preserved spawner trigger must stay a timer after staging).
    python3 tools/bw/selftest_t1051_checks.py"""

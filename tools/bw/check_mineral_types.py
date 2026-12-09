@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mineral_types (Sasbe t1051): a map uses all three mineral field types (176 Type 1, 177 Type 2, 178 Type 3) mixed
+"""mineral_types: a map uses all three mineral field types (176 Type 1, 177 Type 2, 178 Type 3) mixed
 for visual variety, also inside each mineral line. FAIL: the map has 7+ fields and only one type (or a type used by
 less than 15 % of the fields of a map with 12+ fields); WARN: a line of 4+ fields (fields within 6 tiles) uses one type.
 Exception: MINERAL_TYPES_OK: <reason> in the design note.   python3 tools/bw/check_mineral_types.py MAP.scx"""

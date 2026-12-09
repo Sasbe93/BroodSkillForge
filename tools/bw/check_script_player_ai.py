@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""script_player_ai (Cold Reactor t1043): separate Town/Attack AI computer players from scripted waves and standing guards.
+"""script_player_ai: separate Town/Attack AI computer players from scripted waves and standing guards.
    python3 tools/bw/check_script_player_ai.py MAP.scx|scenario.chk [...]      (exit 1 on FAIL)
 
 In Cold Reactor, P2 ran ZMEx and P3 ran TMEx, AND both also owned far road guards and scripted trigger waves. When a

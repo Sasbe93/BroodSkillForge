@@ -3,7 +3,7 @@ Size = bounding box (long side, short side) in tiles.
 Cliff decorations listed as non-ramps in data/bw/ramp_context_<tileset>.json (Ice cave mouths, ice falls, mine entrances,
 crevasses: 4x4 and 2x3 doodads set into a cliff face) are not ramps: their coarse cv5 tile flags say 'walkable high
 ground', so without a vf4 file they looked like 4x4 ramps and Blizzard's own Ice maps (EXPZerg Bonus, EXPZerg02)
-failed with 'small ramps [(4, 4)]' (t1042)."""
+failed with 'small ramps [(4, 4)]'."""
 import sys,struct,os,numpy as np
 from scipy import ndimage as nd
 sys.path.insert(0,'tools/bw')
@@ -39,7 +39,7 @@ if __name__=='__main__':
         print(f'{os.path.basename(p)[:24]:24s} {len(c)} {c[:12]}')
 def check(path):
     c=[x for x in clusters(path) if x[2]>=4]; ok=[x for x in c if x[0]>=8 and x[1]>=5]; F=[]
-    # documented exemptions (t1048: small ramps the map owner placed himself in ScmDraft and wants kept):
+    # documented exemptions (small ramps the map owner placed himself in ScmDraft and wants kept):
     # <map>.ramp_ok.json beside the map: {"ramps":[{"at":[x,y],"reason":"..."}]}; a cluster within 4 tiles is exempt (printed)
     exf=os.path.splitext(path)[0]+'.ramp_ok.json'; ex=[]
     if os.path.exists(exf):

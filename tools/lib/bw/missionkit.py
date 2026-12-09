@@ -371,7 +371,7 @@ def dress(m, low, high=(), forbid=(), counts=(120, 10, 100), seed=70, wreckage=F
     """doodads: large ones on low ground, a few on high ground, then small fillers; afterwards every doodad that
     predelivery checks 9/26 would call a hard seam is removed again and the ground under it restored.
     wreckage=False keeps wrecks, destroyed vehicles and scrap (data/bw/doodad_categories.json) out: a map is only a
-    battlefield when the story says so (check doodad_variety, WRECKAGE_WHY; review t1040). themes=True gives every
+    battlefield when the story says so (check doodad_variety, WRECKAGE_WHY; review). themes=True gives every
     region x region tile area its own share of the doodad palette, so areas look different (region_sameness)."""
     sys.path.insert(0, os.path.join(TOOLS, '..', '..', 'bw')); import seams
     import json as _j, random as _r
@@ -427,7 +427,7 @@ def dress(m, low, high=(), forbid=(), counts=(120, 10, 100), seed=70, wreckage=F
         m.mtxm = struct.pack(f'<{m.W*m.H}H', *mt)
     return nd, bad
 
-# ---------- review t1040 helpers: guards that block, visible wave sources, things to find ----------
+# ---------- review helpers: guards that block, visible wave sources, things to find ----------
 def _walkgrid(g):
     return [[not g.f[y][x][1] & 4 and (x, y) not in g.block and (x, y) not in g.occ for x in range(g.W)] for y in range(g.H)]
 
@@ -461,7 +461,7 @@ def path_point(g, src, dst, near):
     return min(seg, key=lambda q: math.hypot(q[0]-near[0], q[1]-near[1]))
 
 def find_site(m, g, name, x, y, guards=(), owner=1, finder=0, minerals=0, gas=0, acts=(), size=4, rmax=12, spread=1.4, trigger=True):
-    """a place worth walking to in an otherwise empty part of the map (check points_of_interest, review t1040: 'apart
+    """a place worth walking to in an otherwise empty part of the map (check points_of_interest, review: 'apart
     from the two Zerg bases and the person to rescue there was not much to discover'): a size x size location near (x, y)
     with an optional guard (owner's units around it); the first `finder` unit inside it pays out minerals/gas and runs
     `acts` (a character line, an objective note). Give every site a reason in the design note's Map section.
@@ -482,7 +482,7 @@ def charge_pack(m, g, owner, group, near, watch, name, human=0, spread=1.6):
     """a guard pack that does not wait to be walked around: placed at `near`, it attacks into the `watch` rectangle
     (x0, y0, x1, y1 in tiles, across the route) as soon as a unit of `human` enters it. check objective_paths counts the
     charge as a triggered attack; a pack that only stands beside an open road and can be passed with a detour of at most
-    20 % is no encounter (review t1040). Returns the pack's location name."""
+    20 % is no encounter. Returns the pack's location name."""
     for u, n in group: scatter(m, g, u, n, near[0], near[1], owner, spread)
     pl = f'{name} Pack'; wl = f'{name} Watch'
     m.loc(pl, near[0]-4, near[1]-4, near[0]+5, near[1]+5); m.loc(wl, *watch)
@@ -596,7 +596,7 @@ def waves(m, owner, times, src, dst, groups, alts=None, switch0=None, extra_cond
 
 def overlord_drop(m, owner, loc, units, sound=Map.OVERLORD_UNLOAD_WAV, transport=57,
                   transport_owner=None, search=64, order_to=None, conds=None):
-    """Transport-bound drop (Cold Reactor t1043, check transport_spawn): moves `loc` onto the transport unit
+    """Transport-bound drop (check transport_spawn): moves `loc` onto the transport unit
     (default 57 Hero Yggdrasill in its own colour; 42 Overlord, 11 Dropship, 69 Shuttle), plays the unload WAV
     (default StarCraft built-in sound\\Misc\\ZOvTra01.wav, SoundID 43 / 0x02B), and creates the dropped units
     (plus optional Order to `order_to`). Returns the action list; if `conds` is given, also registers m.T([owner], ...)."""
@@ -616,7 +616,7 @@ def overlord_drop(m, owner, loc, units, sound=Map.OVERLORD_UNLOAD_WAV, transport
     return acts
 
 def load_bunker(m, player, loc, conds=None):
-    """Load infantry into a bunker with AI script 'EnBk' (Enter Closest Bunker, action 16; Cold Reactor t1043,
+    """Load infantry into a bunker with AI script 'EnBk' (Enter Closest Bunker, action 16; Cold Reactor,
     check bunker_occupancy). `loc` may be a location name, index, or (bx, by) tile center (creates a 6x6 location)."""
     if isinstance(loc, str): li = m.L(loc)
     elif isinstance(loc, (tuple, list)):
@@ -636,7 +636,7 @@ def auto_forbid(m, boxes=(), unit_margin=2):
     return out
 
 
-# ---------------- tech level per chapter (Sasbe t1025; predelivery check tech_restriction) ----------------
+# ---------------- tech level per chapter (Owner feedback:; predelivery check tech_restriction) ----------------
 def tech_level(race, level, drop=(), add=(), player=0):
     """sclib Map.tech dict for a chapter's tech level. race: 'Terran'|'Zerg'|'Protoss'; level: 'early' (no middle or top
     tier, weapon/armor level 1), 'mid' (no top tier), 'late' (only what `drop` removes), 'full' (everything).

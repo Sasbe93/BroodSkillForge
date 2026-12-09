@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""takeover_base (Cold Reactor t1043): a base / building group handed over to the player must have real substance.
+"""takeover_base: a base / building group handed over to the player must have real substance.
    python3 tools/bw/check_takeover_base.py MAP.scx|scenario.chk [...]      (exit 1 on FAIL)
 
 In Cold Reactor, a whole fort (18 Terran buildings including a Command Center at 79,39) was handed over via Give Units

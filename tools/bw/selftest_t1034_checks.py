@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixtures for the checks added after two map reviews (t1031/t1034): each check must FAIL on a known-bad case and
+"""Fixtures for the checks added after two map reviews: each check must FAIL on a known-bad case and
 pass on the repository example.
   python3 tools/bw/selftest_t1034_checks.py        (exit 1 if a fixture misbehaves)
 Needs the built Outpost Nine (output/example_mission/Example_Mission.scx) and Thorn Road
@@ -16,11 +16,11 @@ memory or in a temp copy of the scenario) or are minimal synthetic data:
   check_gaming           INCOME_OK in a quest trigger, timed orders of the player's units, a placeholder exception
   wave_variety           ten copies of one wave; ten waves that never grow
   quality_metrics        copied wave triggers counted once
-  post_victory (t1036)   waves that only run after a hard victory
-  lift off (t1036)       defeat 'Command Center == 0' anywhere, ground waves only
-  spawn_source (t1036)   two waves that appear out of nowhere next to the player's base
+  post_victory   waves that only run after a hard victory
+  lift off       defeat 'Command Center == 0' anywhere, ground waves only
+  spawn_source   two waves that appear out of nowhere next to the player's base
   objective texts        a '- done' mark in the middle of the objective text
-Set ATTACHED_SCX (t1031 review map) and T1036_SCX (t1036 review map) to outside maps that should fail them; the review
+Set ATTACHED_SCX (review map) and T1036_SCX (review map) to outside maps that should fail them; the review
 maps are not part of the repository."""
 import sys,os,shutil,tempfile,struct,collections,copy
 H=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(os.path.dirname(H))

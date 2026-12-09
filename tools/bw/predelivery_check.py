@@ -34,7 +34,7 @@ Robustness: a crashing sub-check is a FAIL with its error and the remaining chec
 24 core abilities: every available unit/building (placed or buildable) has its core spells enabled and researched or researchable (core_tech.py)
 23 every armed unit (placed, buildable or customised, heroes included) deals >0 base damage; UNIx weapon table is by WEAPON id; UNIS/UNIx consistent (unit_damage.py)
 25 every pre-placed Refinery/Extractor/Assimilator has a same-owner town hall within 12 tiles, unless listed in <map>.gas_ok.json {"sites":[{"pos":[tx,ty],"reason":"..."}]}
-28 every Map Revealer created by trigger is removed later with Remove Unit / Kill Unit of Map Revealer ('... At Location' never affects a Map Revealer, t1040) unless a Comment in that trigger says REVEAL_PERMANENT_OK (check 61 also asks for the design-note reason)
+28 every Map Revealer created by trigger is removed later with Remove Unit / Kill Unit of Map Revealer ('... At Location' never affects a Map Revealer) unless a Comment in that trigger says REVEAL_PERMANENT_OK (check 61 also asks for the design-note reason)
 29 WARN: enemy-base mineral fields (within 12 tiles of a computer town hall) above 4000
 30 side-quest timing: the first optional-objective announcement (Display Text/Transmission/Set Mission
    Objectives containing 'OPTIONAL', not '...complete') fires >= 60 s after the intro end (first Set Mission Objectives,
@@ -122,10 +122,10 @@ Robustness: a crashing sub-check is a FAIL with its error and the remaining chec
    dead content; FAIL when they create enemy units (waves), WARN otherwise. Dead triggers are also left out of
    wave_variety, quality_metrics, path_tool waves and objective_paths, so they cannot inflate a metric
    (check 52 also FAILs a defeat on 'Command(P1, <liftable building>) == 0' anywhere with ground-only waves: lift off)
-   58 also (t1040): waves differing by one or two units are one group (need max(3, waves/5) groups), the finale must not
+   58 also: waves differing by one or two units are one group (need max(3, waves/5) groups), the finale must not
    shrink; spawn_visible (every wave spawn has a building, cave/hole doodad, map edge or transport and a WAVE_SOURCE line)
    and nest_waves (waves beside an enemy hall stop when it falls; NEST_WAVES_OK)
-Review t1040 ('Brine Errand'); thresholds are uncalibrated guesses, see docs/bw-mission-rules.md:
+review ('Brine Errand'); thresholds are uncalibrated guesses, see docs/bw-mission-rules.md:
 61 scene_camera (check_scene_camera.py): reveal_removed (Remove Unit, not '... At Location'), permanent_reveal (REVEAL_PERMANENT
    with a reason and a line the player hears), reveal_conflict, spawn_after_reveal, pause_frequency (PAUSE_OK)
 62 pressure_tail (check_pressure_tail.py): pressure lasts until the victory can fire (PRESSURE_TAIL_OK)
@@ -136,7 +136,7 @@ Review t1040 ('Brine Errand'); thresholds are uncalibrated guesses, see docs/bw-
 67 base_copy (check_base_copy.py): enemy bases are not copied from examples or earlier outputs (BASE_COPY_OK)
 68 review_claims (check_review_claims.py): the self-review's claims match the check data (pressure, difficulty, guards)
    (plus Q14 reward weight vs effort)
-Cold Reactor playtest rules (t1043, t1047):
+Cold Reactor playtest rules:
 69 transport_spawn (check_transport_spawn.py): transport drop spawns bind via Move Location onto transport + Play WAV (TRANSPORT_SPAWN_OK)
 70 script_player_ai (check_script_player_ai.py): Town/Attack AI computer players do not own scripted waves or far standing guards (SCRIPT_PLAYER / SCRIPT_PLAYER_OK)
 71 takeover_base (check_takeover_base.py): handed-over bases / building groups have minerals within 12 tiles (TAKEOVER_BARE_OK)
@@ -145,7 +145,7 @@ Cold Reactor playtest rules (t1043, t1047):
 74 black_tiles (check_black_tiles.py): no null terrain tiles (black squares) in MTXM or TILE; repair: tools/bw/fix_black_tiles.py, scximport intake
 75 mineral_types (check_mineral_types.py): mineral fields mix Type 1/2/3 (FAIL: one type only on 7+ fields, or a type under 15 % on 12+ fields; WARN: a mineral line of 4+ fields with one type; MINERAL_TYPES_OK exempts)
 76 player_slots (check_player_slots.py): every player P1-P8 that owns units/triggers or is a Create/Give target has a start location and an open OWNR slot (else BW never creates its units nor runs its triggers); no Create Unit for P9-P12
-   quality_metrics (t1040): Map Revealers / Scanner Sweeps are no spawns, Wait-0 hyper triggers no actions, orders that
+   quality_metrics: Map Revealers / Scanner Sweeps are no spawns, Wait-0 hyper triggers no actions, orders that
    cannot move anything no orders
 """
 DBG=0
@@ -337,7 +337,7 @@ def run(path,R=None):
     res(not BADWAV,f"all dialogue sound files readable from the MPQ {BADWAV or ''}")
     R.append('     gaps: '+' '.join(f'{k[0]}{v}' for k,v in lines))
     # 9 terrain
-    # <map>.doodad_ok.json {"doodads":[{"at":[tx,ty],"reason":"..."}]} (t1051): doodads the map owner placed himself in a
+    # <map>.doodad_ok.json {"doodads":[{"at":[tx,ty],"reason":"..."}]}: doodads the map owner placed himself in a
     # supplied ScmDraft map and wants kept; within 2 tiles, reason >= 4 words, every exemption printed
     _dok=os.path.splitext(path)[0]+'.doodad_ok.json'; _dex=json.load(open(_dok)).get('doodads',[]) if os.path.exists(_dok) else []
     def _dfilter(lst,label):
@@ -393,7 +393,7 @@ def run(path,R=None):
         for x in a2:
             if x[26]!=10: continue
             cl=struct.unpack_from('<I',x,0)[0]
-            # an Order of the HUMAN player's own units is no scene effect: t1031 added 'Order(P1 Zealot -> front)' to six
+            # an Order of the HUMAN player's own units is no scene effect: added 'Order(P1 Zealot -> front)' to six
             # timed camera triggers only to satisfy this check (and so took the player's army out of their hands)
             def _real(a3,pl3):
                 return [y for y in a3 if not (y[26]==46 and (struct.unpack_from('<I',y,16)[0] in HUMP or (struct.unpack_from('<I',y,16)[0]==13 and set(pl3)&HUMP)))]
@@ -493,7 +493,7 @@ def run(path,R=None):
             if x[26]==57:
                 g=struct.unpack_from('<I',x,16)[0]; stt=struct.unpack_from('<H',x,24)[0]
                 for q in pl: rel[(q,g)]=stt
-    # a Give of one building type (e.g. infested Supply Depots handed over, t1051) is a takeover, not a captive rescue
+    # a Give of one building type (e.g. infested Supply Depots handed over) is a takeover, not a captive rescue
     resc={p for p in range(8) if ownr[p]==3}|{struct.unpack_from('<I',x,16)[0] for c,a2,pl in trigs for x in a2
           if x[26]==48 and struct.unpack_from('<I',x,20)[0] in hum and struct.unpack_from('<I',x,16)[0]<8 and ownr[struct.unpack_from('<I',x,16)[0]]==5
           and not (106<=struct.unpack_from('<H',x,24)[0]<228 and struct.unpack_from('<H',x,24)[0] not in (214,))}
@@ -517,7 +517,7 @@ def run(path,R=None):
     # 21 town-hall <-> resource gap (Blizzard layout): geyser 3..5 empty tiles, nearest minerals 2..4 (hall_gap.py)
     import hall_gap
     _hb,_ho=_guard(R,'21 hall gap',lambda: hall_gap.check(units),([],[]))
-    # documented exemptions: <map>.hallgap_exempt.json {"halls":[{"hall":[tx,ty],"reason":"..."}]} (t1048: a hall the map
+    # documented exemptions: <map>.hallgap_exempt.json {"halls":[{"hall":[tx,ty],"reason":"..."}]} (a hall the map
     # owner placed himself that is not a mining base, e.g. an infested Command Center beside another town's minerals)
     _hx=os.path.splitext(path)[0]+'.hallgap_exempt.json'
     if os.path.exists(_hx):
@@ -608,7 +608,7 @@ def run(path,R=None):
     res(not orph,f'gas buildings have a same-owner town hall within 12 tiles (else <map>.gas_ok.json with reason) {orph or ""}')
     # 28 temporary reveals: every trigger-created Map Revealer (44, unit 101) needs a later removal
     # (22 Kill Unit / 24 Remove Unit) for that player. 23/25 (Kill/Remove Unit At Location) never affect a Map Revealer: Map Revealers
-    # do not exist inside locations (staredit.net wiki 'Quirks and nuances'; review t1040, Brine Errand). REVEAL_PERMANENT_OK exempts.
+    # do not exist inside locations (staredit.net wiki 'Quirks and nuances'; review, Brine Errand). REVEAL_PERMANENT_OK exempts.
     def grp(x,pl): g=struct.unpack_from('<I',x,16)[0]; return set(pl) if g==13 else set(range(8)) if g in (17,) else {g}
     cr=[];rm=[]
     for ti,(c,a2,pl) in enumerate(trigs):
@@ -733,7 +733,7 @@ def run_safe(path):
     R+=_guard(R,'58 wave variety',lambda: check_wave_variety.run(path),[])
     import check_check_gaming
     R+=_guard(R,'59 check gaming',lambda: check_check_gaming.run(path),[])
-    # review t1040 (Brine Errand): checks 61-68
+    # review (Brine Errand): checks 61-68
     import check_scene_camera, check_pressure_tail, check_doodad_variety, check_points_of_interest, check_speaker_fit, check_base_defeat, check_base_copy, check_review_claims
     R+=_guard(R,'61 scene camera (reveals, event cameras, pauses)',lambda: check_scene_camera.run(path),[])
     R+=_guard(R,'62 pressure tail',lambda: check_pressure_tail.run(path),[])
@@ -743,7 +743,7 @@ def run_safe(path):
     R+=_guard(R,'66 base defeat',lambda: check_base_defeat.run(path),[])
     R+=_guard(R,'67 base copy',lambda: check_base_copy.run(path),[])
     R+=_guard(R,'68 self-review claims vs data',lambda: check_review_claims.run(path),[])
-    # Cold Reactor playtest checks (t1043, t1047): checks 69-73
+    # Cold Reactor playtest checks: checks 69-73
     import check_transport_spawn, check_script_player_ai, check_takeover_base, check_bunker_occupancy, check_isolated_units
     R+=_guard(R,'69 transport spawn',lambda: check_transport_spawn.run(path),[])
     R+=_guard(R,'70 script player ai',lambda: check_script_player_ai.run(path),[])

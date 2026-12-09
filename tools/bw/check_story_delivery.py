@@ -115,7 +115,7 @@ def _unit_words(uid):
         n = json.load(open(os.path.join(ROOT, 'data', 'bw', 'bw_unit_ids.json'))).get(str(uid), '')
     except Exception:
         n = ''
-    return {w.lower() for w in re.split(r'[_\s]+', n) if len(w) >= 3 and w.lower() not in ('terran', 'zerg', 'protoss')}   # 3: 'SCV' (t1051)
+    return {w.lower() for w in re.split(r'[_\s]+', n) if len(w) >= 3 and w.lower() not in ('terran', 'zerg', 'protoss')}   # 3: 'SCV'
 
 def run(path):
     R = []
@@ -216,7 +216,7 @@ def run(path):
             if not c or types <= {22} or (types <= {22, 12} and all(x[15] != 12 or struct.unpack_from('<I', x, 8)[0] <= 5 for x in c)):
                 continue                                   # start trigger (start resources, starting units)
             comments = ' '.join(STR.get(struct.unpack_from('<I', x, 4)[0], '') for x in a if x[26] == 47)
-            income_ok = bool(re.search(r'INCOME_OK\s*:\s*\S{3,}', comments))   # exempts resources only, never units (t1031)
+            income_ok = bool(re.search(r'INCOME_OK\s*:\s*\S{3,}', comments))   # exempts resources only, never units
             event = not types <= {22, 12}
             for x in a:
                 typ, mod = x[26], x[27]; pl = struct.unpack_from('<I', x, 16)[0]; num = struct.unpack_from('<I', x, 20)[0]

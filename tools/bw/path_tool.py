@@ -11,7 +11,7 @@ from check_ally_vision import note_files
 
 FPS=24.0
 THREAT_R=7; AMBUSH_R=3; GAP=10
-MAX_SPAN=30   # path steps: a chain of threats longer than this is several encounters, not one (t1048: a minefield plus packs
+MAX_SPAN=30   # path steps: a chain of threats longer than this is several encounters, not one (a minefield plus packs
               # lined the whole road and merged into a single 'encounter')
 TOWERS={125,146,162}          # Bunker, Sunken Colony, Photon Cannon
 WORKERS={7,41,64}; SLOC=214
@@ -79,7 +79,7 @@ def encounters(path, threats, ambs=(), rect=None, lname=None, threat_r=THREAT_R,
         x0,y0,x1,y1=r[0]/32,r[1]/32,r[2]/32,r[3]/32
         near=[i for i,(x,y) in enumerate(path) if x0-ambush_r<=x<=x1+ambush_r and y0-ambush_r<=y<=y1+ambush_r]
         # the attack meets the path where the path passes closest to the location's centre, not where the widened
-        # rectangle first touches it (t1040: two triggered attacks 25 tiles apart merged into one encounter)
+        # rectangle first touches it (two triggered attacks 25 tiles apart merged into one encounter)
         cx,cy=(x0+x1)/2,(y0+y1)/2
         if near: hits.append((min(near,key=lambda i:math.hypot(path[i][0]-cx,path[i][1]-cy)), f"triggered attack at '{lname(l) if lname else l}'"))
     hits.sort(); enc=[]
@@ -103,7 +103,7 @@ class MapView:
         s.U=units(s.S)
         ownr=s.S['OWNR']; s.hum={p for p in range(8) if ownr[p]==6}; s.comp={p for p in range(8) if ownr[p]==5}
         s.rescue={p for p in range(8) if ownr[p]==3}
-        s.given=set()   # (source player, unit type) handed to a human by a Give Units trigger (neutral depot units, t1048)
+        s.given=set()   # (source player, unit type) handed to a human by a Give Units trigger (neutral depot units)
         fo=s.S.get('FORC',b'')+b'\0'*20; s.forces=list(fo[:8]); s.fflags=list(fo[16:20])
         MR=s.S.get('MRGN',b''); s.MR=MR
         s.locs=[]
@@ -215,13 +215,13 @@ def objective_texts(v):
                 t=re.sub(r'(?i)^\s*(?:[-*]|optional\s*:)\s*','',line).strip()
                 t=re.sub(r'(?i)^\s*optional\s*:\s*','',t).strip()
                 # status marks can sit anywhere, e.g. 'Survive ... (12 minutes). - done The Command Center must stand.'
-                # (review t1036: parsed as a second objective)
+                # (parsed as a second objective)
                 t=re.sub(r'\s*-\s*(done|failed|completed?)\b\.?','',t,flags=re.I)
                 t=re.sub(r'\s{2,}',' ',t).strip()
                 t=re.sub(r'(?i)^objectives?\s*:\s*','',t).strip()
                 if not t or re.match(r'^(objectives?|optional)\s*:?\s*$',t,re.I): continue
                 key=t.lower()
-                # the 'Optional:' prefix is stripped from the text; remember it (t1040: optional objectives were
+                # the 'Optional:' prefix is stripped from the text; remember it (optional objectives were
                 # treated as required because only the word inside the text was looked at)
                 if opt: v.optional_texts=getattr(v,'optional_texts',set())|{key}
                 if key not in seen: seen.append(key); out.append(t)
@@ -289,7 +289,7 @@ def detect_objectives(v):
                 unit=_unit_in_text(text)
             spots=[(u['x']/32,u['y']/32,u['id']) for u in v.U if u['o'] in v.rescue|v.hum and u['id'] not in WORKERS|HALLS|{SLOC,109,110,111,106} and u['id']<106]
             if unit is not None:
-                # a rescuable unit of that type first; never the player's own start unit (t1031: the analyser
+                # a rescuable unit of that type first; never the player's own start unit (the analyser
                 # took the player's start Probe beside the Nexus as the 'cached probe' and measured a 2-tile rescue)
                 cand=[u for u in v.U if u['id']==unit]
                 resc=lambda u: u['o'] in v.rescue or (u['o'],u['id']) in v.given or (u['o'],229) in v.given
@@ -401,7 +401,7 @@ def detect_waves(v):
         for x in a:
             if x[26]==13 and x[27]==4: switch_t[u32(x,20)]=t0
     waves=[]
-    try:                                    # triggers that can only run after a hard victory are dead (review t1036)
+    try:                                    # triggers that can only run after a hard victory are dead
         import opening_review as _O; _tv,_dead=_O.dead_triggers(v.map_path,v)
     except Exception: _dead=set()
     for ti,(c,a,own) in enumerate(v.trigs):

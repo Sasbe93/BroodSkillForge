@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scene camera checks (review t1040, 'Brine Errand'): map reveals, event cameras and pauses.
+"""Scene camera checks ('Brine Errand'): map reveals, event cameras and pauses.
    python3 tools/bw/check_scene_camera.py MAP.scx [...]      (run from the repository root; exit 1 on FAIL)
 
 reveal_removed (FAIL): every Map Revealer a trigger creates must really be removed again. Only 'Remove Unit' (24) and

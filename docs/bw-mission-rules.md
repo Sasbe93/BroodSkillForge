@@ -7,7 +7,7 @@ Tags:
 - **[check: name]**: `tools/bw/predelivery_check.py` (number) or `tools/deliver.py` enforces it, statically or in the
   trigger simulation. A passing check is not proof of the player experience; read the map as a player too.
 - Thresholds of the checks added in 0.12.0 (61-68 and the new parts of 51 and 58) are uncalibrated first guesses
-  from one review (t1040, 'Brine Errand'); they are named constants at the top of each check file.
+  from one review ('Brine Errand'); they are named constants at the top of each check file.
 - **[judgement]**: no check measures it. Decide it, write it into the design note, and answer it in the self-review
   (`templates/Self_Review_template.md`).
 
@@ -120,7 +120,7 @@ rules (optional per campaign) > classic standards (Blizzard defaults).
 - **No content added to reach a metric**: a self-review that admits it is refused; remove the content or give it a
   reason the player feels. [check: deliver.py self_review admission; docs/quality-bar.md Anti-gaming]
 
-## Cold Reactor rules (t1043, t1047)
+## Cold Reactor rules
 - **Optional and secret rewards clearly outweigh the effort (`REWARD_WEIGHT`):** every optional objective and secret
   must offer a concrete reward that justifies the detour, risk and losses, with `REWARD_WHY` (or `REWARD_SMALL_OK:
   <reason>`). Equally valid options (no ranking) include: a larger unit group (e.g. a substantial squad of Goliaths),
@@ -149,7 +149,7 @@ rules (optional per campaign) > classic standards (Blizzard defaults).
   targets, scripted scene, or ranged high-ground defenders threatening a reachable path below). Exemption
   `ISOLATED_UNIT_OK: <x,y|group> :: <purpose>`. [check: 73 isolated_units]
 
-## Cold Reactor v4 rules (t1051, t1052)
+## Cold Reactor v4 rules
 - **No black tiles:** a null terrain tile (MTXM value without a cv5 group or with megatile 0) is drawn black in the
   game. ScmDraft leaves them after terrain edits. Intake (`scximport.load_scx`) repairs them automatically with the
   best-fitting tile of the tileset for the four neighbouring edges and syncs TILE; by hand: `tools/bw/fix_black_tiles.py
@@ -168,7 +168,7 @@ rules (optional per campaign) > classic standards (Blizzard defaults).
 - **Waits block the owner's other triggers:** BW runs a player's triggers in order and a Wait stops the rest of that
   player's list. Keep mechanics that must react at once (location followers, ambush orders, pickups, nest/pupa logic)
   on a player whose triggers have no Wait; wave spawns are staged with 5 s Waits on the spawning player; timers with a
-  Wait get their own player. A preserved spawner keeps its staged Create Unit trigger preserved (`sclib`, t1051).
+  Wait get their own player. A preserved spawner keeps its staged Create Unit trigger preserved (`sclib`).
   [judgement; selftest `tools/bw/selftest_t1051_checks.py`]
 - **User-map exemptions are files, not edits:** layout faults the user placed himself stay as placed and are
   documented next to the map: `<map>.doodad_ok.json` (`{"doodads":[{"at":[x,y],"reason":...}]}`, doodad seams and tile

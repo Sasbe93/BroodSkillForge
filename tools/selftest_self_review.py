@@ -56,7 +56,7 @@ expect('template hint as answer', dict(GOOD, Q1=SR.QUESTIONS[0][2] + ' ' + SR.QU
 expect("copied from another map's self-review", GOOD, 'copies 14 answers', others=True)
 expect('BW question missing (Q11 wave sources)', {k: v for k, v in GOOD.items() if k != 'Q11'}, 'lacks Q11')
 expect('BW question missing (Q14 reward weight)', {k: v for k, v in GOOD.items() if k != 'Q14'}, 'lacks Q14')
-# t1041: Cursor's Brine Errand self-review admitted content added to reach a metric (Q7)
+#: Cursor's Brine Errand self-review admitted content added to reach a metric (Q7)
 BRINE_Q7 = ('The design note has no *_OK line. I added the later ultralisk mixes because a slow walk home still needed pressure after '
             '10 minutes, and that also carried the action count over the band. They are not copies of the two-zergling pack.')
 expect('admits content added for a metric (Brine Q7)', dict(GOOD, Q7=BRINE_Q7), 'admits content added')

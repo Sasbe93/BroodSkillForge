@@ -2,7 +2,7 @@
 """wave_variety (predelivery check 58): scripted enemy waves vary and escalate; copies do not count as content.
    python3 tools/bw/check_wave_variety.py MAP.scx [...]      (run from the repository root; exit 1 on FAIL)
 
-Review map t1031 ('Canopy Vein'): 34 identical wave triggers (the same 4 Marines, 3 Firebats and 2 Medics, alternating
+Review map ('Canopy Vein'): 34 identical wave triggers (the same 4 Marines, 3 Firebats and 2 Medics, alternating
 two spawn points for the whole mission) lifted the trigger, spawn and order counts of the quality metric to the band
 floor. A player meets the same wave for twenty minutes.
 
@@ -15,15 +15,15 @@ or more waves the check FAILs when
     types the first third did not have.
 Exemption: 'WAVE_VARIETY_OK: <reason>' in the design note (e.g. a fixed garrison relief that is the story).
 Waves after a hard victory (opening_review.dead_triggers) do not count.
-spawn_source (t1036): a wave that spawns closer than 30 tiles to the player's start units with no enemy building
+spawn_source: a wave that spawns closer than 30 tiles to the player's start units with no enemy building
 within 8 tiles and no transport created with it WARNs, two or more FAIL ('SPAWN_SOURCE_OK: <location> :: <reason>').
-spawn_visible (t1040, anywhere on the map): every wave spawn location needs a source the player can see and understand:
+spawn_visible (anywhere on the map): every wave spawn location needs a source the player can see and understand:
 an enemy or neutral building within 8 tiles (nest, gate, hatchery), a cave / hole / crater / tunnel / floor-hatch doodad
 (data/bw/doodad_categories.json 'spawn_source') or a special door/hatch unit within 6 tiles, the map edge within 4 tiles,
 or a transport created with the wave (an ambush sprung by a Bring condition of the player is no wave). The design note names it: 'WAVE_SOURCE: <location> :: <building|cave|edge|transport>
 :: <what the player sees>', and the named kind must be found there. FAIL: a spawn with no visible source (Brine Errand:
 'North Gate' and 'East Gate' were empty desert); FAIL: a WAVE_SOURCE kind that is not there; WARN: no WAVE_SOURCE line.
-nest_waves (t1040): a wave that spawns within 16 tiles of an enemy town hall comes from that nest in the player's eyes,
+nest_waves: a wave that spawns within 16 tiles of an enemy town hall comes from that nest in the player's eyes,
 so killing the nest must stop or weaken those waves (a 'Command/Bring <building>' gate, also through switches).
 FAIL otherwise, unless 'NEST_WAVES_OK: <location> :: <reason>'. Thresholds are uncalibrated guesses."""
 import sys,os,re,math,struct,collections
@@ -38,7 +38,7 @@ def u16(b,o): return struct.unpack_from('<H',b,o)[0]
 def waves(path,v=None,secs=3600):
     v=v or P.MapView(path)
     _,fired,_=O.idle_run(path,secs)
-    _tv,dead=O.dead_triggers(path,v)          # waves after a hard victory never come (review t1036)
+    _tv,dead=O.dead_triggers(path,v)          # waves after a hard victory never come
     per=[]
     for i,(c,a,own) in enumerate(v.trigs):
         if i in dead: continue
@@ -79,7 +79,7 @@ SOURCE_R=8            # tiles: an enemy building (hatchery, gate, nydus, ...) ne
 DROPS={11,69,42}      # Dropship, Shuttle, Overlord created with the wave: a drop
 
 def spawn_source(v,path,notes):
-    """review t1036: waves appeared out of thin air a few screens from the player's front. A wave that spawns
+    """review: waves appeared out of thin air a few screens from the player's front. A wave that spawns
     closer than SPAWN_MIN tiles to the player's start units, with no enemy building within SOURCE_R tiles of the spawn
     and no transport created with it, WARNs; two or more such waves FAIL. 'SPAWN_SOURCE_OK: <location> :: <reason>'."""
     import mission_model as MM
@@ -110,7 +110,7 @@ def spawn_source(v,path,notes):
     return [('FAIL ' if n>=2 else 'WARN ')+msg]
 
 CLUSTER_L1=2          # waves with the same unit types whose counts differ by at most 2 units in total are 'the same wave'
-CLUSTER_SHARE=5       # need at least max(3, waves / CLUSTER_SHARE) such clusters (uncalibrated, review t1040)
+CLUSTER_SHARE=5       # need at least max(3, waves / CLUSTER_SHARE) such clusters (uncalibrated, review)
 
 def clusters(W):
     """group near-identical compositions: same unit-type set and L1 distance of the counts <= CLUSTER_L1 to the cluster's first wave"""

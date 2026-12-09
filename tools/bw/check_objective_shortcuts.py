@@ -2,7 +2,7 @@
 """objective_shortcuts: a reach/rescue/capture objective cannot be skipped with what the player owns or can build.
    python3 tools/bw/check_objective_shortcuts.py MAP.scx [...]      (run from the repository root; exit 1 on FAIL)
 
-Sasbe t1025: 'reach the kiln with a unit' was finished by lifting a Barracks, flying it over every guarded cut to
+Owner feedback: 'reach the kiln with a unit' was finished by lifting a Barracks, flying it over every guarded cut to
 the kiln, landing and training a Marine there. The ground path had four guard posts; the air line had none.
 
 For every human-owned objective trigger with 'Bring <player> <unit or group> at least 1 at <location>' (a trigger
@@ -30,11 +30,11 @@ Design note:
   SHORTCUT_OK: <location> :: bonus :: <reason>       (a bonus find with no objective and no victory: accepts every vector)
 FAIL: an open vector without SHORTCUT_OK; or an objective with any vector (open or blocked) and no
 OBJECTIVE_SHORTCUTS line. WARN: nydus and cloak vectors (static guess; the enemy AI may build detection or creep).
-Destroy objectives (t1031): a human objective trigger with 'enemy <unit> at most 0' (Command / Bring) FAILs when the
+Destroy objectives: a human objective trigger with 'enemy <unit> at most 0' (Command / Bring) FAILs when the
 player can field a flyer that attacks ground (Wraith, Battlecruiser, Mutalisk, Guardian, Scout, Carrier, Arbiter)
 and some striking position around the target is out of reach of every pre-placed anti-air unit or building
 ('SHORTCUT_OK: <target> :: air attack :: <reason>' accepts it).
-Lift-off defence (t1036): a human defeat trigger 'Command/Bring <liftable building> at most 0' anywhere FAILs when no
+Lift-off defence: a human defeat trigger 'Command/Bring <liftable building> at most 0' anywhere FAILs when no
 attack wave brings a flying attacker ('SHORTCUT_OK: <building> :: lift off :: <reason>').
 Static check: it does not play the game; the in-game proof is a playtest that tries the shortcut."""
 import sys,os,math,re,struct
@@ -230,7 +230,7 @@ def run(path,M=None):
         if warns: out.append('WARN objective_shortcuts: '+head+''.join('\n     - '+w for w in warns))
     return out+destroy_air(M)+liftoff_defend(M)
 
-# ---- destroy/kill objectives vs air attackers (t1031) ----
+# ---- destroy/kill objectives vs air attackers ----
 # air-to-ground range in tiles (weapons.dat max range / 32, rounded up) of the flyers that can hit a ground target
 AIR_STRIKERS={8:5,12:6,43:3,44:8,70:4,72:8,71:5}
 # anti-air reach in tiles: range plus about one tile of reaction; anything else with an air weapon counts 5
@@ -270,7 +270,7 @@ def safe_spots(v,tgt,rng,aa):
     return out
 
 def liftoff_defend(M):
-    """Review t1036: 'survive, the Command Center must stand' with the defeat 'Command(P1, Command
+    """review: 'survive, the Command Center must stand' with the defeat 'Command(P1, Command
     Center) == 0' and waves of ground units only - the player lifts the Command Center over the lava and waits. A
     defended liftable building (Command Center, Barracks, Factory, Starport, Science Facility, Engineering Bay; not
     the classic 'Buildings' group) FAILs unless the defeat is a Bring at a location (lifting it away loses) or the
@@ -316,7 +316,7 @@ def liftoff_defend(M):
 
 def destroy_air(M):
     """A destroy objective is skipped from the air when the player can field a flyer that hits ground targets and
-    some striking position around the target is out of reach of every pre-placed anti-air unit or building (t1031:
+    some striking position around the target is out of reach of every pre-placed anti-air unit or building (:
     Scouts available, the target Command Center attackable from the north with no anti-air in range)."""
     v=M.v; out=[]
     tg=destroy_targets(M)

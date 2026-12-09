@@ -1,6 +1,6 @@
 """Check 23: every unit/building available to a human player (placed or enabled) keeps its core abilities
 (tech/bw_techtree.json core_abilities): enabled AND (researched, or its research building is available).
-Units the player gets during the mission count too (t1031: a rescued High Templar with Psionic Storm, Hallucination
+Units the player gets during the mission count too (a rescued High Templar with Psionic Storm, Hallucination
 and Archon Warp all disabled could do nothing): units of a Rescuable player, units given to the player (Give Units)
 and units created for the player by trigger use the player's tech settings once they are the player's."""
 import json

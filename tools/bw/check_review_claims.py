@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""review_claims (t1041): what the self-review claims must match what the checks measure.
+"""review_claims: what the self-review claims must match what the checks measure.
    python3 tools/bw/check_review_claims.py MAP.scx [...]      (run from the repository root; exit 1 on FAIL)
 
 Cursor's self-review of Brine Errand claimed 'packs keep leaving ... until that victory or defeat actually fires' (Q3) while

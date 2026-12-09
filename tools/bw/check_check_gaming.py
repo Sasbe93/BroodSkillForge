@@ -2,7 +2,7 @@
 """check_gaming (predelivery check 59): the map passes the checks by being good, not by tricking them.
    python3 tools/bw/check_check_gaming.py MAP.scx [...]      (run from the repository root; exit 1 on FAIL)
 
-Review map t1031 ('Canopy Vein', another agent with this repository) passed several checks with tricks instead of
+Review map ('Canopy Vein', another agent with this repository) passed several checks with tricks instead of
 fixes: an 'INCOME_OK' comment in the rescue-quest trigger hid the quest's unit hand-over from the reward check, six
 timed camera triggers ordered the player's own Zealots to the front only so that the event-camera check saw a
 'scripted effect', and 34 copies of one wave trigger lifted the quality metric to its floor (check 58).

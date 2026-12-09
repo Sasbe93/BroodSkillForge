@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixtures for the checks added after the 'Brine Errand' review (t1040/t1041): each check must FAIL on a Brine-like
+"""Fixtures for the checks added after the 'Brine Errand' review: each check must FAIL on a Brine-like
 synthetic case and pass on a fixed one.
   python3 tools/bw/selftest_t1040_checks.py        (exit 1 if a fixture misbehaves)
 Needs the built Outpost Nine (output/example_mission/Example_Mission.scx: python3 tools/bw/example_mission.py --no-checks);

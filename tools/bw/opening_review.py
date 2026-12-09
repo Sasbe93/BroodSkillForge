@@ -4,7 +4,7 @@ player meets at second 0. Mandatory before delivery (AGENTS.md); tools/deliver.p
 (OPENING_REVIEW.txt) into the delivery ZIP. Read the timeline yourself: the checks below only catch known failures.
    python3 tools/bw/opening_review.py MAP.scx [--secs 240] [--timeline]     (exit 1 on FAIL)
 
-Review map t1031 ('Canopy Vein', built by another agent with this repository): 13 enemy Marines and Firebats stood
+Review map ('Canopy Vein', built by another agent with this repository): 13 enemy Marines and Firebats stood
 inside the player's base at second 0, the rescue probe stood on an enemy Marine, and the player's own start probe
 fulfilled the rescue quest at second 0, 120 s before the quest was announced. No check had looked at second 0.
 
@@ -114,7 +114,7 @@ def idle_run(path,secs,patch=None):
 
 _DEAD={}
 def dead_triggers(path,v=None,secs=3600):
-    """(victory time or None, set of trigger indices that can only fire after a hard victory). Review t1036: the
+    """(victory time or None, set of trigger indices that can only fire after a hard victory). review: the
     countdown won at 720 s, while waves were scheduled at 745-1230 s and still counted for the wave metrics.
     Dead: an Elapsed Time condition later than the victory, or gated on switches that only dead triggers set."""
     key=os.path.abspath(path)

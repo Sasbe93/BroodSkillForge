@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""player_slots (t1051): in a Use Map Settings game the lobby opens a slot for P1-P8 only when that player has a start
+"""player_slots: in a Use Map Settings game the lobby opens a slot for P1-P8 only when that player has a start
 location and OWNR is human (6) or computer (5). A player without one is not in the game: its pre-placed units are never
 created (P12 neutrals, minerals, geysers and critters of P9-P12 always are) and its triggers never run. Cold Reactor v3
 lost Rurik (P4), the feral brood (P6) and both trigger Ursadons (P7/P8) that way: killing the Ursadons spawned nothing.

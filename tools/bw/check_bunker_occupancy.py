@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""bunker_occupancy (Cold Reactor t1043): bunkers meant to be manned must load infantry via AI script EnBk.
+"""bunker_occupancy: bunkers meant to be manned must load infantry via AI script EnBk.
    python3 tools/bw/check_bunker_occupancy.py MAP.scx|scenario.chk [...]      (exit 1 on FAIL)
 
 In Cold Reactor, a Terran bunker had Marines placed outside it and no 'Enter Closest Bunker' (EnBk) script, so the

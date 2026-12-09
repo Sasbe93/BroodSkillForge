@@ -1,5 +1,5 @@
 """Import a user-edited .scx/.scm into a sclib.Map, keeping the user's terrain, doodads, units and locations
-(t1048: Sasbe edited Cold Reactor in ScmDraft and asked for a rework ON his map, not a rebuild from the generator).
+(the owner edited Cold Reactor in ScmDraft and asked for a rework ON his map, not a rebuild from the generator).
 
     m, raw = load_scx(path)        # Map with mtxm/isom/dd2/units/locations/players from the file
     ... add units, locations, triggers, briefing with the normal sclib API ...
@@ -51,7 +51,7 @@ def load_scx(path, keep=('THG2', 'TILE', 'MASK', 'UPRP', 'UPUS'), fix_black=True
         m.locs[name] = (i+1, x0/32, y0/32, x1/32, y1/32)
     m.keep_sections = {k: S[k] for k in keep if k in S}
     m.black_fix = []
-    if fix_black:   # intake rule (t1049/t1052): black squares ScmDraft left are repaired on import, only those tiles
+    if fix_black:   # intake rule: black squares ScmDraft left are repaired on import, only those tiles
         import blacktiles
         T = blacktiles.Tileset(ts)
         m.mtxm, m.black_fix = blacktiles.repair(m.mtxm, W, H, T)

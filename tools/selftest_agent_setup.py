@@ -76,7 +76,7 @@ for p in ('README.md', 'AGENTS.md', 'tools/README.md'):
     t = read(p) or ''
     need(not re.search(r'tools/wc3/|docs/wc3-|data/wc3/|\.w3x\b', t), f'{p} names a Warcraft III path (this repository is Brood War only)')
 
-# t1034: opening review, foreign maps, anti-gaming wired up
+# opening review, foreign maps, anti-gaming wired up
 need('tools/bw/opening_review.py' in dsrc, 'the gate no longer runs tools/bw/opening_review.py')
 pre = read('tools/bw/predelivery_check.py') or ''
 for mod in ('opening_review', 'check_wave_variety', 'check_check_gaming'):
@@ -90,7 +90,7 @@ for t, want in [('Old Campaign - Chapter Test (Main Run)', True), ('Trigger Test
 need(os.path.isfile(os.path.join(ROOT, 'data', 'bw', 'aiscripts.json')), 'data/bw/aiscripts.json (valid AI script ids) missing')
 
 
-# self-review, exceptions, review prompt, rules index (t1034 follow-up)
+# self-review, exceptions, review prompt, rules index
 for f in ('templates/Self_Review_template.md', 'tools/lib/self_review.py', 'docs/review-prompt.md', 'docs/bw-mission-rules.md', 'tools/selftest_self_review.py'):
     need(os.path.isfile(os.path.join(ROOT, f)), f + ' is missing')
 _dv = read('tools/deliver.py') or ''

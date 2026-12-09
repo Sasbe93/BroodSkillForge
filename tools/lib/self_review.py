@@ -2,7 +2,7 @@
 (template: templates/Self_Review_template.md). tools/deliver.py refuses the map when the file is missing, a question
 is missing or unanswered, an answer is a placeholder, too short, generic (no concrete map reference), or copied
 (the same answer twice, the template's hint text, or another map's self-review), and when it admits that content was
-added to reach a metric ('carried the action count over the band', 'to reach the threshold'; t1041). Brood War maps answer
+added to reach a metric ('carried the action count over the band', 'to reach the threshold'). Brood War maps answer
 Q1-Q14 (QUESTIONS + QUESTIONS_BW); tools/bw/check_review_claims.py compares the answers with the check data.
 
 A concrete reference is at least one of: a coordinate '(x, y)' or 'x,y', a time ('90 s', '4:30', 't=120'), a quoted
@@ -33,7 +33,7 @@ QUESTIONS = [
     ('Q8', 'Not tested in game',
      'what was only checked statically or in simulation, and what the user should try first'),
 ]
-QUESTIONS_BW = [      # review t1040 (Brine Errand): Brood War questions after Q8
+QUESTIONS_BW = [      # review (Brine Errand): Brood War questions after Q8
     ('Q9', 'Who speaks, through which unit',
      'per named character: the portrait unit, its unit voice (man, woman, creature), the TTS voice, and why that unit fits the '
      'character (no SCV for a named woman, no worker for an officer)'),
@@ -53,7 +53,7 @@ QUESTIONS_BW = [      # review t1040 (Brine Errand): Brood War questions after Q
      '(unit type/count, stats/tech/resources); why the reward clearly outweighs the effort, or REWARD_SMALL_OK reason '
      '(or state honestly that there are no optional objectives or secrets)'),
 ]
-# admissions that content was added to reach a metric (t1041: Cursor's Brine Errand self-review, Q7: 'I added the later
+# admissions that content was added to reach a metric (Cursor's Brine Errand self-review, Q7: 'I added the later
 # ultralisk mixes because a slow walk home still needed pressure ..., and that also carried the action count over the band')
 ADMISSION = re.compile(r"\b(over|above|into)\s+the\s+(quality\s+)?(band|threshold|floor|minimum|metric|quality bar|reference)\b|"
                        r"\b(reach|reached|reaching|hit|meet|met|clear|pass|passes|passed|satisfy|get past|lift|lifted|push|pushed)\s+"

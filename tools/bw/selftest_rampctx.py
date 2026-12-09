@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixtures for the ring-context judgement of ramp and cliff doodads (tools/lib/bw/rampctx.py, t1042: 'the Ice tileset
+"""Fixtures for the ring-context judgement of ramp and cliff doodads (tools/lib/bw/rampctx.py,: 'the Ice tileset
 has no ramps'). The pixel seam limit (DOODAD_EDGE_PEAK 15) rejected every Ice ramp, Blizzard's own included (peaks
 47-59); rampctx judges those doodads by the high/low/edge classes of the tiles around them instead.
   python3 tools/bw/selftest_rampctx.py        (exit 1 if a fixture misbehaves; needs the Ice tileset files)

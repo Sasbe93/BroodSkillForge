@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""doodad_variety (review t1040, 'Brine Errand'): the dressing differs between areas, and wreckage needs a story reason.
+"""doodad_variety ('Brine Errand'): the dressing differs between areas, and wreckage needs a story reason.
    python3 tools/bw/check_doodad_variety.py MAP.scx [...]      (run from the repository root; exit 1 on FAIL)
 
-Sasbe: 'the doodads were the same everywhere. Was it meant to be a battlefield, or why were so many destroyed Terran units
+Owner: 'the doodads were the same everywhere. Was it meant to be a battlefield, or why were so many destroyed Terran units
 shown?' Brine Errand: 420 doodads of 23 types scattered evenly over the whole map, 42 % of them wrecks, bones and scrap.
 The global type count of the quality metric (distinct_doodad_types) cannot see this.
 

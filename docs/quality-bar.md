@@ -65,7 +65,7 @@ A map can be tuned to pass checks without being better for the player. The tools
   reviews the map with `docs/review-prompt.md` before delivery.
 - **Content added to reach a metric is forbidden.** Every trigger, wave, doodad and cache must exist for the player
   (a fight, a find, a reason to go somewhere), never to lift a band row or pass a check. The self-review gate refuses an
-  answer that admits it ("that also carried the action count over the band", review t1041), and check 68 review_claims
+  answer that admits it ("that also carried the action count over the band"), and check 68 review_claims
   compares the self-review's claims with the check data. A row below the band is fixed with content the player feels,
   or explained with `QUALITY_BAND_OK`, never padded.
 - **Bypassable, stranded and decorative content does not count.** Guard packs the player can walk around (detour of

@@ -1,4 +1,4 @@
-"""Context-matched ramp and cliff doodads (Sasbe t1042: "the Ice tileset has no ramps").
+"""Context-matched ramp and cliff doodads (Owner feedback: "the Ice tileset has no ramps").
 
 The pixel seam test (sclib._doodad_edge, seams.doodad_peaks, DOODAD_EDGE_PEAK=15) is right for flat decoration, but wrong
 for ramp and cliff doodads on tilesets whose cliffs are dark rock against white ground: Blizzard's own Ice ramps measure

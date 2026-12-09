@@ -89,7 +89,7 @@ def run(cmd, env=None):
 
 
 def black_tiles(mp, rep):
-    """black (null) terrain tiles refuse every map, mission or ranked (t1052: ScmDraft edits left black patches)"""
+    """black (null) terrain tiles refuse every map, mission or ranked (ScmDraft edits left black patches)"""
     rc, out = run([sys.executable, 'tools/bw/check_black_tiles.py', os.path.abspath(mp)])
     fails = [l for l in out.splitlines() if l.startswith('FAIL')]
     crash = 'Traceback (most recent call last)' in out
@@ -180,7 +180,7 @@ def map_title(mp):
 
 def foreign_map(mp, rep):   # gate:example_copy
     """refuse maps that are not the agent's own build (an old instrumented test map, title 'Chapter Test
-    (Main Run)', author VibeModForge, passed many static checks in review t1032)"""
+    (Main Run)', author VibeModForge, passed many static checks in review)"""
     base = os.path.splitext(os.path.basename(mp))[0]
     try: title, desc = map_title(mp)
     except Exception as e: rep['problems'].append(f'map title unreadable: {e!r}'); return

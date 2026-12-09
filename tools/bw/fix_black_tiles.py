@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repair black (null) terrain tiles of a user-supplied map (t1049/t1052).
+"""Repair black (null) terrain tiles of a user-supplied map.
    python3 tools/bw/fix_black_tiles.py MAP.scx [--out FIXED.scx] [--png before_after.png] [--json report.json]
 Lists every null tile; with --out writes a copy whose MTXM and TILE have ONLY those tiles replaced by the best
 edge-matched terrain tile (blacktiles.repair); everything else in the file (ISOM, doodads, sprites, units, triggers,

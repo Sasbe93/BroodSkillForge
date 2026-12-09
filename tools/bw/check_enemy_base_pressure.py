@@ -2,7 +2,7 @@
 """enemy_base_pressure: the mission's pressure does not hang on one enemy base the player can break early.
    python3 tools/bw/check_enemy_base_pressure.py MAP.scx [...]      (run from the repository root; exit 1 on FAIL)
 
-Sasbe t1025: a Zerg base near the player start fed every attack wave and its town AI; the player destroyed it early,
+Owner feedback: a Zerg base near the player start fed every attack wave and its town AI; the player destroyed it early,
 and the rest of the 'reach the kiln' mission had no attacks at all.
 
 Pressure sources read from the final map:

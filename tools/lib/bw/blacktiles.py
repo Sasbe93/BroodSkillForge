@@ -1,4 +1,4 @@
-"""Black (null) terrain tiles: find and repair.  (t1049/t1052/t1060/t1085)
+"""Black (null) terrain tiles: find and repair.
 
 A MTXM tile is 'null' when its cv5 group does not exist or its megatile index is 0: StarCraft draws it as a black
 square. ScmDraft leaves such tiles when an ISOM brush edit has no matching tile. repair() replaces ONLY those tiles

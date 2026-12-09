@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """black_tiles: FAIL when the map has null terrain tiles (MTXM tile without a cv5 group or with megatile 0: drawn as
-black squares in the game; ScmDraft leaves them after ISOM edits; t1049/t1052).  Repair: tools/bw/fix_black_tiles.py
+black squares in the game; ScmDraft leaves them after ISOM edits/t1052).  Repair: tools/bw/fix_black_tiles.py
 (intake of user maps does it automatically in scximport.load_scx).
    python3 tools/bw/check_black_tiles.py MAP.scx"""
 import sys, os, struct

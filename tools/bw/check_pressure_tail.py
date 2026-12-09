@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""pressure_tail (review t1040, 'Brine Errand'): the pressure lasts until the mission can actually end.
+"""pressure_tail ('Brine Errand'): the pressure lasts until the mission can actually end.
    python3 tools/bw/check_pressure_tail.py MAP.scx [...]      (run from the repository root; exit 1 on FAIL)
 
-Sasbe: 'after the 15 minutes not much happens any more ... up to then nicely demanding, then very boring'. Brine Errand
+Owner: 'after the 15 minutes not much happens any more ... up to then nicely demanding, then very boring'. Brine Errand
 sent its last scripted wave at 912 s; the victory needed the player to walk the rescued civilian home, which takes as long
 as it takes. Everything after the last wave was a dead tail.
 
@@ -13,7 +13,7 @@ their Elapsed Time condition or an idle trigger simulation) and the victory trig
   objective victory (the player has to do something): the mission is unfinished until the player does it, however long
     that takes. Pressure must still exist then. OK when one of these holds:
       - an open-ended source: a preserved trigger that keeps creating enemy units (a campaign town AI does NOT count by
-        itself: Brine Errand ran ZMEx with ten drones and two hatcheries, and Sasbe still met nothing after the last
+        itself: Brine Errand ran ZMEx with ten drones and two hatcheries, and the owner still met nothing after the last
         wave; whether and when a town script attacks cannot be read from the map),
       - every wave fires on the player's own progress (none is on a clock): the pressure follows the player,
       - the last timed wave comes at or after the slowest planned finish (the largest of the Normal / Easy / Hard minutes

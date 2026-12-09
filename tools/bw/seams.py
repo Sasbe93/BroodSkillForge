@@ -34,7 +34,7 @@ def doodad_seams(sec,thr=6.0):
     cat,_=sclib.doodad_catalog_all(ts); f=tilefeat(sec['MTXM'],W,H,ts,cv5); bad=[]
     dd=sec.get('DD2 ',b'')
     # ramp/cliff doodads of a tileset with a context table (Ice: dark rock against white snow, Blizzard's own ramps step
-    # 47-59) are judged by their ring context, not by colour steps (rampctx.check; t1042)
+    # 47-59) are judged by their ring context, not by colour steps (rampctx.check)
     cbad,judged=rampctx.check(sec); bad+=[(did,xy,0,0,f'ring {s}<{n}') for did,xy,s,n in cbad]
     for j in range(0,len(dd),8):
         did,px,py=struct.unpack_from('<HHH',dd,j); c=cat.get(did)

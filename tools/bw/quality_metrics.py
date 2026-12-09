@@ -70,7 +70,7 @@ FLOOR_MARGIN = 1.10        # a value within 10 % above the band minimum sits 'on
 
 def dedupe(T):
     """drop copies: a trigger whose actions (type, unit, player, count; switches, waits, comments and locations
-    ignored; a different text line is a different trigger) repeat an earlier trigger with 3 or more such actions counts once (t1031: 34 copies of one wave
+    ignored; a different text line is a different trigger) repeat an earlier trigger with 3 or more such actions counts once (34 copies of one wave
     trigger lifted the trigger, spawn and order rows to the band floor)"""
     seen = set(); out = []; copies = 0
     for c, al, own in T:
@@ -81,12 +81,12 @@ def dedupe(T):
     return out, copies
 
 
-NOT_SPAWNS = {101, 33}      # Map Revealer, Scanner Sweep: effects, not units the player meets (t1040)
+NOT_SPAWNS = {101, 33}      # Map Revealer, Scanner Sweep: effects, not units the player meets
 
 
 def _live_orders(S, T):
     """Order actions that can move something: units of that player and unit type (or a unit group) are created by a trigger
-    at a location overlapping the order's source, or pre-placed inside it (t1040: Brine Errand ordered unit types its waves
+    at a location overlapping the order's source, or pre-placed inside it (Brine Errand ordered unit types its waves
     never had: a wave trigger ordered Hydralisks at a gate before creating any there: 36 of 152 orders moved nothing). In a
     trigger that creates units, an order counts only after a matching creation in the same trigger."""
     MR = S.get('MRGN', b'')
@@ -129,12 +129,12 @@ def measure(path):
     S = C._sections(path)
     W, H = struct.unpack('<HH', S['DIM '][:4]); tiles = W * H
     T0 = C._trigs(S.get('TRIG', b''))
-    try:                                      # triggers that can only run after a hard victory do not count (review t1036)
+    try:                                      # triggers that can only run after a hard victory do not count
         import opening_review as _O; _tv, _dead = _O.dead_triggers(path)
         T0 = [t for i, t in enumerate(T0) if i not in _dead]
     except Exception: pass
     T, copies = dedupe(T0); B = C._trigs(S.get('MBRF', b''))
-    # hyper triggers (Wait 0 to speed up the trigger loop) are engine plumbing, not content (t1040: Brine Errand's 63 Wait 0)
+    # hyper triggers (Wait 0 to speed up the trigger loop) are engine plumbing, not content (Brine Errand's 63 Wait 0)
     real = lambda a: not (a[26] == 4 and struct.unpack_from('<I', a, 12)[0] == 0)
     T = [t for t in T if any(real(a) and a[26] not in (3, 47) for a in t[1])]
     acts = collections.Counter(a[26] for _, al, _ in T for a in al if real(a))

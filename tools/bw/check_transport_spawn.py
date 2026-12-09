@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""transport_spawn (Cold Reactor t1043): transport-declared / transport-created wave spawns must bind to the transport.
+"""transport_spawn: transport-declared / transport-created wave spawns must bind to the transport.
    python3 tools/bw/check_transport_spawn.py MAP.scx|scenario.chk [...]      (exit 1 on FAIL)
 
 In Cold Reactor, three drop sites (Lake Road, Thaw Gully, Cavern Mouth) were declared as 'WAVE_SOURCE: ... :: transport'

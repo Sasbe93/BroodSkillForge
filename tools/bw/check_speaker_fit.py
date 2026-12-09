@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""speaker_fit (review t1040, 'Brine Errand'): who talks fits the character - portrait unit, its unit voice and the TTS voice.
+"""speaker_fit ('Brine Errand'): who talks fits the character - portrait unit, its unit voice and the TTS voice.
    python3 tools/bw/check_speaker_fit.py MAP.scx [...]      (run from the repository root; exit 1 on FAIL)
 
-Sasbe: 'voices and character names do not match the units and their sound. An SCV talked at the start (signalled by the
+Owner: 'voices and character names do not match the units and their sound. An SCV talked at the start (signalled by the
 blinking unit circle) and was supposed to be a named woman.' In Brine Errand the rescued civilian Sera Quill spoke every
 line through the SCV portrait: a man's unit voice and a worker for a named woman.
 

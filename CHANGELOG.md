@@ -4,7 +4,7 @@ All notable changes to VibeBroodForge. Versions follow `VERSION`; older history 
 
 ## 0.13.0 - 2026-11-25
 
-Cold Reactor v4 on the user's second ScmDraft edit (t1051) and the black-tile steering (t1052). Rules are listed in
+Cold Reactor v4 on the user's second ScmDraft edit and the black-tile steering. Rules are listed in
 `docs/bw-mission-rules.md` ("Cold Reactor v4 rules").
 
 ### Fixed
@@ -31,7 +31,7 @@ Cold Reactor v4 on the user's second ScmDraft edit (t1051) and the black-tile st
 
 ## 0.12.0 - 2026-11-25
 
-Playtest and map review of 'Brine Errand' (review t1040) and its self-review (t1041). Every rule is listed in
+Playtest and map review of 'Brine Errand' and its self-review. Every rule is listed in
 `docs/bw-mission-rules.md` with how it is enforced. Thresholds of the new checks are uncalibrated first guesses.
 
 ### Fixed
@@ -73,7 +73,7 @@ Playtest and map review of 'Brine Errand' (review t1040) and its self-review (t1
 - Tests: `tools/bw/selftest_t1040_checks.py` (synthetic Brine-like fixtures for every new check; optional review-map
   run with `T1039_SCX=<map>`), new fixtures in `tools/selftest_self_review.py`.
 
-### Fixed (Ice ramps & base_copy scope, follow-up from Cold Reactor t1042)
+### Fixed (Ice ramps & base_copy scope, follow-up from Cold Reactor)
 - **Ice ramps rejected by pixel seam limit.** `DOODAD_EDGE_PEAK=15` rejected every Ice ramp (Blizzard's own Ice
   campaign ramps in `EXPTerran01`, `EXPZerg02`, `EXPZerg Bonus`, `EXPProtoss04` measure 47-59), and missing `ice.vf4`
   counted 4x4/2x3 cave/mine entrance cliffs as mini ramps in `bw_ramp_size.py`. Merged `tools/lib/bw/rampctx.py`,
@@ -84,7 +84,7 @@ Playtest and map review of 'Brine Errand' (review t1040) and its self-review (t1
 - `check_base_copy.py`: fixed `candidates()` so it checks `output/`, `examples/`, previous missions of the same series,
   and `--against`, never arbitrary neighbour folders on disk.
 
-### Added & Fixed (Cold Reactor playtest feedback, t1043, t1044-t1047)
+### Added & Fixed (Cold Reactor playtest feedback)
 - **Checks 69-73 (wired into `tools/bw/predelivery_check.py`):**
   - 69 `check_transport_spawn.py`: transport drop spawns (`WAVE_SOURCE: ... :: transport` or transport+unit triggers)
     must bind the spawn location via `Move Location` (action 38) onto the transport unit (`11`/`42`/`57`/`69`) and play

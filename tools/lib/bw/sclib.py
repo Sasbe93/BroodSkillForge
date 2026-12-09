@@ -41,7 +41,7 @@ MARINE,FIREBAT,MEDIC,GHOST,VULTURE,TANK,GOLIATH,WRAITH,BC,VALK,SCV=0,32,34,1,2,5
 CC,BARRACKS,FACTORY,SUPPLY,BUNKER,TURRET,ACADEMY,REFINERY,STARPORT,EBAY=106,111,113,109,125,124,112,110,114,122
 ZEALOT,DRAGOON,ARCHON,REAVER,CARRIER,SCOUT,DT,HT,PROBE,NEXUS,GATEWAY,PYLON,CANNON=65,66,68,83,72,70,61,67,64,154,160,156,162
 MINERAL,GEYSER,STARTLOC,CRYSTAL,TEMPLE,XEL_TEMPLE,STASIS=176,188,214,173,174,175,168
-MINERALS=(176,177,178)   # Mineral Field Type 1/2/3: mixed in every map for visual variety (Sasbe t1051, mix_mineral_types)
+MINERALS=(176,177,178)   # Mineral Field Type 1/2/3: mixed in every map for visual variety (Owner feedback:, mix_mineral_types)
 ANYUNIT,MEN,BUILDINGS=229,230,231
 POWERUPS=(128,129,216,217,218,219)
 # hero units + map revealer + beacons are never multiplied by the difficulty wave scale (fixes duplicate Kerrigan)
@@ -356,7 +356,7 @@ class Map:
         # Predelivery check 28: a Map Revealer created here is removed again at the end of this trigger
         # unless a Comment action says REVEAL_PERMANENT_OK (or a removal of it is already in the trigger).
         # Map Revealers never exist inside a location: only 'Remove Unit' (24) / 'Kill Unit' (22) remove them, and they remove
-        # EVERY revealer of that player. 'Remove Unit At Location' (25) did nothing (review t1040: two areas stayed revealed).
+        # EVERY revealer of that player. 'Remove Unit At Location' (25) did nothing (two areas stayed revealed).
         perm=any(a[26]==47 and 'REVEAL_PERMANENT_OK' in s.strings[struct.unpack_from('<I',a,4)[0]] for a in acts)
         if not perm:
             for a in [a for a in acts if a[26]==44 and struct.unpack_from('<H',a,24)[0]==101]:
@@ -405,7 +405,7 @@ class Map:
                     part,seq=seq[:60],seq[60:]
                     sw=getattr(s,'stagsw',150); s.stagsw=sw+1; assert sw<240,'out of switches'
                     new.append(s.setsw(sw)); s._instag=True
-                    # a preserved spawner (timer loop) needs a preserved staged trigger too, else it spawns only once (t1051 larvae)
+                    # a preserved spawner (timer loop) needs a preserved staged trigger too, else it spawns only once (larvae)
                     rep=[s.act(3,flags=0x04)] if any(b[26]==3 for b in acts) else []
                     s.T([pl],[s.SW(sw)],[s.setsw(sw,False)]+part+rep); s._instag=False
             acts=new
@@ -747,7 +747,7 @@ class Map:
         assert not bad, f'rescue hero without a player unit within {maxd} tiles: {bad}'
     def save(s,path,name,desc):
         s._presave(); s.check_rescue_heroes()
-        if getattr(s,'mix_minerals',True): s.units=mix_mineral_types(s.units)   # t1051: Type 1/2/3 mixed
+        if getattr(s,'mix_minerals',True): s.units=mix_mineral_types(s.units)   #: Type 1/2/3 mixed
         W,H=s.W,s.H
         sn,sd=s.S(name),s.S(desc); fn=[s.S(x) for x in s.forcenames]
         # UNIx
@@ -1134,7 +1134,7 @@ def _vanilla_pupg(pupx):
     r=b''.join(mx)+b''.join(st)+gmx+gst+b''.join(df); assert len(r)==1748; return r
 
 def mix_mineral_types(units, seed=0):
-    """Re-type every mineral field (176/177/178) so each mineral line mixes Type 1, 2 and 3 (Sasbe t1051: 'nutze alle
+    """Re-type every mineral field (176/177/178) so each mineral line mixes Type 1, 2 and 3 (Owner feedback: 'nutze alle
     3 arten von mineralienfeldern, um visuell abwechslungsreich zu sein'). Amounts, positions and owners stay.
     units: list of 36-byte UNIT records (Map.units); returns the new list. Map.save() calls it unless
     Map.mix_minerals is False. Check: tools/bw/check_mineral_types.py (predelivery 75)."""

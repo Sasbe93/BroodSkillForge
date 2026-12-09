@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""base_defeat (review t1040, 'Brine Errand'): a base mission says what happens when the base falls, and never defeats at t=0.
+"""base_defeat ('Brine Errand'): a base mission says what happens when the base falls, and never defeats at t=0.
    python3 tools/bw/check_base_defeat.py MAP.scx [...]      (run from the repository root; exit 1 on FAIL)
 
 Brine Errand gave the player a Command Center and SCVs, but losing every building lost nothing: the only defeats were the
-civilian's death. Sasbe (t1040): a base-loss defeat only where it makes sense - armed as soon as the first buildings stand
+civilian's death. Owner: a base-loss defeat only where it makes sense - armed as soon as the first buildings stand
 when the mission starts without buildings - or none at all with a reason.
 
 Base mission = the human player starts with a building, or with workers (they can build one).
