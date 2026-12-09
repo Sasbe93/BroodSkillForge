@@ -1,0 +1,134 @@
+# StarCraft: Brood War: triggers, objectives, rewards, rescue and tech
+
+Rules learned from the owner's play-tests and reviews of earlier maps. Follow them unless the design note names an exception with a reason.
+
+Each rule has a stable ID, the rule, **why** it exists (the concrete failure in an earlier map that caused it), how to
+**verify** it, and its **enforcement**: `automated` (a check fails the map), `partial` (a check covers part, the rest is
+your judgement) or `manual` (no tool can judge it; answer it in the design note and self-review). The rule-to-check
+table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py` keeps both in sync.
+
+### BW-OBJECTIVES-BOX-FITS: The objectives box fits and stays short
+
+- **Rule:** Main objectives are short and fit the box; optional objectives are introduced during the mission. Progress counts use a live counter, not rewritten objectives; every objective line is updated or removed when done.
+- **Why:** The objectives box overflowed; a finished objective stayed listed.
+- **Verify:** Checks: `predelivery:11`. Objective-display checks.
+- **Enforcement:** automated
+
+### BW-HAZARDS-SHOWN-WITH-DEATH-EFFECTS: Hazards are visible and hit everyone
+
+- **Rule:** Show hazards with an effect-only neutral player: create one air unit per location and kill it at once so its death animation marks the area. Natural hazards hit every faction in the zone unless the story says otherwise.
+- **Why:** An invisible hazard killed units without any visible cause.
+- **Verify:** Checks: `predelivery:16`, `predelivery:17`. Effect-player checks.
+- **Enforcement:** automated
+
+### BW-RESCUE-PLAUSIBLE: Rescue scenes are plausible and rescues trigger
+
+- **Rule:** Rescuable units never stand peacefully next to hostile units in range; survivors are entrenched or hidden. Heroes gained mid-mission come from a Rescuable player; a hero rescued at the start stands beside a player unit.
+- **Why:** Prisoners stood unharmed beside Zerg; a start hero could not be rescued.
+- **Verify:** Checks: `predelivery:22`, `predelivery:14`, `predelivery:27`. Rescue checks.
+- **Enforcement:** automated
+
+### BW-HERO-COLOURS-AND-SLOTS: Important heroes have their own slot and colour
+
+- **Rule:** Commanders, generals and antagonists of the computer get their own player slot and colour; player heroes are rescuable and must-survive triggers match.
+- **Why:** An antagonist looked like any other enemy unit.
+- **Verify:** Checks: `check_hero_own_color`. Hero-colour check.
+- **Enforcement:** automated
+
+### BW-ALLIES-SHARE-VISION: Allies share vision both ways
+
+- **Rule:** Every player allied with a human shares vision both ways.
+- **Why:** An ally fought in permanent darkness on the minimap.
+- **Verify:** Checks: `check_ally_vision`, `predelivery:35`. Ally-vision check.
+- **Enforcement:** automated
+
+### BW-TECH-BY-MISSION: Tech follows Blizzard campaign tiers
+
+- **Rule:** Each mission unlocks a fitting tech tier with matching upgrades. Units that need research (Lurkers need Burrow) are only available with that research. Weapon and armour upgrades of a race go to the same maximum level; an upgrade is only researchable if the player can field units that benefit. Keep a tech tree the user set himself exactly as set.
+- **Why:** A Forge offered ground weapons but not ground armour; air weapon upgrades existed without air units.
+- **Verify:** Checks: `predelivery:7`, `predelivery:24`, `check_tech_restriction`, `predelivery:31`. Tech, core-ability, tech-restriction and progression checks.
+- **Enforcement:** automated
+
+### BW-BASE-LOSS-DEFEAT: Base missions can be lost
+
+- **Rule:** A base mission has a defeat when the base is lost (armed once the first building exists).
+- **Why:** A mission could not be lost after the base died.
+- **Verify:** Checks: `check_base_defeat`. Base-defeat check.
+- **Enforcement:** automated
+
+### BW-MORPHING-TARGETS: Destroy targets survive morphs
+
+- **Rule:** A kill condition on a building that can morph (Hatchery to Lair to Hive) counts every morph stage.
+- **Why:** Destroying a Lair that had morphed from the target Hatchery did not count.
+- **Verify:** Checks: `check_morph_chain`. Morph-chain check.
+- **Enforcement:** automated
+
+### BW-OBJECTIVE-PATHS-AND-DURATION: Objectives are judged by their real paths and the planned duration
+
+- **Rule:** Declare `TARGET_DURATION:` and `OBJECTIVE_PATHS:` for every main and side objective, with path length, travel time, threats or waves and why it is a challenge. About one encounter per 1-2 minutes of an objective's budget (at least two on rescue, reach or escort routes); survive waves every 60-120 s from more than one direction; the main objective cannot be finished before the first wave or path encounter.
+- **Why:** A rescue was 15 seconds there and back over empty ground and the first wave arrived after victory.
+- **Verify:** Checks: `check_objective_paths`. Objective-path check.
+- **Enforcement:** automated
+
+### BW-OBJECTIVE-SHORTCUTS-BLOCKED: The player's own means cannot skip an objective
+
+- **Rule:** Think through lift-off, flight, transports, recall and cloak against every objective and block each vector or accept it with a reason (`OBJECTIVE_SHORTCUTS:` / `SHORTCUT_OK:`). A destroy objective needs anti-air on every side when the player can field ground-attacking flyers. Defend places, not buildings that can fly away.
+- **Why:** A reach mission was won by lifting a Barracks to the target; a defence was won by lifting off and waiting.
+- **Verify:** Checks: `check_objective_shortcuts`. Shortcut check.
+- **Enforcement:** automated
+
+### BW-REWARDS-COME-FROM-THE-WORLD: Rewards have a visible in-world source and match the effort
+
+- **Rule:** Name the in-world source of every reward (`REWARD_WHY:`): freed prisoners join, a captured depot gives its stored resources, a saved scientist unlocks tech. No flat resources for unrelated deeds, no ranking of reward types, and an optional reward clearly outweighs its effort. Optional objectives have a real, noticeable effect; units the player gains matter later, ideally against enemies they counter.
+- **Why:** One or two plain units for a hard optional detour felt pointless; a second energy structure was redundant.
+- **Verify:** Checks: `check_review_claims`. Self-review claim check; design-note lines.
+- **Enforcement:** partial
+
+### BW-SIDE-OBJECTIVES-VARY: Side objectives and mission types vary
+
+- **Rule:** Choose side objectives from a varied list (rescue, capture, protect, reach or hold, escort, ally, secret, or none); at most one destroy side objective per mission and never in neighbouring missions. Neighbouring missions do not share a mission type pattern.
+- **Why:** Several missions in a row used "destroy a hatchery for resources".
+- **Verify:** Checks: `check_side_objective_variety`, `check_mission_type_variety`. Side-objective and mission-type variety checks.
+- **Enforcement:** automated
+
+### BW-ALLIANCE-STARTS-WITH-THE-STORY: An alliance brings everything an ally has, at the right moment
+
+- **Rule:** When a mission allies a player, give everything a Blizzard ally has (vision both ways, allied victory, no friendly fire, AI behaviour) and attach it to the moment the alliance starts in the story, not to mission start. Turn it off again when the alliance ends.
+- **Why:** Vision was given at mission start because a truce flag was set, showing the ally's area before the pact.
+- **Verify:** Checks: `check_ally_vision`. Ally-vision check.
+- **Enforcement:** partial
+
+### BW-PLAYER-ARMY-IS-NOT-HIJACKED: Triggers do not drive the player's army
+
+- **Rule:** Timed triggers never order the human player's own units; the mission does not take control away by repeated pauses either (`SCRIPTED_PLAYER_ORDER_OK:` only with a reason).
+- **Why:** Timers sent the player's Zealots to the front only so a check saw a scripted effect.
+- **Verify:** Checks: `check_check_gaming`. Anti-gaming check.
+- **Enforcement:** automated
+
+### BW-NOTHING-AFTER-VICTORY: No content after the hard victory; victory is reachable
+
+- **Rule:** Waves and triggers that can only run after the hard victory are removed. Objectives and victory triggers are verified to fire in the trigger simulation; chain the next mission so it loads after victory.
+- **Why:** Twenty-eight triggers were scheduled after a victory that came at 12 minutes.
+- **Verify:** Checks: `opening_review`. Opening-review and trigger simulation.
+- **Enforcement:** automated
+
+### BW-RESCUED-UNITS-KEEP-THEIR-KIT: Rescued and handed-over units are usable
+
+- **Rule:** Units the player gains use the player's tech settings and keep their abilities; a rescued caster with every spell disabled is useless. Allied and rescuable non-hero units and buildings stay neutral until a trigger hands them over; only hero units use the rescuable colour.
+- **Why:** A rescued High Templar had no spells.
+- **Verify:** Checks: `predelivery:24`. Core-ability check.
+- **Enforcement:** partial
+
+### BW-CHOICE-SIGNALS-ARE-CLEAR: Choices and difficulty beacons are consistent
+
+- **Rule:** Choice beacons use distinct colours per option, are reachable, and the text names which colour means which choice. Difficulty beacons are optional per campaign, but when used they appear in every map of the campaign and really change difficulty; never move a location the user placed.
+- **Why:** A recentred "Hard" location made the hard level unselectable.
+- **Verify:** Manual: verify each location against the source map.
+- **Enforcement:** manual
+
+### BW-PROGRESS-HOLDS-ITS-OWN-COUNTER: Progress counts use a live counter
+
+- **Rule:** Show progress counts (units controlled, repairs done) with a live on-screen counter or countdown, and count every unit that qualifies; change objective text only when necessary. Track a repair by the target's real hit points or by a counter, both are fine.
+- **Why:** Mind-controlled units were not counted at all.
+- **Verify:** Checks: `predelivery:11`. Objective-display check.
+- **Enforcement:** partial

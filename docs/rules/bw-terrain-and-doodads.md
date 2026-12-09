@@ -1,0 +1,64 @@
+# StarCraft: Brood War: terrain, tilesets and doodads
+
+Rules learned from the owner's play-tests and reviews of earlier maps. Follow them unless the design note names an exception with a reason.
+
+Each rule has a stable ID, the rule, **why** it exists (the concrete failure in an earlier map that caused it), how to
+**verify** it, and its **enforcement**: `automated` (a check fails the map), `partial` (a check covers part, the rest is
+your judgement) or `manual` (no tool can judge it; answer it in the design note and self-review). The rule-to-check
+table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py` keeps both in sync.
+
+### BW-NO-HARD-TILE-SEAMS: No rectangular tile patches or hard seams
+
+- **Rule:** Use only doodads that blend into the ground (no square tile backgrounds); cliffs and rock blocks blend with proper edge tiles; no black tiles.
+- **Why:** Statue doodads stood on visible square patches; isolated rock tiles looked like broken cliffs.
+- **Verify:** Checks: `predelivery:9`, `predelivery:26`, `check_black_tiles`. Terrain, seam and black-tile checks; look at the preview close up.
+- **Enforcement:** partial
+
+### BW-ORGANIC-CAMPAIGN-TERRAIN: Campaign terrain is organic and asymmetric
+
+- **Rule:** Campaign maps use irregular, winding, asymmetric cliffs, plateaus with plenty of ramps (often with enemies on top) and natural edges; no square multiplayer-style blocks. Installation maps are often building-less, branching infiltration mazes.
+- **Why:** Square cliff blocks and straight seams looked like a ranked template.
+- **Verify:** Checks: `bw_cliff_outlines`, `bw_ramp_size`, `check_doodad_variety`. Cliff, ramp and doodad-variety checks.
+- **Enforcement:** partial
+
+### BW-ROTATE-TILESETS-AND-RACES: Rotate tilesets and player races
+
+- **Rule:** Rotate tilesets (Space Platform, Installation, Ash World, Jungle, Desert, Ice, Twilight, Badlands); for test missions draw race and tileset at random and build the story around them.
+- **Why:** Too many test maps used Badlands.
+- **Verify:** Manual.
+- **Enforcement:** manual
+
+### BW-DOODAD-MIX-PER-AREA: Each area has its own doodad mix; wrecks only with a reason
+
+- **Rule:** Give every region of the map its own look: a different doodad mix and density per area, no single mix everywhere. Wreckage and ruins need a story reason (a `WRECKAGE_WHY:` line) and never dominate a map; no tile-patch doodads that sit on visible rectangles.
+- **Why:** One doodad mix covered the whole map and wrecks were 41 % of all doodads, so every area looked the same.
+- **Verify:** Checks: `check_doodad_variety`. Look at the top-down preview region by region.
+- **Enforcement:** automated
+
+### BW-SOMETHING-TO-FIND: Most areas hold something to find; no empty plateaus
+
+- **Rule:** Most regions and plateaus hold a point of interest (a camp, a cache, a ruin, a guarded spot, a scene) or are small by design; large empty regions or plateaus are rare and declared with `EMPTY_AREA_OK:` and a reason.
+- **Why:** Quarters and plateaus of a delivered mission were empty and dull.
+- **Verify:** Checks: `check_points_of_interest`. Points-of-interest check and the preview.
+- **Enforcement:** automated
+
+### BW-RAMPS-MATCH-THE-TILESET: Ramps and cliffs follow the real tileset, not a tool refusal
+
+- **Rule:** Plateaus have ramps in the sizes and shapes the real tileset uses. When a tool refuses a ramp or cliff on a tileset (for example Ice), verify against the official maps of that tileset before concluding that the tileset has none.
+- **Why:** A tool rejected every Ice ramp and an agent wrongly concluded that Ice has no ramps, although the official Ice maps use them.
+- **Verify:** Checks: `bw_ramp_size`. Ramp-size check; compare with reference maps of the same tileset.
+- **Enforcement:** partial
+
+### BW-EACH-MISSION-LOOKS-NEW: Every mission map looks clearly different from the previous one
+
+- **Rule:** The whole map (terrain layout, tileset, overall look), not only the start layout, is clearly different from the previous mission. Never build a new mission on a reused or near-identical terrain base; the start position varies between missions instead of always sitting at the bottom.
+- **Why:** Two neighbouring missions looked very similar.
+- **Verify:** Manual: compare the previews of neighbouring missions and say how they differ in the design note.
+- **Enforcement:** manual
+
+### BW-NO-GENERATOR-LOOK: No multiplayer-style symmetry in campaign maps
+
+- **Rule:** Campaign terrain is not symmetric for balance. Use winding, irregular cliffs and uneven plateau shapes.
+- **Why:** Square, mirrored layouts made for balance read as a ranked map, not a campaign place.
+- **Verify:** Checks: `bw_cliff_outlines`. Cliff-outline check and the preview.
+- **Enforcement:** partial

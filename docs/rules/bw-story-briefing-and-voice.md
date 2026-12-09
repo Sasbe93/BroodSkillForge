@@ -1,0 +1,85 @@
+# StarCraft: Brood War: story, briefing, dialogue and voice
+
+Rules learned from the owner's play-tests and reviews of earlier maps. Follow them unless the design note names an exception with a reason.
+
+Each rule has a stable ID, the rule, **why** it exists (the concrete failure in an earlier map that caused it), how to
+**verify** it, and its **enforcement**: `automated` (a check fails the map), `partial` (a check covers part, the rest is
+your judgement) or `manual` (no tool can judge it; answer it in the design note and self-review). The rule-to-check
+table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py` keeps both in sync.
+
+### BW-BRIEFING-STANDARD: Briefings follow the Blizzard standard
+
+- **Rule:** Objectives are shown at briefing start. Gaps between speakers are about 0.5-1 s, never 5-10 s. A speaking portrait talks for the whole line; speakers who join later appear only from then. Terminology is StarCraft, never Warcraft. Text uses high-contrast colour codes only. The "End of Briefing." line is centred.
+- **Why:** Briefings had 10 s gaps, dark unreadable speaker names, a Warcraft term and a left-aligned end line.
+- **Verify:** Checks: `predelivery:8`, `check_story_delivery`. Dialogue-gap and text-contrast checks; play the briefing.
+- **Enforcement:** partial
+
+### BW-DIALOGUE-SEQUENTIAL-AND-LOUD: Voice lines play one after another, louder than units
+
+- **Rule:** Dialogue and voice lines never overlap, play louder than unit sounds, and the game pauses during important dialogue and resumes after the audio.
+- **Why:** Two transmissions talked over each other during a battle.
+- **Verify:** Checks: `predelivery:8`, `check_voice_delivery`. Dialogue-gap and voice checks.
+- **Enforcement:** partial
+
+### BW-SPEAKER-UNIT-FITS: The portrait unit fits the speaker
+
+- **Rule:** Each named character speaks through a unit whose portrait and voice fit (no SCV portrait for an officer, no male unit for a woman).
+- **Why:** A named woman spoke through an SCV.
+- **Verify:** Checks: `check_speaker_fit`. Speaker-fit check.
+- **Enforcement:** automated
+
+### BW-CAMERA-SHOWS-THE-EVENT: Camera moves show what they point at
+
+- **Rule:** Reveal vision at a camera target before any pause or dialogue starts; ping the minimap; never jump into black unexplored area. Temporary reveals are removed afterwards with Remove Unit.
+- **Why:** The camera showed an empty spot because units vanished when the game paused before vision existed.
+- **Verify:** Checks: `check_scene_camera`, `check_scene_view`, `predelivery:28`, `predelivery:13`. Scene-camera, scene-view and reveal checks.
+- **Enforcement:** automated
+
+### BW-EVERY-LINE-IS-VOICED: Every story line is real speech
+
+- **Rule:** Every story line is voiced with real speech (no silent, tone-only or reused files) and carries delivery notes; Display Text is only for status lines.
+- **Why:** Voice files were silent stubs and the story played without sound.
+- **Verify:** Checks: `check_voice_audio`, `check_voice_delivery`. Voice-audio and voice-delivery checks.
+- **Enforcement:** automated
+
+### BW-STORY-PLACES-VISIBLE-FROM-THE-FIRST-LINE: The place a dialogue talks about is visible from its first line
+
+- **Rule:** Important story places (a desertion, a base, an event) are visible from the first line of their dialogue: by alliance vision that starts with the dialogue or a scripted revealer. Reveal before the pause starts.
+- **Why:** The player heard about a defection in a place he could not see.
+- **Verify:** Checks: `check_scene_view`. Scene-view check; watch the scene.
+- **Enforcement:** partial
+
+### BW-EVENT-ORDER-IN-SCENES: In scenes the event happens, then the reaction
+
+- **Rule:** Unpause first, let the event happen visibly (a unit unburrows, a gate opens), then the verbal reaction. Never react during a pause to something that cannot happen while paused; pauses are rare, and none where "no pause" was asked.
+- **Why:** Characters reacted to Zerglings that unburrowed only after the pause.
+- **Verify:** Checks: `check_scene_camera`. Scene-camera check; watch the scene.
+- **Enforcement:** partial
+
+### BW-EFFECT-UNITS-NEVER-VISIBLE: Helper and effect units are never seen
+
+- **Rule:** Units used for explosions or effects are spawned hidden or off screen and removed in the same trigger cycle, never after a paused dialogue.
+- **Why:** A helper Valkyrie hung visible over a rescue scene.
+- **Verify:** Manual: watch each scene; effect-player checks cover the standard technique.
+- **Enforcement:** manual
+
+### BW-NAME-ONLY-STORY-PLACES: Only story-relevant places carry names in player text
+
+- **Rule:** Do not name every location in dialogue or objectives. Internal location names are fine; the player sees names only for special, story-relevant places. When the tileset changes within one world, the briefing explains the new place.
+- **Why:** Every rectangle had a spoken name.
+- **Verify:** Manual: read the player-facing text.
+- **Enforcement:** manual
+
+### BW-TONE-IS-DECLARED: A campaign declares its tone
+
+- **Rule:** Every campaign declares its tone in the design note (`TONE:` line). Comic characters are allowed only when the declared tone allows them; a character has a goal, a flaw and a voice that fits.
+- **Why:** A comic character appeared in a grim campaign.
+- **Verify:** Manual.
+- **Enforcement:** manual
+
+### BW-DO-NOT-SPOIL-OPTIONAL-CONTENT: Optional content and secrets are not explained
+
+- **Rule:** Dialogue does not spoil optional content (a prison ship, rewards); spawned specials and secrets need no explanatory comment, the player discovers their use. Rewards are described vaguely, never with exact amounts.
+- **Why:** A transmission described the optional prize in detail.
+- **Verify:** Manual: read the briefing and transmissions.
+- **Enforcement:** manual
