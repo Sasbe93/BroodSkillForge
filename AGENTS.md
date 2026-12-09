@@ -53,6 +53,18 @@ as your workspace (agents read this file from the workspace root), and run every
    creates that player's units and never runs its triggers in a Use Map Settings game. Create Unit cannot create units
    for P9-P12. Mineral fields mix Type 1/2/3 (176/177/178) with the same amounts (`Map.save` mixes them; check 75).
 
+## Skills, decisions, workflows, examples
+- **Skills** (`skills/`, index `skills/README.md`): bw-campaign-maps, bw-map-design, bw-ranked-maps, bw-quality-gate, bw-feedback-and-learning. Each `SKILL.md` says when to use it and points to the guides, rules and checks. They orient you; this file stays authoritative.
+- **Decision logic** (`docs/decision-logic.md`): which rule wins, ask or proceed, chapter choice, difficulty and power budget, layout choices, rebuild vs fix the library, when a FAIL blocks, what counts as proof.
+- **Workflows** (`docs/workflows.md`): new campaign or mission, fixing a bug, learning mode, ranked map, the test-map loop with the user's replays and logs.
+- **Tools** (`docs/tools-overview.md`, generated; `tools/README.md`) and the **knowledge base index** (`docs/README.md`).
+- **Examples** (`examples/good-vs-bad/`): real failure cases with the correct pattern and the check that catches each, plus the good examples.
+  **Examples are for learning, never for copying.** Never copy layout, terrain, story, names, numbers or triggers from any example
+  or case, good or bad; take the principle only. Accidentally reusing a few general ideas is fine. Good examples must stay good:
+  when one is found to be bad (user feedback or a new check fails on it), move it to the bad examples with the reason and replace
+  it with a better one. After every new rule or check run `python3 tools/selftest_examples.py`; it re-checks every good example
+  against the current checks.
+
 ## Never
 - Never deliver an existing map as your result: old test maps, other agents' files, maps found anywhere on the
   machine, or a repository example. Build from scratch with the builders. The gate refuses test-map titles
@@ -91,7 +103,7 @@ A request for "a mission", "a random mission" or "a map with a story" is a campa
    (`OBJECTIVE_SHORTCUTS:` / `SHORTCUT_OK:`). Give attacks at least two independent sources, so killing one nearby base
    that is not the objective never ends all pressure (`PRESSURE_SINGLE_OK:` only by design). Restrict the tech tree to
    the chapter (`missionkit.tech_level`, `TECH_LEVEL:` line). Predelivery checks 52-54.
-3b. **Map content, waves and scenes (review t1040, `docs/bw-mission-rules.md`).** Keep pressure until the mission can
+3b. **Map content, waves and scenes (`docs/bw-mission-rules.md`).** Keep pressure until the mission can
    end (check 62); give every wave a visible source and name it (`WAVE_SOURCE:`; waves beside a nest stop when it
    dies; check 58); guards the player can walk around are no encounter (`missionkit.route_guard` on open ground,
    check 51); remove every Map Revealer with 'Remove Unit', never '... At Location' (check 61); few pauses; a portrait
@@ -143,5 +155,6 @@ without being asked:
 3. Measurable property -> a check (with a known-bad and a known-good fixture) wired into `predelivery_check.py`, and a design-note
    line in `templates/Design_Note_template.md` if the check reads one.
 4. If an example mission breaks the new rule, fix the example too: examples get copied.
-5. Run `python3 tools/selftest_agent_setup.py` and the selftests; commit in English.
+5. Re-check the good examples (`python3 tools/selftest_examples.py`): a good example that the new rule or check fails moves to the bad examples with the reason and is replaced.
+6. Run `python3 tools/selftest_agent_setup.py` and the selftests; commit in English.
 Keep `AGENTS.md` the only full instruction file; pointer files stay pointers.

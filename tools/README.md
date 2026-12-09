@@ -25,7 +25,7 @@ Delivery gate and helpers (repository root):
   `bw/selftest_t1025_checks.py`, `bw/selftest_t1034_checks.py`, `bw/selftest_t1040_checks.py` (checks 61-68 on
   synthetic fixtures; `T1039_SCX=<map>` adds a review-map run), `bw/selftest_rampctx.py` (Ice ramps/cliffs ring
   context, Ice deco seams, `auto_ramps` fallback; `ICE_REF_CHK=<dir>` checks Blizzard Ice CHKs), `selftest_self_review.py`.
-- Mission checks 61-68 (review t1040, run by `predelivery_check.py`): `bw/check_scene_camera.py` (reveals, event
+- Mission checks 61-68 (run by `predelivery_check.py`): `bw/check_scene_camera.py` (reveals, event
   cameras, pauses), `bw/check_pressure_tail.py`, `bw/check_doodad_variety.py`, `bw/check_points_of_interest.py`,
   `bw/check_speaker_fit.py` (data `data/bw/portrait_voices.json`), `bw/check_base_defeat.py`, `bw/check_base_copy.py`,
   `bw/check_review_claims.py`; doodad categories in `data/bw/doodad_categories.json`.
@@ -43,6 +43,10 @@ python3 tools/bw/quality_metrics.py output/example_mission/Example_Mission.scx
 python3 tools/bw/check_ranked_bw.py output/MyMap.scx
 ```
 See `DEPENDENCIES.md` for what each tool needs and `external/README.md` for files you must provide yourself.
+
+## Setup and documentation tools
+- `gen_tools_overview.py`: writes `docs/tools-overview.md`, one row per script with the first docstring line (`--check` for staleness).
+- `selftest_examples.py`: skills, decision logic, workflows, the bad cases (named checks and rules must exist) and the good examples (re-checked with the current gate checks; `--full` also runs their build commands).
 
 ## Recent additions
 - `ranked/bw/tricks.py`: building blocks for 3-player axis layouts (mirrorx + axis player) and catalogue tricks (backdoor lane, assimilator/egg pass with mineral-walk targets, temple stacks, neutral colonies, mirrored ramp pairs).

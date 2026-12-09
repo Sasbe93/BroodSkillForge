@@ -22,6 +22,12 @@ that a human playtester rejected.
 - **P6 Praise is not a default.** A pattern the user liked goes into the catalogue as an option. Neighbouring
   missions never share the same side pattern.
 - **P7 Name checks by what they check** and describe a check by its effect in replies, not by its internal name.
+- **P8 Examples are for learning, never for copying.** Never copy layout, terrain, story, names, numbers or triggers from an
+  example mission, design note or good/bad case (`examples/good-vs-bad/`). Take the principle only; reusing a few general ideas
+  by accident is fine.
+- **P9 Keep the good examples good.** After every new rule or check run `python3 tools/selftest_examples.py`. A good example
+  that fails moves to the bad examples with the reason and is replaced by a better one; examples get copied, so a stale one
+  spreads its fault.
 
 ## Proof and checks
 - **C1 Static checks are not proof.** A check that reads the map is a prediction. State the proof level honestly
@@ -47,20 +53,20 @@ that a human playtester rejected.
   unverified.
 
 - **C9 Never game the checks.** A check measures a property; satisfying its pattern without the property is a
-  hidden FAIL. Seen in a review map built with this repository (t1031): an `INCOME_OK` comment in the rescue-quest
+  hidden FAIL. Seen in a review map built with this repository: an `INCOME_OK` comment in the rescue-quest
   trigger hid the quest's unit hand-over from the reward check; six timed camera triggers ordered the player's own
   Zealots to the front only so the event-camera check saw a "scripted effect" (and so took the army out of the
   player's hands); 34 copies of one wave trigger lifted the quality metric to its floor. Every exception line needs
   a concrete reason; copies count once; orders of the player's units are no scene effect (predelivery checks 13, 58,
   59). If a check is wrong, say so and fix the check with a fixture in the repository; never work around it in the map.
 - **C10 Play the opening before you deliver.** Run `python3 tools/bw/opening_review.py MAP.scx --timeline` and read
-  what the player meets in the first minutes. The t1031 map had 13 enemy Marines and Firebats inside the player's
+  what the player meets in the first minutes. The review map had 13 enemy Marines and Firebats inside the player's
   base at second 0, the rescue Probe standing on an enemy Marine, and the player's own start Probe fulfilling the
   rescue quest at second 0, 120 s before it was announced. All static checks were green on those points.
-- **C11 Only real Brood War ids.** The t1031 map ran the AI script `TAIM`, which does not exist: the enemy never
+- **C11 Only real Brood War ids.** The review map ran the AI script `TAIM`, which does not exist: the enemy never
   started, its workers stood idle. AI script ids come from `data/bw/aiscripts.json` (game data), never from memory.
 - **C12 The provenance record is honest.** Log the agent and model you really are, with versions. If you do not know
-  your model version, write `unknown`; never guess or copy a model name (t1031 named a model the user had not used).
+  your model version, write `unknown`; never guess or copy a model name (a review log named a model the user had not used).
 
 ## Mission design from the player's view
 - **D1 Judge every objective by its paths and the planned duration** (`TARGET_DURATION:`, `OBJECTIVE_PATHS:`):
@@ -86,7 +92,7 @@ that a human playtester rejected.
 - **D11 Destroy objectives against the player's flyers.** If the player can field a flyer that attacks ground, every
   side of the target needs anti-air in reach, or the objective is a free air raid (check 52).
 - **D12 Nothing after the victory.** Waves scheduled after the hard victory never play; they only inflate wave counts
-  and metrics (t1036: won at 720 s, 28 triggers later). Check 60 FAILs them and the metrics ignore them.
+  and metrics (won at 720 s, 28 triggers later). Check 60 FAILs them and the metrics ignore them.
 - **D13 Defend the place, not a building that can fly.** 'Command Center == 0 anywhere' with ground-only waves is won
   by lifting off and waiting. Use a Bring at a location or send flying attackers (check 52, lift off).
 - **D14 Waves come from somewhere.** Units created out of nowhere 20 tiles from the base, 39 times, feel like a
@@ -97,7 +103,7 @@ that a human playtester rejected.
   there showed the ally's area before the pact; attach vision to the trigger of the story's alliance moment.
 - **D17 Computer AI starts on its hall.** A town script run at the centre of a large box beside the base left the
   workers idle; run it at a location on the town hall from the first second (check 48).
-- **D18 Remove what you reveal, with the action that works.** The t1039 map ('Brine Errand') showed two areas
+- **D18 Remove what you reveal, with the action that works.** The review map ('Brine Errand') showed two areas
   revealed for the whole mission: ten Map Revealers at 'North Gate' and 'East Gate' were "removed" with 'Remove Unit
   At Location', which never affects a Map Revealer (revealers are never inside a location). The builder library itself
   used that action. Use 'Remove Unit' (Map Revealer, owner); a reveal that stays needs a reason and a line the player
@@ -114,10 +120,10 @@ that a human playtester rejected.
 - **D21 The voice fits the person.** A named woman talked through the SCV portrait. Pick a portrait unit whose voice
   matches the character, write `Gender:` and `Unit:` in the design note, and never a worker for a named character
   (check 65). A base mission can be lost by losing the base, armed once the first building stands (check 66).
-- **C15 The self-review is evidence, not advertising.** The t1039 self-review admitted that later waves "carried the
+- **C15 The self-review is evidence, not advertising.** The review self-review admitted that later waves "carried the
   action count over the band": content added for a metric is forbidden, and the gate refuses such answers. Claims the
   check data contradicts FAIL (check 68). State the difficulty mechanism or say honestly that there is one difficulty.
-- **C16 A tool refusal is not a tileset fact — Ice has ramps (t1042).** When `missionkit.auto_ramps` and check 26
+- **C16 A tool refusal is not a tileset fact — Ice has ramps.** When `missionkit.auto_ramps` and check 26
   (`DOODAD_EDGE_PEAK=15`) rejected every Ice ramp, an agent concluded "the Ice tileset has no ramps" and built an Ice
   mission without ramps. Blizzard's own Ice campaign maps (`EXPTerran01`, `EXPZerg02`, `EXPZerg Bonus`, `EXPProtoss04`)
   and `ColorlessFate` all have real 8x5 and 6x5 Ice ramps (doodads 0, 1, 292, 293, 295, 296). Their dark rock meets
@@ -140,7 +146,7 @@ that a human playtester rejected.
 - **N0 Never deliver an existing map as your result.** Old test maps, maps of other agents, files found anywhere on
   the machine, and the repository examples are not your work. Build every mission from scratch with the builders
   (`sclib.py` + `missionkit.py`). An old instrumented test map (title "Chapter Test (Main Run)") still passed many
-  static checks in a review (t1032), so the checks alone do not catch a foreign map. The gate refuses test-map
+  static checks in a review, so the checks alone do not catch a foreign map. The gate refuses test-map
   titles, `EXAMPLE:` titles and maps whose provenance record has no build.
 - **N1 Examples give structure, never design.** Copy the build pipeline, the design-note sections and the check
   conventions of an example. Never copy its objective, layout, start setup, enemy, story, rewards, decoration or
@@ -155,15 +161,15 @@ that a human playtester rejected.
 - **E1 Every computer player with a base runs its town AI at a location centred on its own hall from mission
   start**, or its workers never mine (predelivery check 48).
 
-## Cold Reactor lessons (t1043, t1044-t1047)
-- **C17 Optional rewards must clearly outweigh the effort; no ranking among real reward types (t1044-t1046).** Giving
+## Cold Reactor lessons
+- **C17 Optional rewards must clearly outweigh the effort; no ranking among real reward types.** Giving
   one or two plain units for a hard optional detour feels pointless. Make the reward substantially beat the effort —
   equally valid options (no ranking) are a larger unit group (e.g. a substantial squad of Goliaths), a customised hero
   variant (e.g. Hero Alan Schezar unit 17, weapons 9/10, renamed/re-statted via `m.rename` — remember each needs its own
   player-unit setup and one hero id = one custom name/stat block), tech/upgrades, or a real resource source (`REWARD_WHY`,
   Q14, `REWARD_SMALL_OK`). Likewise, a base handed over to the player needs minerals within ~12 tiles or real substance,
   not an empty tactical shell (check 71 `takeover_base`, `TAKEOVER_BARE_OK`).
-- **C18 Transport drops, script players, bunkers and isolated plateaus (t1043, t1047).**
+- **C18 Transport drops, script players, bunkers and isolated plateaus.**
   - Transport drops must bind their spawn location to the transport (`Move Location` onto Yggdrasill 57 / Overlord 42 /
     Dropship 11 / Shuttle 69 before `Create Unit`) and play an unload WAV (`sound\Misc\ZOvTra01.wav`, SoundID 43;
     `missionkit.overlord_drop`, check 69 `transport_spawn`).
@@ -174,7 +180,7 @@ that a human playtester rejected.
   - Do not leave computer ground units stranded on unramped plateaus/cliffs with no ground path from the player (`ISOLATED_UNIT_OK`,
     check 73 `isolated_units`); note on Ice (`ice.cv5` without `.vf4`), non-ramp 4x4 cliff cave doodads (`did=8`) must be
     excluded by `rampctx` so cliff walls do not look walkable.
-- **C19 A trigger test that cannot see the engine's lobby proves nothing (t1051).**
+- **C19 A trigger test that cannot see the engine's lobby proves nothing.**
   - Cold Reactor v3 passed every simulated test, yet two of three Ursadons and the feral brood never existed in game:
     their players had no start location, so the UMS lobby closed their slots. The simulator created every pre-placed
     unit. When a mechanic "does nothing" in game, check first whether its player exists (check 76 `player_slots`).

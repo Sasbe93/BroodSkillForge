@@ -23,6 +23,8 @@ fallback. Setup: [`docs/bw-terrain-setup.md`](docs/bw-terrain-setup.md).
 | Folder | What |
 |---|---|
 | `docs/` | Design guides and rules: map design (general), campaign design, example missions, ranked maps, terrain setup, quality bar, provenance, voice delivery markup. |
+| `skills/` | `SKILL.md` files by task (campaign maps, map design, ranked maps, quality gate, feedback), see `skills/README.md`. |
+| `examples/` | Good and bad examples with the checks that catch them (`examples/good-vs-bad/`). Learn from them, never copy them. |
 | `tools/` | Checkers, generators and libraries (see `tools/README.md`). |
 | `data/` | Derived data: stock tech trees of Terran, Zerg and Protoss as JSON + PNG charts, reference map metrics (see `data/README.md`). |
 | `catalogues/` | Ranked-map feature catalogue. |
