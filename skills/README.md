@@ -1,0 +1,19 @@
+# Skills
+
+Self-contained skill files (`SKILL.md` with YAML frontmatter: `name` and a `description` that says when to use it) for
+agents that load skills (Cursor, Claude Code and others). Each skill is short and points to the guides, rules, tools
+and checks of this repository. `AGENTS.md` stays the single mandatory entry point; the skills split its content by task.
+
+| Skill | Use it when |
+|---|---|
+| [`bw-campaign-maps`](bw-campaign-maps/SKILL.md) | planning, building, fixing or delivering a Brood War campaign mission or campaign (`.scx`) |
+| [`bw-map-design`](bw-map-design/SKILL.md) | designing terrain, bases, resources, doodads, ramps and paths of any Brood War map |
+| [`bw-ranked-maps`](bw-ranked-maps/SKILL.md) | building and checking ranked/melee maps |
+| [`bw-quality-gate`](bw-quality-gate/SKILL.md) | self-review, the delivery gate, provenance and honest reporting |
+| [`bw-feedback-and-learning`](bw-feedback-and-learning/SKILL.md) | handling playtest feedback, learning mode, keeping examples current |
+
+**Rule for every skill: examples are for learning, never for copying.** Do not copy layout, terrain, story, names,
+numbers or triggers from any example mission, design note or good/bad case. Take only the principle. Accidentally
+reusing a few general ideas is fine. See `examples/good-vs-bad/README.md`.
+
+The decision rules behind the skills are in `docs/decision-logic.md`, the step lists in `docs/workflows.md`.

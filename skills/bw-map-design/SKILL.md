@@ -1,0 +1,21 @@
+---
+name: bw-map-design
+description: Use when designing the layout and terrain of a StarCraft Brood War map or mission with VibeBroodForge - isomtool terrain, cliffs, ramps, tilesets, doodads, resources and bases, paths and chokes, ScmDraft compatibility.
+---
+# Brood War map design
+
+Guides: `docs/bw-map-design.md`, `docs/bw-terrain-setup.md`, `docs/bw-campaign-design.md` (campaign terrain). Rules: `docs/rules/bw-terrain-and-doodads.md`, `bw-bases-and-resources.md`.
+
+> **Examples are for learning, never for copying.** Do not copy layout, terrain, story, names, numbers or triggers from any example mission, note or case (good or bad). Take only the principle. Accidentally reusing a few general ideas is fine.
+
+## Principles
+- Terrain is painted with ISOM brushes through isomtool and the real tileset files (`docs/bw-terrain-setup.md`); a missing tool or data set stops you, no flat fallback.
+- Campaign terrain is organic and asymmetric: winding cliffs, plateaus with several ramps, natural edges, no square patches or black tiles; tilesets rotate between missions.
+- Every area has its own doodad mix and something to find; wrecks only with a reason; doodads never sit on visible rectangles.
+- Resources: only on walkable ground, harvestable from the base, Blizzard gaps to the town hall, staggered arcs, all three mineral types mixed.
+- Placement: buildings only on legal buildable ground, never on doodads, resources or units; units stand where they can move.
+- If a tool refuses a feature of a tileset, check the official maps of that tileset before believing it.
+- Maps open in ScmDraft 2; standard map sizes.
+
+## Check yourself
+`python3 tools/bw/predelivery_check.py MAP` (terrain, seam, mineral, placement and doodad checks), `tools/bw/placecheck.py`, top-down preview. Rule IDs and checks: `docs/rules/traceability.md`. Failure cases: `examples/good-vs-bad/`.
