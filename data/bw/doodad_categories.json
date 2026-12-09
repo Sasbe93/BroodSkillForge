@@ -1,5 +1,5 @@
 {
- "_about": "Tile doodad ids (DD2 / cv5 doodad id) per tileset, grouped by what they show. Classified by eye from the tileset graphics (review t1040), not from editor names: extend or correct a list when you find a doodad that is missing or wrong. Categories: wreckage = destroyed vehicles, units and scrap; remains = bones and skeletons; industrial = intact machinery, crates and pipes; spawn_source = caves, holes, craters, tunnel or temple openings and floor hatches that can plausibly release units. Used by tools/bw/check_doodad_variety.py (wreckage_reason) and check_wave_variety.py (spawn_visible).",
+ "_about": "Tile doodad ids (DD2 / cv5 doodad id) per tileset, grouped by what they show. Classified by eye from the tileset graphics (review), not from editor names: extend or correct a list when you find a doodad that is missing or wrong. Categories: wreckage = destroyed vehicles, units and scrap; remains = bones and skeletons; industrial = intact machinery, crates and pipes; spawn_source = caves, holes, craters, tunnel or temple openings and floor hatches that can plausibly release units. Used by tools/bw/check_doodad_variety.py (wreckage_reason) and check_wave_variety.py (spawn_visible).",
  "tilesets": {
   "desert": {
    "wreckage": [

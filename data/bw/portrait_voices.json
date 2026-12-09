@@ -1,5 +1,5 @@
 {
- "_about": "Who a Brood War transmission portrait sounds like (unit id -> 'female' | 'male' | 'creature' | 'unknown'), and which units are workers. Female portraits are the ones whose unit speech is a woman's voice in Brood War (Medic, Dropship pilot, Sarah Kerrigan, Infested Kerrigan, Raszagal); 'unknown' when not verified (Civilian, Valkyrie, most Protoss). Used by tools/bw/check_speaker_fit.py (review t1040: a named woman spoke through an SCV portrait with a man's unit voice).",
+ "_about": "Who a Brood War transmission portrait sounds like (unit id -> 'female' | 'male' | 'creature' | 'unknown'), and which units are workers. Female portraits are the ones whose unit speech is a woman's voice in Brood War (Medic, Dropship pilot, Sarah Kerrigan, Infested Kerrigan, Raszagal); 'unknown' when not verified (Civilian, Valkyrie, most Protoss). Used by tools/bw/check_speaker_fit.py (review: a named woman spoke through an SCV portrait with a man's unit voice).",
  "female": [
   11,
   16,
