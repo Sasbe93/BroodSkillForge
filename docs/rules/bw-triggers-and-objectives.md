@@ -132,3 +132,17 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Mind-controlled units were not counted at all.
 - **Verify:** Checks: `predelivery:11`. Objective-display check.
 - **Enforcement:** partial
+
+### BW-GATES-AND-DEAD-PAUSES: Explain invulnerable targets and avoid silent post-objective waits
+
+- **Rule:** Non-critter, non-effect units or buildings set invincible must be explained in objectives, transmissions, display text, or comments (or marked `GATE_SIGNAL_OK: <target> :: <reason>`). Never follow completed objectives with a silent `Wait` or countdown longer than 20 s without immediate feedback (`DEAD_PAUSE_OK: <target> :: <reason>`).
+- **Why:** Unexplained invulnerability and silent waits feel broken to players.
+- **Verify:** Checks: `check_gates_and_pauses`. Gates-and-pauses check.
+- **Enforcement:** partial
+
+### BW-DESIGN-COHERENCE-BRIEF: Explicit systems, rescues, choices and main reserve
+
+- **Rule:** Every design note states `SYSTEM_VALUE`, `RESCUE_BUDGET`, `CHOICE_INTEGRITY`, and `MAIN_BASE_RESERVE` with concrete values, and self-review questions Q15-Q18 cover faction logic, survive/lock reasons, the first 60 s after phase transitions, and signalling of non-obvious mechanics.
+- **Why:** Technical checks alone cannot prove that systems, choices, and story logic hold together.
+- **Verify:** Checks: `gate:design_brief`. Design brief and self-review Q15-Q18.
+- **Enforcement:** automated

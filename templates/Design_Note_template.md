@@ -65,6 +65,10 @@ TARGET_DURATION: <Normal minutes> :: <Easy / Hard> :: <objective>=<minutes>; <ob
 POWER_BUDGET: <player start force, economy and income> :: <enemy forces, bases, outposts, waves and income> :: <why the enemy is a real challenge for the planned duration>
 FIRST_CONTACT: <m:ss of the first fight> :: <what the first fight is and where> :: objective <m:ss, the earliest time the first main objective can be done>
 VARIETY: <what is new compared with the previous mission> :: <mission type, start position, tileset, mechanic or enemy that differs>
+SYSTEM_VALUE: <system or key building> :: <decision it creates> :: <concrete benefit> :: <what happens if ignored>
+RESCUE_BUDGET: <total rescuable unit count> :: <total value> :: <why that many (or 0 :: none :: reason)>
+CHOICE_INTEGRITY: <claimed choice or twist> :: <bypassable? yes/no and how> :: <intended? dialogue and objectives agree?>
+MAIN_BASE_RESERVE: <total minerals+gas number> :: <breakdown per field/geyser and why that number>
 (Design brief, checked by tools/lib/design_brief.py in the gate: the first contact must come before the earliest objective
 completion, otherwise the objective is done without a fight; FIRST_CONTACT_LATE_OK: <reason> only when a quiet start is
 the design. Estimate times from path lengths and wave timers, and say in the self-review which were not measured in game.)
@@ -156,7 +160,7 @@ PHASES: base, explore, combat, defense, boss
 
 ## Delivery gate
 `python3 tools/deliver.py <map>` refuses this note if a required line or section is missing (TARGET_DURATION,
-OBJECTIVE_PATHS, TECH_LEVEL, ## Characters, MISSION_TYPE, START_SETUP), if it is not English, or if any check FAILs.
+OBJECTIVE_PATHS, TECH_LEVEL, ## Characters, MISSION_TYPE, START_SETUP, SYSTEM_VALUE, RESCUE_BUDGET, CHOICE_INTEGRITY, MAIN_BASE_RESERVE), if it is not English, or if any check FAILs.
 It also runs `tools/bw/quality_metrics.py` and refuses a mission 4 or more rows below the band in docs/quality-bar.md:
 NO_BASE_DEFEAT: <reason>     (only for a base mission without a base-loss defeat; the defeat is armed once the first
                               building stands, never at t=0; check 66)
@@ -173,5 +177,9 @@ SCRIPT_PLAYER_OK: P<n> :: <reason a Town AI player also owns scripted orders or 
 BUNKER_OK: <x,y|all> :: <reason infantry beside a bunker do not run EnBk>   (check 72)
 ISOLATED_UNIT_OK: <x,y|group> :: <purpose for computer ground units on terrain unreachable on foot>   (check 73)
 REWARD_SMALL_OK: <reason an optional/secret reward is intentionally modest>   (Self-review Q14 / check 68)
+COLOCATED_OK: <x,y> :: <reason two units or structures intentionally share coordinates>   (check 77)
+ENEMY_ANSWER_OK: <anti-air|detection> :: <reason the player intentionally lacks that answer>   (check 78)
+GATE_SIGNAL_OK: <trigger or unit> :: <reason an invulnerable unit needs no separate explanation>   (check 79)
+DEAD_PAUSE_OK: <trigger> :: <reason a >20 s wait after objective completion is intentional>   (check 79)
 Every *_OK line needs a concrete reason of its own (4+ words); placeholders FAIL (check 59). Delete unused lines.
 QUALITY_BAND_OK: <reason>     (only when the map is deliberately below the band, e.g. a short no-base hero mission on a small map)

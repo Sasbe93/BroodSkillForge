@@ -36,6 +36,10 @@ TARGET_DURATION: 21 :: Easy 21 / Hard 21 (the countdown is fixed; difficulty cha
 POWER_BUDGET: Command Center, one Barracks, one Supply Depot, six SCVs and six marines :: a Templar Hall main with an expansion AI, a forward gateway, a cave field army and eleven waves on three relays :: the player must split between three relays while the base is still thin
 FIRST_CONTACT: 1:30 :: the Protoss patrols on the north road meet the first marines sent to the North Relay at 58,14 :: objective 10:00 (all three relays captured at the earliest)
 VARIETY: a capture-then-hold mission on three relays :: unlike Last Light the player first takes the stations and then holds them on separate fronts
+SYSTEM_VALUE: Three relay station turrets :: capture and hold relays vs abandon a front :: each captured relay hands over its Missile Turret and advances the uplink :: losing any relay blocks uplink completion
+RESCUE_BUDGET: 4 :: stranded Goliath crew in western canyon (about 400 minerals, 200 gas equivalent) :: mobile anti-air boost for defending three split fronts without trivializing them
+CHOICE_INTEGRITY: Hold all three relays at uplink end :: bypassable? no, completion checks all three relays simultaneously :: intended; briefing and HUD state all three must be held
+MAIN_BASE_RESERVE: 30000 :: 8 mineral patches (20000 minerals) and 1 vespene geyser (10000 gas) :: sustains three-front defence across the 20-minute countdown
 
 ## Start setup
 START_SETUP: build-up :: a thin landing: Command Center, one Barracks, one Supply Depot, six SCVs and six marines; everything else is built while the clock runs

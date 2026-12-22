@@ -104,3 +104,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** The AI hijacked scripted units; guards and waves shared one colour.
 - **Verify:** Checks: `check_script_player_ai`. Script-player check.
 - **Enforcement:** automated
+
+### BW-ENEMY-ANSWERS: Reachable player answers for enemy air and cloaked units
+
+- **Rule:** If hostile computer forces include air units, permanently cloaked units, or pre-cloaked/burrowed units, the player must have a reachable anti-air unit/building/spell or detector (preplaced, trigger-given, rescuable, or producible). Document deliberate exceptions with `ENEMY_ANSWER_OK: <anti-air|detection> :: <reason>`.
+- **Why:** Maps without anti-air or detection leave enemies uncounterable.
+- **Verify:** Checks: `check_enemy_answers`. Enemy-answers check.
+- **Enforcement:** automated

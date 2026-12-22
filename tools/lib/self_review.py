@@ -3,7 +3,7 @@
 is missing or unanswered, an answer is a placeholder, too short, generic (no concrete map reference), or copied
 (the same answer twice, the template's hint text, or another map's self-review), and when it admits that content was
 added to reach a metric ('carried the action count over the band', 'to reach the threshold'). Brood War maps answer
-Q1-Q14 (QUESTIONS + QUESTIONS_BW); tools/bw/check_review_claims.py compares the answers with the check data.
+Q1-Q18 (QUESTIONS + QUESTIONS_BW); tools/bw/check_review_claims.py compares the answers with the check data.
 
 A concrete reference is at least one of: a coordinate '(x, y)' or 'x,y', a time ('90 s', '4:30', 't=120'), a quoted
 or back-quoted name, or a word that is a location, trigger, function, quest or unit name of this map (the vocabulary
@@ -52,6 +52,14 @@ QUESTIONS_BW = [      # review (Brine Errand): Brood War questions after Q8
      'for every optional objective and secret: the effort to earn it (encounters, path length, risk) and the concrete reward '
      '(unit type/count, stats/tech/resources); why the reward clearly outweighs the effort, or REWARD_SMALL_OK reason '
      '(or state honestly that there are no optional objectives or secrets)'),
+    ('Q15', 'Faction and mechanic logic in the story',
+     'why the faction does what the mechanics demand, and the exact in-game line, objective text or scene where the player learns it'),
+    ('Q16', 'Why targets survive, lock, or end the mission',
+     'why key structures must survive, why any target is invulnerable or locked, and the exact in-game place where the player learns each'),
+    ('Q17', 'First 60 seconds after each phase transition',
+     'for every phase transition or completed objective set: what the player sees and hears in the next 60 s (dialogue, timer window, objective update, camera, spawn or ending), proving there is no silent dead pause'),
+    ('Q18', 'How non-obvious mechanics are signalled',
+     'every non-obvious interaction (beacon hold, zone-stay, escorting, conditional reward or cap) and the concrete in-game effect, timer, objective line or spoken hint that teaches it'),
 ]
 # admissions that content was added to reach a metric (Cursor's Brine Errand self-review, Q7: 'I added the later
 # ultralisk mixes because a slow walk home still needed pressure ..., and that also carried the action count over the band')

@@ -41,6 +41,10 @@ TARGET_DURATION: 30 :: Easy 25 / Hard 38 :: Reach Fort Wren with the strike team
 POWER_BUDGET: four Zealots, three Dragoons, two High Templar and an Observer, no base until the pact :: two nests with sunken colonies and their own town AI, a Brood Hive with a lurker line and siege waves on the fort :: the strike team is out-numbered on the road and the base arrives only in phase 2
 FIRST_CONTACT: 0:40 :: the zergling and hydralisk pack on the open ruins road at 24,100 charges the strike team :: objective 4:00 (Fort Wren reached at the earliest)
 VARIETY: a no-base landing that turns into a base mission after the pact :: two phases, an ally hero to protect and three nests to break
+SYSTEM_VALUE: Colony Academy protection side goal :: shield Fort Wren's interior vs rush the three nests :: keeps Terran medics/marines joining after the pact :: losing the Academy forfeits the infantry reinforcement without blocking victory
+RESCUE_BUDGET: 10 :: dormant Protoss outpost (4 Probes), 2 stasis Zealots, and 4 optional reward infantry if kept separate (total 6 guaranteed rescues plus 4 conditional) :: rewards pushing into Fort Wren and exploring the north stasis cell
+CHOICE_INTEGRITY: No-base arrival switching to base pact :: bypassable? no, the dormant outpost transfers only on reaching Fort Wren :: intended; phase 1 briefing clearly directs the team to the fort
+MAIN_BASE_RESERVE: 26000 :: 8 mineral patches (16000 minerals) and 1 vespene geyser (10000 gas) at the dormant outpost :: supports phase 2 siege against three Zerg nests
 
 ## Start setup
 START_SETUP: no-base :: a strike team of four Zealots, three Dragoons, two High Templar and an Observer; the base comes with the pact in phase 2

@@ -15,6 +15,10 @@ GOOD = '''TARGET_DURATION: 12 :: Easy 15 / Hard 10 :: Hold the ford=12
 POWER_BUDGET: hero and six footmen with one mine :: two enemy bases with towers and steady waves :: the enemy has twice the army
 FIRST_CONTACT: 1:30 :: the first wave crosses the ford at the old mill :: objective 6:00 (ford held at the earliest)
 VARIETY: first defence mission of the campaign on a river map :: start in the south-west instead of the north
+SYSTEM_VALUE: Ford watchtower :: defend early vs retreat to town :: delays wave pressure and buys build time :: enemy breaches the mill two minutes sooner
+RESCUE_BUDGET: 3 :: three stranded militia footmen :: small boost rewarding the eastern bank detour
+CHOICE_INTEGRITY: Hold the ford vs fall back :: bypassable? no, losing the mill ends the hold :: intended; dialogue states the mill must stand
+MAIN_BASE_RESERVE: 12000 :: one starting gold mine at the town hall :: sustains steady defenders for twelve minutes
 '''
 expect('design_brief: complete brief passes', DB.problems(GOOD), False)
 expect('design_brief: missing VARIETY fails', DB.problems(GOOD.replace('VARIETY:', 'X:')), True)
@@ -22,6 +26,12 @@ expect('design_brief: placeholder fails', DB.problems(GOOD.replace('the first wa
 late = GOOD.replace('FIRST_CONTACT: 1:30', 'FIRST_CONTACT: 7:00')
 expect('design_brief: contact after the objective fails', DB.problems(late), True)
 expect('design_brief: late contact with a real reason passes', DB.problems(late + 'FIRST_CONTACT_LATE_OK: the opening is a quiet scouting phase by design\n'), False)
+expect('design_brief: missing SYSTEM_VALUE fails', DB.problems(GOOD.replace('SYSTEM_VALUE:', 'X:')), True)
+expect('design_brief: missing RESCUE_BUDGET fails', DB.problems(GOOD.replace('RESCUE_BUDGET:', 'X:')), True)
+expect('design_brief: missing CHOICE_INTEGRITY fails', DB.problems(GOOD.replace('CHOICE_INTEGRITY:', 'X:')), True)
+expect('design_brief: missing MAIN_BASE_RESERVE fails', DB.problems(GOOD.replace('MAIN_BASE_RESERVE:', 'X:')), True)
+expect('design_brief: non-numeric RESCUE_BUDGET fails', DB.problems(GOOD.replace('RESCUE_BUDGET: 3 ::', 'RESCUE_BUDGET: several ::')), True)
+expect('design_brief: non-numeric MAIN_BASE_RESERVE fails', DB.problems(GOOD.replace('MAIN_BASE_RESERVE: 12000 ::', 'MAIN_BASE_RESERVE: plenty ::')), True)
 
 def wav(samples, fr=16000):
     b = io.BytesIO(); w = wave.open(b, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(fr)

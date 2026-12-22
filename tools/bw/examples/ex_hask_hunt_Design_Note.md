@@ -36,6 +36,10 @@ TARGET_DURATION: 28 :: Easy 23 / Hard 36 :: Storm the Command Post and kill the 
 POWER_BUDGET: Hatchery, Spawning Pool, five Drones, six Zerglings and two Overlords :: a Terran main with a Command Post plateau, an expansion, road guards and twelve rising waves from two gates :: the brood must grow under pressure before it can storm the plateau
 FIRST_CONTACT: 2:30 :: the first main wave from the Terran Gate reaches the Home Nest at t=150 s :: objective 8:00 (Command Post stormed at the earliest)
 VARIETY: a hunt for a traitor general with a timed second target :: the objective moves to the Fallback Bunker, unlike any other example
+SYSTEM_VALUE: Bone Ridge overlook optional objective :: spend scouting time east vs rush Command Post :: reveals the plateau and fallback route before phase 2 :: player still wins but sees the dropship pivot later
+RESCUE_BUDGET: 0 :: none :: assassination and pursuit mission with no rescuable units
+CHOICE_INTEGRITY: Command Post kill then timed Fallback Bunker :: bypassable? no, killing Hask triggers the bunker escape countdown :: intended; dialogue warns Hask holds a fallback position
+MAIN_BASE_RESERVE: 26000 :: 8 mineral patches (16000 minerals) and 1 vespene geyser (10000 gas) :: finances a Zerg build-up capable of breaking both the plateau and the bunker
 
 ## Start setup
 START_SETUP: build-up :: the second brood: Hatchery, Spawning Pool, five Drones, six Zerglings and two Overlords; everything else grows during the mission

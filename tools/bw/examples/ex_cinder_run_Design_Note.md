@@ -38,6 +38,10 @@ TARGET_DURATION: 25 :: Easy 20 / Hard 30 :: Nest must not fall=25; captive Queen
 POWER_BUDGET: Hatchery, Spawning Pool, Evolution Chamber, six Drones and six Zerglings :: a Terran compound with bunkers and barracks, a wrecked forward outpost, road guards and rising waves with vultures, goliaths and siege tanks :: the compound out-guns the young brood until the Queen is free
 FIRST_CONTACT: 1:30 :: firebats and marines at the first bend of the lava road (38,68) meet the first zerglings sent east :: objective 6:00 (Queen freed from the pens at the earliest)
 VARIETY: a rescue on the lava road with an escort back and an infest side goal :: differs from the hold and escort examples by a growing Zerg base and a pursuit after the rescue
+SYSTEM_VALUE: Wrecked outpost Infestation side goal :: divert Drones/Queen time vs extract immediately :: adds a forward Terran-style foothold near the lava road :: retreat relies solely on the Home Nest
+RESCUE_BUDGET: 1 :: captive Brood Queen Ixa (primary hero objective) :: single high-value rescue keeps focus on the extraction and pursuit
+CHOICE_INTEGRITY: Infest outpost vs straight return :: bypassable? yes, infesting is optional :: intended; objectives mark it secondary so extraction can finish immediately
+MAIN_BASE_RESERVE: 24000 :: 8 mineral patches (14000 minerals) and 1 vespene geyser (10000 gas) :: sustains zergling/hydralisk growth during both outbound push and return pursuit
 
 ## Start setup
 START_SETUP: small-base :: the brood's young hive: Hatchery, Spawning Pool, Evolution Chamber, six Drones, six Zerglings; everything else is grown in the mission

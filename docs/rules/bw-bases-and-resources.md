@@ -83,3 +83,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** A base block was pasted from an earlier mission.
 - **Verify:** Checks: `check_base_copy`. Base-copy check.
 - **Enforcement:** automated
+
+### BW-NO-COLOCATED-PLACEMENTS: No overlapping resources or buildings
+
+- **Rule:** Never stack mineral fields, geysers, gas buildings, or non-addon buildings on the same coordinates (a gas building on top of its geyser is expected). Document intentional overlaps with `COLOCATED_OK: <x,y> :: <reason>`.
+- **Why:** Overlapping placements silently hide duplicated resources or structures.
+- **Verify:** Checks: `check_colocated`. Co-located placement check.
+- **Enforcement:** automated

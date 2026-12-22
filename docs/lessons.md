@@ -188,3 +188,6 @@ that a human playtester rejected.
     only a replay that re-arms preserved triggers showed it.
   - Never put reaction mechanics on a player that also owns staged wave spawns: their Waits block the whole list.
   - Every ScmDraft import gets the black-tile check; repair only the null tiles and report their coordinates.
+
+## Design coherence lesson
+Technical checks can pass while a mission still feels incoherent: stacked resources or buildings, enemy air or cloaked units with no reachable counter, unexplained invulnerable targets, long silent waits after objective completion, and unexamined choices or non-obvious mechanics. Checks 77-79 (`check_colocated`, `check_enemy_answers`, `check_gates_and_pauses`), design brief lines (`SYSTEM_VALUE`, `RESCUE_BUDGET`, `CHOICE_INTEGRITY`, `MAIN_BASE_RESERVE`), and self-review Q15-Q18 enforce these before delivery.

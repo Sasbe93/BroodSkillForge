@@ -755,6 +755,10 @@ def run_safe(path):
     R+=_guard(R,'75 mineral types',lambda: check_mineral_types.run(path),[])
     import check_player_slots
     R+=_guard(R,'76 player slots',lambda: check_player_slots.run(path),[])
+    import check_colocated, check_enemy_answers, check_gates_and_pauses
+    R+=_guard(R,'77 colocated placements',lambda: check_colocated.run(path),[])
+    R+=_guard(R,'78 enemy answers',lambda: check_enemy_answers.run(path),[])
+    R+=_guard(R,'79 gates and pauses',lambda: check_gates_and_pauses.run(path),[])
     return R
 if __name__=='__main__':
     _args=list(sys.argv[1:]); _emit='--emit-reports' in _args

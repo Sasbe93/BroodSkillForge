@@ -15,3 +15,5 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] The map opens in the ScmDraft 2 with everything visible.
 - [ ] `Self_Review_<map>.md` answers every question with concrete names, places and times of this map, and admits no shortcut.
 - [ ] My report says honestly what was not tested in game.
+- [ ] `check_colocated`, `check_enemy_answers`, and `check_gates_and_pauses` pass (checks 77-79).
+- [ ] Self-review Q15-Q18 answer faction/mechanic logic, survive/lock reasons, the first 60 s after each phase transition, and signalling of non-obvious mechanics.

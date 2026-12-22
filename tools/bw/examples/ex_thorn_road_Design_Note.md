@@ -35,6 +35,10 @@ TARGET_DURATION: 18 :: Easy 15 / Hard 23 :: Escort Archivist Telar to the Warp C
 POWER_BUDGET: Nexus, Gateway, Forge, Cybernetics Core, six Probes, four Zealots and two Dragoons :: three Dominion bunkers with ambush squads along the road, the ford guards and a listening post that calls the ridge ambush :: the escort crosses five legs with an ambush on three of them
 FIRST_CONTACT: 2:30 :: the Ford Ambush squad runs out from behind its bunker when the caravan reaches the ford at 52,63 :: objective 8:00 (archivist at the Warp Conduit at the earliest)
 VARIETY: a Protoss escort along a five-leg road :: the only example where the objective walks on its own and the player must clear ahead of it
+SYSTEM_VALUE: Five-leg escort road vs listening post side goal :: clear ambushes ahead vs spend tempo knocking out the post :: removes flanking threat and yields optional intel :: escort still clears the road if ignored but takes more pressure
+RESCUE_BUDGET: 0 :: none :: escort mission where Archivist Telar starts under allied control rather than waiting to be freed
+CHOICE_INTEGRITY: Five-leg escort to Warp Conduit :: bypassable? no, Telar must walk every ambush leg :: intended; dialogue explains the codex convoy must use the road
+MAIN_BASE_RESERVE: 26000 :: 8 mineral patches (16000 minerals) and 1 vespene geyser (10000 gas) :: funds steady Zealot and Dragoon reinforcements to screen Telar
 
 ## Start setup
 START_SETUP: small-base :: the exarch's outpost: Nexus, Gateway, Forge, Cybernetics Core, two Pylons, six Probes, four Zealots and two Dragoons; two minutes to ready the escort before the caravan leaves

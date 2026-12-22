@@ -30,6 +30,10 @@ TARGET_DURATION: 16 :: Easy 16 / Hard 16 (the timer is fixed; difficulty changes
 POWER_BUDGET: an established station with Command Center, two Barracks, Academy, Factory and Engineering Bay :: two hive clusters and the southern dunes send waves on three approaches for fifteen minutes :: the station holds only if all three bunker lines are kept
 FIRST_CONTACT: 1:00 :: the first North Gate wave comes down the valley road to the bunkers at 61,46 :: objective 15:00 (the evacuation fleet arrives on the fixed timer)
 VARIETY: a Terran hold against three approaches with a fixed timer :: the only example that starts with a finished base and has no route to walk
+SYSTEM_VALUE: Established station production buildings :: invest in Barracks/Factory defence vs greedily expand :: converts mineral caches into turrets, tanks and repairs :: frontline bunkers fold under late three-front waves
+RESCUE_BUDGET: 0 :: none :: hold-out defence mission with no rescuable units, only optional resource caches
+CHOICE_INTEGRITY: Fixed 15-minute evacuation hold :: bypassable? no, victory waits for the evacuation fleet timer :: intended; dialogue states the fleet cannot arrive early
+MAIN_BASE_RESERVE: 28000 :: 8 mineral patches (18000 minerals) and 2 vespene geysers (10000 gas) :: supports continuous bunker repairs and unit replacement through minute 15
 
 ## Start setup
 START_SETUP: established :: a mining station held for months: Command Center, two Barracks, Academy, Factory and Engineering Bay already stand

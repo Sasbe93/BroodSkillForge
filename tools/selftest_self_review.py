@@ -22,6 +22,10 @@ GOOD = {
  'Q12': 'The last scripted wave comes at 1140 s; victory comes at the 20 minute countdown (1200 s), so the gap is 60 s, and the town AI keeps attacking until then; earliest victory is also 1200 s because it is timed.',
  'Q13': 'Away from the relays: the stranded Goliath crew at (22, 86), the forward gateway at (92, 17), two free expansions at (106, 10) and (106, 80); the north-west corner (0-32, 0-32) stays empty because it is cliff and water.',
  'Q14': 'The optional Goliath crew at (22, 86) costs clearing one Zergling/Hydralisk camp (6 units) and grants 6 Goliaths plus +1 vehicle weapons (Set Score/upgrade or Alan Schezar hero variant), clearly outweighing the effort.',
+ 'Q15': 'The Signal Corps needs all three relay transmitters active together because interference cancels a single beam; Captain Kell states this in the briefing line before "North Relay" unlocks at 0:15.',
+ 'Q16': 'The Command Center at (26, 73) must survive because losing it removes the uplink receiver (stated in Objectives at 0:05); no enemy building is invulnerable except the sealed cave gate doodad warned by Oduya.',
+ 'Q17': 'When "North Relay" flips at 240 s, Oduya immediately transmits a 6 s radio update, centres the camera on (70, 22), starts the 1200 s uplink timer window, and spawns a probe attack from "East Pass" at 255 s.',
+ 'Q18': 'Capturing each relay requires keeping 3 own troops inside the beacon for 10 s; a flashing ping, displayed countdown notice, and beacon highlight mark the pad at (70, 22) with no hidden cap.',
 }
 TITLES = {q: t for q, t, h in SR.QUESTIONS + SR.QUESTIONS_BW}
 ok = True
@@ -53,9 +57,10 @@ expect('too short', dict(GOOD, Q4='All difficulties are fine.'), 'too short')
 expect('generic answer', dict(GOOD, Q5='Every scripted mechanic was checked carefully and works as intended for every instance in the whole mission, nothing was found that could break, all good and tested thoroughly by me.'), 'generic')
 expect('copied answer', dict(GOOD, Q8=GOOD['Q7']), 'copies the answer')
 expect('template hint as answer', dict(GOOD, Q1=SR.QUESTIONS[0][2] + ' ' + SR.QUESTIONS[0][2]), 'template hint')
-expect("copied from another map's self-review", GOOD, 'copies 14 answers', others=True)
+expect("copied from another map's self-review", GOOD, 'copies 18 answers', others=True)
 expect('BW question missing (Q11 wave sources)', {k: v for k, v in GOOD.items() if k != 'Q11'}, 'lacks Q11')
 expect('BW question missing (Q14 reward weight)', {k: v for k, v in GOOD.items() if k != 'Q14'}, 'lacks Q14')
+expect('BW question missing (Q17 phase transition)', {k: v for k, v in GOOD.items() if k != 'Q17'}, 'lacks Q17')
 #: Cursor's Brine Errand self-review admitted content added to reach a metric (Q7)
 BRINE_Q7 = ('The design note has no *_OK line. I added the later ultralisk mixes because a slow walk home still needed pressure after '
             '10 minutes, and that also carried the action count over the band. They are not copies of the two-zergling pack.')
