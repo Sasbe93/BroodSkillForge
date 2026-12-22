@@ -32,5 +32,8 @@ Do not execute any build task yet — setup only. I will give you the actual tas
    - All in-game names and text must be in English.
    - Never commit Blizzard game files (tilesets, extracted assets) or generated maps, and never git push without my explicit OK.
    - Record my design or playtest feedback in the repository per the "Feedback" section of AGENTS.md.
-6. Report back briefly what was installed (and if anything like Blizzard tileset files could not be obtained publicly) and confirm that the preflight and selftests are green.
+6. On this first setup, ask me once who should test maps in game, and record my answer in the repository (AGENTS.md "Feedback" notes or the project's settings) so later sessions follow it without asking again:
+   a) You (the agent) test the maps yourself. If your own machine cannot run the game, you may need access to my computer for that; say so clearly and ask before using it.
+   b) I (the player) test the maps myself and send you the results (replays, logs, screenshots).
+7. Report back briefly what was installed (and if anything like Blizzard tileset files could not be obtained publicly) and confirm that the preflight and selftests are green.
 ```
