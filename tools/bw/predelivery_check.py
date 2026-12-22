@@ -757,9 +757,21 @@ def run_safe(path):
     R+=_guard(R,'76 player slots',lambda: check_player_slots.run(path),[])
     return R
 if __name__=='__main__':
-    rc=0
-    for p in sys.argv[1:]:
+    _args=list(sys.argv[1:]); _emit='--emit-reports' in _args
+    if _emit: _args.remove('--emit-reports')
+    _inbox='feedback/inbox'
+    if '--report-inbox' in _args:
+        _i=_args.index('--report-inbox'); _inbox=_args[_i+1]; del _args[_i:_i+2]
+    rc=0; _fails=[]
+    for p in _args:
         print('###',p)
         for l in run_safe(p):
-            print(l); rc|=l.startswith('FAIL')
+            print(l)
+            if l.startswith('FAIL'): rc|=1; _fails.append(('predelivery_check', l))
+    if _emit and _fails:
+        try:
+            _fb=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','feedback')
+            if _fb not in sys.path: sys.path.insert(0,_fb)
+            import report as FB_R; FB_R.emit_from_failures(_fails,inbox=_inbox,severity='error')
+        except Exception: pass
     sys.exit(rc)

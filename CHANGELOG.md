@@ -2,6 +2,12 @@
 
 All notable changes to VibeBroodForge. Versions follow `VERSION`; older history is in `git log`.
 
+## Unreleased
+
+### Added
+- Error & playtest quality feedback loop (`docs/feedback-loop.md`, `docs/feedback-report.schema.json`, `tools/feedback/`): structured failure reports in `feedback/inbox/`, sanitizer, consent-gated GitHub issue submission (`submit.py`), diff-based PR guard (`guard_no_weakening.py`), GitHub issue/PR templates and triage/gate workflows, setup-time consent in `START_PROMPT.md`, and mandatory end-of-session consent template in `AGENTS.md`.
+- Opt-in `--emit-reports` / `--report-inbox` flags in `tools/bw/predelivery_check.py` without changing pass/fail behavior.
+
 ## 0.13.0 - 2026-11-25
 
 Cold Reactor v4 on the user's second ScmDraft edit and the black-tile steering. Rules are listed in

@@ -93,3 +93,6 @@ delivered, and offer two options:
 
 Record the answer in the design note; if the user declines testing, say in the delivery that the new content is
 untested in-game.
+
+## Error feedback loop
+Sanitized, consent-gated error reports and playtest quality feedback flow from checks and user-reported playthroughs back into rules, checks, and regression fixtures (with manual maintainer merges): see [`docs/feedback-loop.md`](docs/feedback-loop.md), [`docs/fix-agent-prompt.md`](docs/fix-agent-prompt.md), and `tools/feedback/`.

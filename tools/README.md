@@ -54,3 +54,6 @@ See `DEPENDENCIES.md` for what each tool needs and `external/README.md` for file
 ## Voice delivery
 - `lib/voice_delivery.py`: VO markup v1 parser, free renderer (segments + silence, emotion presets, local stress via ffmpeg rubberband), line check, Voice_Script.md writer/reader. Spec: `docs/voice-delivery-markup.md`.
 - `bw/check_voice_delivery.py`: FAIL voiced lines without delivery notes (also run by `predelivery_check.py`).
+
+## Error feedback loop
+- `feedback/`: structured failure reports (`report.py`), sanitizer (`sanitize.py`), consent-gated GitHub submission (`submit.py`), diff-based PR guard (`guard_no_weakening.py`), and `selftest_feedback.py`. See `docs/feedback-loop.md`.
