@@ -296,7 +296,7 @@ Record the answer in the design note; if the user declines testing, say in the d
 ## Briefing and voiced dialogue (fixed rule)
 - Every campaign mission has a briefing (MBRF): objectives (`m.b_obj`), speaking portraits (`m.b_portrait`) and voiced lines (`m.b_trans`, built with `m.B(...)`), ending with `m.b_end()`. Predelivery check 36 FAILs an empty briefing. Exception only as mission design: `NO_BRIEFING_OK: <reason>` in the Design_Note.
 - Every story line (briefing and in-mission) is voiced: `snd=m.voice(key,text,script=...,speaker=...,profile=...,**CAST[who])` renders a WAV with TTS and embeds it; in-mission lines use `m.trans(text,portrait_unit,loc,snd)` (Transmission), not Display Text. Display Text is for status lines (counters, "OBJECTIVES UPDATED"), never for a character speaking. Predelivery check 37 FAILs a campaign mission with 0 voiced lines or with speaker lines ("Name: text") shown as plain text. Exception only as mission design: `NO_VOICE_OK: <reason>` in the Design_Note.
-- Voice engine: edge-tts (online Microsoft service; `pip install edge-tts`, plus ffmpeg). Output rights and alternatives: DEPENDENCIES.md "Voiced dialogue for Brood War". If the engine is not available, stop and tell the user; never ship a text-only mission silently.
+- Voice engine: edge-tts (online Microsoft service; `pip install edge-tts`, plus ffmpeg). Output rights and alternatives: DEPENDENCIES.md "Voiced dialogue for Brood War". If the engine is not available, install it yourself (`pip install edge-tts` and `ffmpeg`); ask the user only if truly impossible, and never ship a text-only mission silently.
 - Worked example: `tools/bw/example_mission.py`.
 
 ## Example missions: copy the structure, never the design (fixed rule)

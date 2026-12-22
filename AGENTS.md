@@ -1,7 +1,7 @@
 # AGENTS.md - start here
 
 You are an AI agent (Cursor, Claude Code, Codex, Copilot, Gemini, ...) using VibeBroodForge to build StarCraft: Brood
-War content. This file is the single entry point; `CLAUDE.md`, `GEMINI.md`,
+War content. For a ready-to-paste setup-only prompt for a new agent, see [`START_PROMPT.md`](START_PROMPT.md). This file is the single entry point; `CLAUDE.md`, `GEMINI.md`,
 `.cursor/rules/vibebroodforge.mdc` and `.github/copilot-instructions.md` only point here. Open the **repository root**
 as your workspace (agents read this file from the workspace root), and run every tool from the repository root.
 
@@ -77,7 +77,7 @@ as your workspace (agents read this file from the workspace root), and run every
   heroes, buildings or abilities, ask how it gets tested (README "Ask the user how new content gets tested").
 - Never deliver with a FAIL, and never hide one: say what failed, what was not tested in-game, and why.
 - Never silently downgrade: if a required tool or data set is missing (isomtool, tileset files, edge-tts, ffmpeg),
-  stop and tell the user what to install (`DEPENDENCIES.md`, `external/README.md`, `docs/bw-terrain-setup.md`). A
+  install it yourself (`DEPENDENCIES.md`, `external/README.md`, `docs/bw-terrain-setup.md`), and ask the user only if something is truly impossible without them (for example Blizzard tileset files that have no public standalone download, or a login). A
   fresh clone has none of them, and `tools/deliver.py` stops first. No rectangle-plateau terrain, no text-only
   missions as a fallback.
 - Never commit Blizzard game files (tileset files, extracted assets) or generated maps (`output/` is git-ignored).

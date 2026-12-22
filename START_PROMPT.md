@@ -1,0 +1,36 @@
+# Start prompt (setup only)
+
+Copy and paste the prompt below to a new AI agent when setting up VibeBroodForge for the first time. It covers setup and rules only; give your actual map, mission, or campaign request afterwards.
+
+```text
+Set yourself up to work with VibeBroodForge: https://github.com/Sasbe93/VibeBroodForge
+Do not execute any build task yet — setup only. I will give you the actual task afterwards.
+
+1. Clone the repository and always work from the repository root.
+2. Read AGENTS.md completely. It is the binding entry point. Then read everything AGENTS.md requires before building (docs/lessons.md, docs/bw-mission-rules.md, docs/quality-bar.md, docs/rules/, docs/checklists/pre-build.md, docs/checklists/pre-delivery.md, docs/quality-system.md, and the guides for the task).
+3. Install ALL dependencies from DEPENDENCIES.md, external/README.md, and docs/bw-terrain-setup.md YOURSELF:
+   - Python packages from requirements.txt (including edge-tts for voiced dialogue),
+   - ffmpeg,
+   - isomtool built from source via python3 tools/bw/build_isomtool.py (which clones and builds Chkdraft, RareCpp, StormLib, and CascLib),
+   - external/bw/vcod_seeds.txt via python3 tools/bw/extract_vcod.py <any public .scx/.scm map> (or $BW_VCOD_SEEDS),
+   - BW tileset files into tools/lib/bw/tileset/ (tools/bw/extract_tilesets.py).
+   Find the public sources yourself. I supply no files, and my PC and game installation are off limits. Ask me only when something provably cannot be done without me (for example Blizzard tileset files if no public source is available, or a login), and then state exactly what is missing and why.
+4. Verify the setup:
+   - The delivery gate preflight reports nothing missing:
+     python3 -c "import sys; sys.path.insert(0, 'tools'); import deliver; missing = deliver.preflight('bw'); print(missing); sys.exit(1 if missing else 0)"
+   - The selftests pass:
+     python3 tools/selftest_agent_setup.py
+     python3 tools/selftest_examples.py
+     python3 tools/selftest_provenance.py
+     python3 tools/selftest_quality_system.py
+     python3 tools/selftest_self_review.py
+5. Remember and follow these rules for every later task:
+   - Follow the fixed workflow in AGENTS.md in order: Provenance (tools/provenance.py), Campaign outline (docs/campaign-design-catalog.md), Design Note (templates/Design_Note_template.md), Trace every path (tools/bw/path_tool.py), Shortcuts/pressure/tech, Build only with the repository's builders (tools/lib/bw/sclib.py and missionkit.py), Predelivery check (tools/bw/predelivery_check.py), Opening review (tools/bw/opening_review.py --timeline), Quality band (tools/bw/quality_metrics.py), Self-review (templates/Self_Review_template.md), Independent review by a fresh agent (docs/review-prompt.md) if possible, Gate (tools/deliver.py).
+   - Deliver only the ZIP produced by tools/deliver.py. Never edit, bypass, or game checks, never copy QUALITY_BAND_OK: from an example, and never dismiss a FAIL as "known".
+   - Before building new or changed units, heroes, buildings, or abilities, ask me how they will be tested (and test via a generated test map if chosen).
+   - Report honestly what was checked only statically or in simulation and not tested in game.
+   - All in-game names and text must be in English.
+   - Never commit Blizzard game files (tilesets, extracted assets) or generated maps, and never git push without my explicit OK.
+   - Record my design or playtest feedback in the repository per the "Feedback" section of AGENTS.md.
+6. Report back briefly what was installed (and if anything like Blizzard tileset files could not be obtained publicly) and confirm that the preflight and selftests are green.
+```

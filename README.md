@@ -6,7 +6,7 @@ ranked/melee maps.
 This repository contains **no finished maps or campaigns** and **no Blizzard assets**. It contains what you need to
 build and verify your own.
 
-**AI agents: start with [`AGENTS.md`](AGENTS.md)** (fixed workflow per task, checks that must pass). Open the repository
+**AI agents: start with [`AGENTS.md`](AGENTS.md)** (setup-only copy-paste prompt for new agents: [`START_PROMPT.md`](START_PROMPT.md)) (fixed workflow per task, checks that must pass). Open the repository
 root as your workspace so your agent loads it, read [`docs/lessons.md`](docs/lessons.md) and
 [`docs/quality-bar.md`](docs/quality-bar.md), and deliver only what `python3 tools/deliver.py MAP` packs.
 
