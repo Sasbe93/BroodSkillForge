@@ -178,6 +178,7 @@ BUNKER_OK: <x,y|all> :: <reason infantry beside a bunker do not run EnBk>   (che
 ISOLATED_UNIT_OK: <x,y|group> :: <purpose for computer ground units on terrain unreachable on foot>   (check 73)
 REWARD_SMALL_OK: <reason an optional/secret reward is intentionally modest>   (Self-review Q14 / check 68)
 COLOCATED_OK: <x,y> :: <reason two units or structures intentionally share coordinates>   (check 77)
+- `MAIN_BASE_RESOURCES: <reason>` (when the player's main base intentionally has 2+ vespene geysers; WARN, never FAIL)
 ENEMY_ANSWER_OK: <anti-air|detection> :: <reason the player intentionally lacks that answer>   (check 78)
 GATE_SIGNAL_OK: <trigger or unit> :: <reason an invulnerable unit needs no separate explanation>   (check 79)
 DEAD_PAUSE_OK: <trigger> :: <reason a >20 s wait after objective completion is intentional>   (check 79)

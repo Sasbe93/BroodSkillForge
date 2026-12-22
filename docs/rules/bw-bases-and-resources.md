@@ -90,3 +90,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Overlapping placements silently hide duplicated resources or structures.
 - **Verify:** Checks: `check_colocated`. Co-located placement check.
 - **Enforcement:** automated
+
+### BW-MAIN-BASE-RESOURCES: Main-base vespene geyser count
+
+- **Rule:** A player's main base (within 12 tiles / 384 px of the human player's Start Location or main town hall) normally has one vespene geyser. Two or more vespene geysers emit a `WARN` unless justified in the Design Note with `MAIN_BASE_RESOURCES: <reason>` (4+ words). Applies to missions, campaigns, and all other maps; never a `FAIL`.
+- **Why:** Multiple main-base geysers silently double early gas income unless explicitly intended by the map design.
+- **Verify:** Checks: `check_main_base_resources`. Main-base resource count check (WARN only).
+- **Enforcement:** partial

@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import check_colocated as CC
+import check_main_base_resources as CMBR
 import check_enemy_answers as EA
 import check_gates_and_pauses as GP
 
@@ -158,6 +159,35 @@ def main():
             trigs=[trig_rec([act_rec(12, s=1), act_rec(9, s=2), act_rec(4, time=35000)])],
         )
         expect('gates_and_pauses: completed objective + message + Wait -> OK', GP.run(p_pause_ok), False)
+
+        # 4. check_main_base_resources (WARN only, never FAIL)
+        def expect_warn(label, lines, want_warn):
+            has_fail = any(l.startswith('FAIL') for l in lines)
+            has_warn = any(l.startswith('WARN') for l in lines)
+            ok = (not has_fail) and (has_warn == want_warn)
+            print(('  ok   ' if ok else '  FAIL ') + label + ('' if ok else f' -> {lines}'))
+            if not ok:
+                FAILS.append(label)
+
+        p_mbr_bad = write_chk(tmp, 'mbr_bad.chk', units=[
+            unit_rec(20, 20, 214, 0),   # P1 Start Location
+            unit_rec(24, 20, 188, 11),  # Geyser 1 (4 tiles)
+            unit_rec(20, 25, 188, 11),  # Geyser 2 (5 tiles)
+        ])
+        expect_warn('main_base_resources: 2 geysers in main base -> WARN (no FAIL)', CMBR.run(p_mbr_bad), True)
+        expect_warn(
+            'main_base_resources: 2 geysers with MAIN_BASE_RESOURCES -> OK',
+            CMBR.run(p_mbr_bad, 'MAIN_BASE_RESOURCES: twin geysers support an air-heavy tech mission'),
+            False,
+        )
+
+        p_mbr_ok = write_chk(tmp, 'mbr_ok.chk', units=[
+            unit_rec(20, 20, 214, 0),   # P1 Start Location
+            unit_rec(24, 20, 188, 11),  # Geyser 1
+            unit_rec(24, 20, 110, 0),   # Refinery on Geyser 1 (same site)
+            unit_rec(50, 20, 188, 11),  # Distant expansion geyser (30 tiles)
+        ])
+        expect_warn('main_base_resources: 1 geyser (+ refinery on it + distant expansion) -> OK', CMBR.run(p_mbr_ok), False)
 
     print('RESULT selftest_coherence_checks:', 'OK (0 FAIL)' if not FAILS else f'FAIL ({len(FAILS)}): {FAILS}')
     sys.exit(1 if FAILS else 0)
