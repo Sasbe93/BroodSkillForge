@@ -29,7 +29,7 @@ def load(ts):
     return _C[ts]
 
 def is_ramp(ctx, did):
-    return len(ctx['ramps'][str(did)]['ring']) >= 26          # 8x5/6x5 ramps have a 26-30 tile ring, 4x4 cliffs 20, 2x3 14
+    return len(ctx['ramps'][str(did)]['ring']) >= 24          # 8x7/8x5/6x5/6x4 ramps have a 24-34 tile ring, 4x5/4x4/2x3 cliffs 14-22
 
 def need(ctx, did): return RAMP_NEED if is_ramp(ctx, did) else CLIFF_NEED
 

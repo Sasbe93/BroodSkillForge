@@ -283,7 +283,7 @@ def res_base(m, g, ti, hx, hy, side, n, amounts, gas, owner=None, hall=None, gey
     return gpos
 
 # ---------- ramps ----------
-RAMP_SN = {0: {1148}, 1: {1167}, 2: set(), 3: {1176, 1178}, 4: {1148}, 5: {1148, 1198}, 6: {1148}, 7: {1148, 1225}}   # cv5 group-name ids of ramp doodads
+RAMP_SN = {0: {1148}, 1: {1167}, 2: set(), 3: {1176, 1178}, 4: {1148}, 5: {1148, 1198}, 6: {1148}, 7: {1148, 1220, 1225}}   # cv5 group-name ids of ramp doodads
 def ramp_ids(ts, minw=8, minh=5):
     cat, _ = doodad_catalog_all(ts)
     return [d for d, c in cat.items() if c['s'] in RAMP_SN[ts] and c['w'] >= minw and c['h'] >= minh]

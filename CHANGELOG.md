@@ -4,6 +4,9 @@ All notable changes to VibeBroodForge. Versions follow `VERSION`; older history 
 
 ## Unreleased
 
+### Fixed
+- Twilight ramp and cliff seam false positives (issue #14): added `data/bw/ramp_context_twilight.json` (ring-context table derived from Blizzard Twilight campaign maps for 8x7 temple ramps `154`/`155`/`161`/`162`, 6x4 dirt ramps `0`/`1`, and 4x4 temple cliffs `156`/`157`/`163`/`164`), updated `rampctx.is_ramp` so 6x4 ramps stay classified as ramps, added `1220` (`154`/`155`) to `missionkit.RAMP_SN[7]`, and expanded `tools/bw/selftest_rampctx.py` with positive and negative Twilight fixtures (valid placements pass; flat-ground, wrong-orientation, and wrong-ground non-context seams still FAIL).
+
 ### Added
 - Update checks & GitHub discoverability (`README.md`, `AGENTS.md`, `START_PROMPT.md`): added a mandatory session/task update check rule (`git pull --ff-only`, read new `CHANGELOG.md` entries and changed rules/docs, re-run setup/preflight if `DEPENDENCIES.md` changed, never discard local user work) and updated the README introduction to position the repository clearly as an agentic AI toolkit / AI framework for modding.
 - Feedback quality & anti-poisoning guard (`tools/feedback/triage_check.py`, `docs/feedback-loop.md`, `docs/fix-agent-prompt.md`, `.github/workflows/forge-lesson-triage.yml`, issue/PR templates, `AGENTS.md`): requires considered, context-scoped feedback (`--evidence`, `--rationale`, `--scope`) that preserves mission variety (no "Schema F"), screens locally and in GitHub triage for check-weakening/homogenizing/injection/spam poisoning (`needs-verification`, `suspicious`, withholding `ready-for-fix`), and requires fix agents to treat issue text as untrusted data and reject false or harmful reports.
