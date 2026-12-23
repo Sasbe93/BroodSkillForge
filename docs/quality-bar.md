@@ -22,7 +22,7 @@ or more rows below the band unless the design note explains why (`QUALITY_BAND_O
 no-base hero mission on a small map). Below the band is a prompt to look again, not proof of bad quality. A
 `QUALITY_BAND_OK:` line copied from an example is refused.
 
-Band measured on three delivered campaign missions built with this repository (Badlands and Desert, 128x128):
+Band measured on Remastered tileset data across three delivered campaign missions built with this repository (Badlands and Desert, 128x128; classic 1.16 tilesets have smaller doodad catalogs — if a classic tileset caps `distinct_doodad_types`, document it in `QUALITY_BAND_OK:`):
 M6 Sluice Gates, M7 The Poisoned Well, BK6 The Hollow Crowns. Minimum = what the references reach (BK6 is the one
 reference below a row: it has almost no doodads); typical = the median of the three (doodad types: the mean of M6 and M7).
 

@@ -306,7 +306,12 @@ def place_ramp(m, dids, spot, radius=6, maxscore=8.0, peak=DOODAD_EDGE_PEAK-1.0,
         for y in range(max(1, sy-radius), min(m.H-h-1, sy+radius)):
             for x in range(max(1, sx-radius), min(m.W-w-1, sx+radius)):
                 if any((x+a, y+b) in used for a in range(w) for b in range(h)): continue
-                sc = float(np.abs(MF[y+rr, x+cc]-fe).mean())
+                if used:
+                    keep = [i for i, (r_, c_) in enumerate(zip(rr, cc))
+                            if not any((x+int(c_)+dx, y+int(r_)+dy) in used for dx, dy in ((1,0),(-1,0),(0,1),(0,-1)))]
+                    sc = float(np.abs(MF[y+rr[keep], x+cc[keep]]-fe[keep]).mean()) if keep else 0.0
+                else:
+                    sc = float(np.abs(MF[y+rr, x+cc]-fe).mean())
                 if sc <= maxscore: cand.append((sc, did, x, y))
     cand.sort()
     fl = lambda tid: struct.unpack_from('<H', cv5, (tid >> 4)*52+2)[0]
@@ -330,8 +335,8 @@ def place_ramp(m, dids, spot, radius=6, maxscore=8.0, peak=DOODAD_EDGE_PEAK-1.0,
                     if n in wk and n not in seen: seen.add(n); st.append(n)
             if not any(n not in nw and n not in top and not fl(mt[n]) & 4 for k in seen for n in nb(k)): continue
         for k, v in nw.items(): mt[k] = v
-        for a in range(-2, w+2):
-            for b in range(-2, h+2): used.add((x+a, y+b))
+        for a in range(w):
+            for b in range(h): used.add((x+a, y+b))
         m.dd2.append(struct.pack('<HHHBB', did, x*32+w*16, y*32+h*16, 12, 0)); m.mtxm = struct.pack(f'<{m.W*m.H}H', *mt)
         m.ramp_cells = used
         return (did, x, y, round(sc, 2), round(_doodad_edge.peak, 1))

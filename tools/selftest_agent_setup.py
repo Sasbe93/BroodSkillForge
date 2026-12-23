@@ -101,6 +101,47 @@ _ag = read('AGENTS.md') or ''
 for must in ('Self-review', 'docs/review-prompt.md', 'docs/bw-mission-rules.md'):
     need(must in _ag, f'AGENTS.md lost {must!r}')
 
+# voice rendering dependency & end-to-end synthesis pipeline check (issue #1)
+import importlib.util, shutil, tempfile
+need(importlib.util.find_spec('soundfile') is not None,
+     'soundfile package missing (required by tools/lib/bw/sclib.py voice rendering; pip install -r requirements.txt)')
+if importlib.util.find_spec('soundfile') is not None and shutil.which('ffmpeg'):
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'lib', 'bw'))
+    import sclib as _sclib
+    with tempfile.TemporaryDirectory() as _td:
+        _shim = os.path.join(_td, 'offline_tts_shim.py')
+        open(_shim, 'w', encoding='utf8').write(
+            'import sys, math, struct, wave\n'
+            'out = sys.argv[sys.argv.index("--write-media") + 1]\n'
+            'sr, n = 22050, 8820\n'
+            'with wave.open(out, "wb") as w:\n'
+            '    w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)\n'
+            '    w.writeframes(b"".join(struct.pack("<h", int(8000*math.sin(2*math.pi*440*i/sr))) for i in range(n)))\n'
+        )
+        _wav = os.path.join(_td, 'smoke.wav')
+        _prev = os.environ.get('BW_TTS_CMD')
+        try:
+            os.environ['BW_TTS_CMD'] = f'"{sys.executable}" "{_shim}"'
+            _sclib._voice_script_render('Setup check.', 'en-GB-RyanNeural', '+0Hz', '+0%', '', _wav)
+            need(os.path.isfile(_wav) and os.path.getsize(_wav) > 1000,
+                 'voice_render end-to-end pipeline did not produce a valid WAV file')
+        except Exception as _ex:
+            need(False, f'voice_render end-to-end pipeline failed: {_ex}')
+        finally:
+            if _prev is None: os.environ.pop('BW_TTS_CMD', None)
+            else: os.environ['BW_TTS_CMD'] = _prev
+if '--verify-voice' in sys.argv[1:]:
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'lib', 'bw'))
+    import sclib as _sclib
+    with tempfile.TemporaryDirectory() as _td:
+        _wav = os.path.join(_td, 'verify.wav')
+        try:
+            _sclib._voice_script_render('Voice setup verified.', 'en-GB-RyanNeural', '+0Hz', '+0%', '', _wav)
+            need(os.path.isfile(_wav) and os.path.getsize(_wav) > 1000,
+                 '--verify-voice did not produce a valid WAV file')
+        except Exception as _ex:
+            need(False, f'--verify-voice synthesis failed (set BW_TTS_CMD for offline fallback): {_ex}')
+
 for e in E: print('FAIL', e)
 print('SELFTEST PASS' if not E else f'SELFTEST FAIL ({len(E)})')
 sys.exit(1 if E else 0)

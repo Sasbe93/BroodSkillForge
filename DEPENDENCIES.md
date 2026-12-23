@@ -13,7 +13,7 @@ Classes: **(a)** shipped in this repo or freely installable · **(b)** not shipp
 | `data/bw/tech/build_json.py`, `build_weapons.py`, `tools/bw/unit_damage.py`, `catalogues/bw_features/gen.py` | BWAPI source tables | (b)/(c) | Output (`bw_techtree.json`, `bw_weapons.json`, `bw_unit_ids.json`, catalogue) bundled; rebuild needs a BWAPI checkout |
 | ranked checks (thresholds) | Ladder reference maps | (c) | `data/reference_metrics/bw/*.json`; maps only needed to recalibrate (`external/refmaps/bw`) |
 | `tools/bw/features_demo/neutral_scan.py` | Ladder reference maps | (b)/(c) | Result bundled as `neutral_scan.json` |
-| voiced dialogue (`sclib.Map.voice`, briefing and in-mission transmissions) | `edge-tts` (LGPLv3 client of Microsoft's online Edge Read Aloud service; the CLI on PATH or `python -m edge_tts`), `ffmpeg`/`ffprobe` on PATH, internet access | (a) | `pip install edge-tts`; see "Voiced dialogue for Brood War" below (output rights) |
+| voiced dialogue (`sclib.Map.voice`, briefing and in-mission transmissions) | `edge-tts` (LGPLv3 client of Microsoft's online Edge Read Aloud service; the CLI on PATH or `python -m edge_tts`), `soundfile`, `ffmpeg`/`ffprobe` on PATH, internet access (or offline fallback via `BW_TTS_CMD`) | (a) | `pip install edge-tts soundfile`; see "Voiced dialogue" below (offline fallback & output rights) |
 | Quality metrics (`tools/bw/quality_metrics.py`) | BW tileset files | (b) | Same tileset files as terrain generation; the reference band is bundled in the tool and `docs/quality-bar.md` |
 
 ## Voiced dialogue (tools/lib/bw/sclib.py)

@@ -13,11 +13,15 @@ def _isomtool():
     if os.environ.get('ISOMTOOL'): return os.environ['ISOMTOOL']
     return os.path.join(TOOLS,'isomtool.exe' if os.name=='nt' else 'isomtool')
 def _edge_tts():
-    """edge-tts command: the CLI on PATH, else the module of this Python (pip's Scripts folder is often not on PATH on Windows)"""
+    """TTS command: $BW_TTS_CMD offline shim if set, else edge-tts CLI on PATH, else python -m edge_tts."""
+    custom = os.environ.get('BW_TTS_CMD', '').strip()
+    if custom:
+        import shlex
+        return shlex.split(custom)
     if shutil.which('edge-tts'): return ['edge-tts']
     import importlib.util
     if importlib.util.find_spec('edge_tts'): return [sys.executable,'-m','edge_tts']
-    raise RuntimeError('edge-tts not found: pip install edge-tts (see DEPENDENCIES.md)')
+    raise RuntimeError('edge-tts not found: pip install edge-tts (or set BW_TTS_CMD for offline TTS; see DEPENDENCIES.md)')
 def _font(n):
     """bold label font: DejaVu (Linux), Arial (Windows), else Pillow's built-in font"""
     from PIL import ImageFont

@@ -5,3 +5,4 @@ pillow
 eudplib
 # voiced dialogue (tools/lib/bw/sclib.py Map.voice): edge-tts CLI + ffmpeg/ffprobe on PATH; see DEPENDENCIES.md (output rights)
 edge-tts
+soundfile

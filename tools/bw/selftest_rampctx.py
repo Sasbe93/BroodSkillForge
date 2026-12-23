@@ -92,4 +92,15 @@ if ref:
         if struct.unpack('<H', S['ERA '])[0] & 7 != TS: continue
         bad, judged = rampctx.check(S)
         expect(f'Blizzard {os.path.basename(p)[:40]}: all {len(judged)} context doodads pass', not bad, str(bad)[:120])
+# composite ramp interface regression (issue #6): touching border between two ramp-sized doodads is skipped
+import numpy as np
+_f = np.zeros((16, 20, 4, 4, 3), dtype=np.float32)
+_f[:, 10:, :, :, :] = 40.0  # sharp colour jump across x=9|10 interface between two 6x6 ramp halves
+_e_raw = seams.border_edges(_f, 4, 4, 6, 6)
+_skip = {(10 + a, 4 + b) for a in range(6) for b in range(6)}
+_e_comp = seams.border_edges(_f, 4, 4, 6, 6, skip=_skip)
+expect('composite ramp interface skipped by seams.border_edges',
+      max(_e_raw) > 15.0 and (not _e_comp or max(_e_comp) < 1.0),
+      (round(max(_e_raw), 1), round(max(_e_comp), 1) if _e_comp else 0.0))
+
 print('RESULT selftest_rampctx:', 'PASS' if ok else 'FAIL'); sys.exit(0 if ok else 1)

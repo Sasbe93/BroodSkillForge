@@ -19,7 +19,8 @@ import numpy as np
 from scipy import ndimage as nd
 import check_story_delivery as C, resback, base_elevation as BE
 
-# Reference band (min_ok, typical) measured on three campaign missions built with this repository (Badlands and
+# Reference band (min_ok, typical) calibrated on Remastered tileset data across three campaign missions (Badlands and
+# classic 1.16 tilesets have smaller doodad catalogs; document classic-tileset gaps in QUALITY_BAND_OK).
 # Desert, 128x128): M6 Sluice Gates, M7 The Poisoned Well, BK6 The Hollow Crowns. Minimum = what the references
 # reach (BK6 is below on doodad types), typical = their median. Keep this table and docs/quality-bar.md in sync.
 BAND = {

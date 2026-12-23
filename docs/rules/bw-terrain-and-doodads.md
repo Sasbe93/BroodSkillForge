@@ -62,3 +62,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Square, mirrored layouts made for balance read as a ranked map, not a campaign place.
 - **Verify:** Checks: `bw_cliff_outlines`. Cliff-outline check and the preview.
 - **Enforcement:** partial
+
+### Tileset generation and composite ramps
+- Quality-band doodad diversity (`distinct_doodad_types`) and ramp-size expectations (`>=8x5`) were calibrated on Remastered tileset data; classic 1.16 tilesets have smaller doodad catalogs (document classic-tileset gaps with `QUALITY_BAND_OK: <reason>`).
+- On tilesets whose ramp doodads are only small (e.g. Ashworld 6x6 ramps), a normal-size ramp is built as an adjacent composite pair. `place_ramp` reserves only the ramp footprint and ignores edges touching already-placed ramp cells, and `seams.py` skips the internal interface between adjacent ramp-sized doodads so composite pairs are not penalized as seams.
