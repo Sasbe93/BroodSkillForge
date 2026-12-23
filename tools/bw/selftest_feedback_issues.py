@@ -197,5 +197,170 @@ with tempfile.TemporaryDirectory() as td:
     expect('issue10/11: hero_own_color passes when player hero is on rescuable P8',
            'OK   hero_own_color:' in out_hc_ok, out_hc_ok[:260])
 
+
+import check_mission_clarity as CMC
+
+# --- Issue #3: arrival origin on opposing beacon, overloaded objectives box, adjacent identical doodads ---
+with tempfile.TemporaryDirectory() as td:
+    mp = os.path.join(td, 'ClarityBad.scx')
+    m = _mk_map()
+    m.unit(sclib.CC, 10, 10, 0)
+    m.unit(sclib.SUPPLY, 16, 10, 0)
+    # Human beacon at (35,35), enemy P2 spawns zerglings right onto it with no own-side source
+    m.unit(195, 35, 35, 0)  # Special_Terran_Beacon owned by P1
+    lid_b = m.loc('BeaconAmbush', 34, 34, 37, 37)
+    m.T([1], [m.ET(30)], [m.create(1, sclib.ZERGLING, 4, lid_b)])
+    # Overloaded objectives box with stacked completed lines
+    m.T([0], [m.ET(5)], [m.obj('1. Secure ridge - done\n2. Clear nest - complete\n3. Hold the line')])
+    # 4 identical DD2 doodads tightly clustered at (25,25)..(26,26)
+    _did = sorted(sclib.named_doodad_ids(0))[0]
+    m.dd2 = [struct.pack('<HHHBB', _did, x*32, y*32, 0, 0) for x, y in ((25,25),(26,25),(25,26),(26,26))]
+    m.save(mp, 'ClarityBad', 'Issue 3 fixture')
+    out3 = '\n'.join(CMC.run(mp))
+    expect('issue3: arrival_origin_side WARNs when enemy spawns at opposing beacon',
+           'WARN arrival_origin_side:' in out3, out3[:260])
+    expect('issue3: objectives_concise WARNs when completed lines are stacked with active ones',
+           'WARN objectives_concise:' in out3, out3[:260])
+    expect('issue3: adjacent_identical_doodads WARNs on 4 identical DD2 doodads within 2.5 tiles',
+           'WARN adjacent_identical_doodads:' in out3, out3[:260])
+
+    # Fix: move enemy spawn to own-side Hatchery, concise objectives, varied/spaced doodads
+    m_ok = _mk_map()
+    m_ok.unit(sclib.CC, 10, 10, 0)
+    m_ok.unit(sclib.SUPPLY, 16, 10, 0)
+    m_ok.unit(131, 45, 45, 1)  # enemy Hatchery
+    lid_ok = m_ok.loc('NestWave', 43, 43, 48, 48)
+    m_ok.T([1], [m_ok.ET(30)], [m_ok.create(1, sclib.ZERGLING, 4, lid_ok)])
+    m_ok.T([0], [m_ok.ET(5)], [m_ok.obj('1. Hold the line')])
+    _dids = sorted(sclib.named_doodad_ids(0))
+    m_ok.dd2 = [struct.pack('<HHHBB', _dids[0], 25*32, 25*32, 0, 0), struct.pack('<HHHBB', _dids[1], 30*32, 25*32, 0, 0)]
+    m_ok.save(mp, 'ClarityGood', 'Issue 3 pass fixture')
+    out3_ok = '\n'.join(CMC.run(mp))
+    expect('issue3: arrival_origin_side passes with own-side source',
+           'OK   arrival_origin_side:' in out3_ok, out3_ok[:260])
+    expect('issue3: objectives_concise passes with concise active objectives',
+           'OK   objectives_concise:' in out3_ok, out3_ok[:260])
+    expect('issue3: adjacent_identical_doodads passes with varied spaced doodads',
+           'OK   adjacent_identical_doodads:' in out3_ok, out3_ok[:260])
+
+# --- Issue #9: start shared vision revealing distant objective & visible hostiles beside ally ---
+with tempfile.TemporaryDirectory() as td:
+    mp = os.path.join(td, 'VisionBad.scx')
+    m = _mk_map(96, 96)
+    m.ownr[2] = 5  # P3 allied computer
+    m.unit(sclib.CC, 10, 10, 0)
+    m.unit(sclib.SUPPLY, 16, 10, 0)
+    # Ally P3 shares vision from start via Always +Vi2, owns distant destination beacon at (75,75)
+    m.unit(195, 75, 75, 2)
+    m.unit(sclib.MARINE, 74, 75, 2)
+    # Visible enemy P2 Zergling standing right beside P3 at (76,75)
+    m.unit(sclib.ZERGLING, 76, 75, 1)
+    m.T([0], [m.cond(22)], [m.ally(2, 1), sclib.Map.vision_ai(2, True)])
+    m.save(mp, 'VisionBad', 'Issue 9 fixture')
+    out9 = '\n'.join(CMC.run(mp))
+    expect('issue9: start_vision_reveal WARNs when start vision reveals distant allied destination',
+           'WARN start_vision_reveal:' in out9, out9[:260])
+    expect('issue9: idle_hostiles_beside_allies WARNs when visible enemy stands beside start-vision ally',
+           'WARN idle_hostiles_beside_allies:' in out9, out9[:260])
+
+    # Fix: no start vision (grant later on switch) & enemy is burrowed (state flag 0x0002)
+    m_ok = _mk_map(96, 96)
+    m_ok.ownr[2] = 5
+    m_ok.unit(sclib.CC, 10, 10, 0)
+    m_ok.unit(sclib.SUPPLY, 16, 10, 0)
+    m_ok.unit(195, 75, 75, 2)
+    m_ok.unit(sclib.MARINE, 74, 75, 2)
+    m_ok.unit(sclib.ZERGLING, 76, 75, 1, flags=0x0002)  # burrowed
+    m_ok.T([0], [m_ok.ET(120)], [m_ok.ally(2, 1), sclib.Map.vision_ai(2, True)])
+    m_ok.save(mp, 'VisionGood', 'Issue 9 pass fixture')
+    out9_ok = '\n'.join(CMC.run(mp))
+    expect('issue9: start_vision_reveal passes when vision is granted later',
+           'OK   start_vision_reveal:' in out9_ok, out9_ok[:260])
+    expect('issue9: idle_hostiles_beside_allies passes when no start-vision ally exposes idle hostiles',
+           'OK   idle_hostiles_beside_allies:' in out9_ok, out9_ok[:260])
+
+# --- Issue #12: destructible neutral shrine without death handler or standing check ---
+with tempfile.TemporaryDirectory() as td:
+    mp = os.path.join(td, 'NeutralBad.scx')
+    m = _mk_map()
+    m.unit(sclib.CC, 10, 10, 0)
+    m.unit(sclib.SUPPLY, 16, 10, 0)
+    # Neutral Xel'Naga Temple (175) at (30,30), NOT invincible
+    m.unit(175, 30, 30, 11)
+    lid_s = m.loc('Shrine', 28, 28, 33, 33)
+    # Capture reward checks only P1 Bring, not whether Temple still stands
+    m.T([0], [m.cond(3, loc=lid_s, player=0, qty=1, unit=230, cmp=0)], [m.text('Shrine captured!')])
+    m.save(mp, 'NeutralBad', 'Issue 12 fixture')
+    out12 = '\n'.join(CMC.run(mp))
+    expect('issue12: neutral_building_hp WARNs on destructible neutral temple without death trigger or standing check',
+           'WARN neutral_building_hp:' in out12 and 'destructible' in out12, out12[:280])
+
+    # Fix: mark neutral Xel'Naga Temple invincible (flags=0x0010)
+    m_ok = _mk_map()
+    m_ok.unit(sclib.CC, 10, 10, 0)
+    m_ok.unit(sclib.SUPPLY, 16, 10, 0)
+    m_ok.unit(175, 30, 30, 11, flags=0x0010)
+    lid_ok = m_ok.loc('Shrine', 28, 28, 33, 33)
+    m_ok.T([0], [m_ok.cond(3, loc=lid_ok, player=0, qty=1, unit=230, cmp=0)], [m_ok.text('Shrine captured!')])
+    m_ok.save(mp, 'NeutralGood', 'Issue 12 pass fixture')
+    out12_ok = '\n'.join(CMC.run(mp))
+    expect('issue12: neutral_building_hp passes when neutral temple is invincible',
+           'OK   neutral_building_hp:' in out12_ok, out12_ok[:260])
+
+# --- Issue #13: unused upgrade (Shuttle Gravitic Drive with Shuttle locked) & escort without residual floor ---
+with tempfile.TemporaryDirectory() as td:
+    mp = os.path.join(td, 'BalanceBad.scx')
+    m = _mk_map()
+    m.side[0] = 2  # P1 Protoss
+    m.ownr[2] = 5  # P3 allied escort convoy
+    m.unit(154, 10, 10, 0)  # Nexus
+    m.unit(156, 15, 10, 0)  # Pylon
+    m.unit(64, 12, 12, 0)   # Probe
+    m.unit(155, 18, 10, 0)  # Robotics Facility
+    m.unit(171, 22, 10, 0)  # Robotics Support Bay (researches Gravitic Drive = upgrade 33)
+    # Lock Shuttle (69) in PUNI, but leave Gravitic Drive (33) researchable!
+    m.tech = dict(player=0, units={64, 65, 66, 83, 154, 155, 156, 157, 160, 164, 166, 171}, upgrades={35: 1, 36: 1, 37: 1}, techs=set())
+    # Escort mission: P3 allied convoy ordered to Exit, Bring P3 at Exit; only enemy spawn is gated on enemy Hatchery
+    m.unit(131, 45, 45, 1)  # enemy Hatchery
+    lid_conv = m.loc('ConvoyStart', 10, 20, 15, 25)
+    lid_exit = m.loc('ConvoyExit', 50, 50, 55, 55)
+    lid_amb = m.loc('AmbushSpot', 35, 35, 40, 40)
+    m.T([0], [m.cond(22)], [m.ally(2, 1)])
+    m.T([2], [m.ET(10)], [m.order(2, 229, lid_conv, lid_exit)])
+    m.T([0], [m.cond(3, loc=lid_exit, player=2, qty=1, unit=229, cmp=0)], [m.act(1, flags=0x04)])
+    # Enemy spawn gated on Command(P2, Hatchery >= 1)
+    m.T([1], [m.ET(30), m.cond(2, player=1, qty=1, unit=131, cmp=0)], [m.create(1, sclib.ZERGLING, 4, lid_amb)])
+    m.save(mp, 'BalanceBad', 'Issue 13 fixture')
+    out13 = '\n'.join(CMC.run(mp))
+    expect('issue13: unused_research WARNs when Gravitic Drive is researchable without Shuttle',
+           'WARN unused_research:' in out13 and 'Gravitic Drive' in out13, out13[:280])
+    expect('issue13: escort_residual_floor WARNs when every enemy spawn is gated on destructible enemy building',
+           'WARN escort_residual_floor:' in out13, out13[:280])
+
+    # Fix: lock Gravitic Drive (33: 0) & add an un-gated timed residual escort threat
+    m_ok = _mk_map()
+    m_ok.side[0] = 2
+    m_ok.ownr[2] = 5
+    m_ok.unit(154, 10, 10, 0)
+    m_ok.unit(156, 15, 10, 0)
+    m_ok.unit(64, 12, 12, 0)
+    m_ok.unit(155, 18, 10, 0)
+    m_ok.unit(171, 22, 10, 0)
+    m_ok.tech = dict(player=0, units={64, 65, 66, 83, 154, 155, 156, 157, 160, 164, 166, 171}, upgrades={35: 1, 36: 1, 37: 0}, techs=set())
+    m_ok.unit(131, 45, 45, 1)
+    lid_conv2 = m_ok.loc('ConvoyStart', 10, 20, 15, 25)
+    lid_exit2 = m_ok.loc('ConvoyExit', 50, 50, 55, 55)
+    lid_amb2 = m_ok.loc('AmbushSpot', 35, 35, 40, 40)
+    m_ok.T([0], [m_ok.cond(22)], [m_ok.ally(2, 1)])
+    m_ok.T([2], [m_ok.ET(10)], [m_ok.order(2, 229, lid_conv2, lid_exit2)])
+    m_ok.T([0], [m_ok.cond(3, loc=lid_exit2, player=2, qty=1, unit=229, cmp=0)], [m_ok.act(1, flags=0x04)])
+    m_ok.T([1], [m_ok.ET(60)], [m_ok.create(1, sclib.ZERGLING, 4, lid_amb2)])  # residual timed threat
+    m_ok.save(mp, 'BalanceGood', 'Issue 13 pass fixture')
+    out13_ok = '\n'.join(CMC.run(mp))
+    expect('issue13: unused_research passes when Gravitic Drive is locked with Shuttle',
+           'OK   unused_research:' in out13_ok, out13_ok[:260])
+    expect('issue13: escort_residual_floor passes when residual timed threat exists',
+           'OK   escort_residual_floor:' in out13_ok, out13_ok[:260])
+
 print(f'RESULT selftest_feedback_issues: {"OK (0 FAIL)" if not FAILS else f"FAIL ({len(FAILS)})"}')
 sys.exit(1 if FAILS else 0)
