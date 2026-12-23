@@ -99,8 +99,10 @@ def overlap(a,b):
     keys=set(A)|set(B); mx=sum(max(A[k],B[k]) for k in keys)
     return sum(min(A[k],B[k]) for k in keys)/mx if mx else 0.0   # two empty starts repeat no package
 def design_note(path):
-    d=os.path.dirname(os.path.abspath(path))
-    return '\n'.join(open(f,encoding='utf8',errors='replace').read() for f in sorted(set(glob.glob(os.path.join(d,'Design_Note*.md'))+glob.glob(os.path.join(d,'*_Design_Note.md')))))
+    _lib=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','lib'))
+    if _lib not in sys.path: sys.path.insert(0,_lib)
+    import design_brief as _DB
+    return '\n'.join(open(f,encoding='utf8',errors='replace').read() for f in _DB.select_map_notes(path))
 def info(path):
     S=sections(read_chk(path)); p=human(S); u=start_assets(S,p)
     return dict(path=path,u=u,type=classify(u),avail=available(S,p))

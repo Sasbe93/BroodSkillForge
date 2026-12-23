@@ -49,8 +49,31 @@ def measure(S,p):
     return dict(race=race,roster=roster,units=av_u,up=(av_up,all_up),ups=ups,techs=(len(av_t),len(tch)),
                 full=(av_u==roster and av_up==all_up and len(av_t)==len(tch)))
 
-def mission_no(path):
-    m=re.match(r'M[A-Z]?(\d+)[_.]',os.path.basename(path)); return int(m.group(1)) if m else None
+TIER_RANK={'early':0,'mid':1,'late':2,'full':3}
+def mission_no(path, lv=None):
+    m=re.match(r'M[A-Z]?(\d+)[_.]',os.path.basename(path),re.I)
+    if m: return int(m.group(1))
+    if lv and lv.get('chapter'):
+        m=re.search(r'\b(?:M[A-Z]?|Chapter\s*|Mission\s*)(\d+)\b',lv['chapter'],re.I)
+        if m: return int(m.group(1))
+    return None
+
+def outline_tech_level(path, chapter_no):
+    """If a Campaign_Outline*.md sits beside the map or in its parent folder, extract the chapter's stated tech tier."""
+    if chapter_no is None: return None
+    import glob as _glob
+    d=os.path.dirname(os.path.abspath(path))
+    outs=sorted(set(_glob.glob(os.path.join(d,'Campaign_Outline*.md'))+_glob.glob(os.path.join(os.path.dirname(d),'Campaign_Outline*.md'))))
+    for f in outs:
+        if 'SECRET' in os.path.basename(f).upper(): continue
+        txt=open(f,encoding='utf8',errors='replace').read()
+        for line in txt.splitlines():
+            if re.search(rf'\b(?:M[A-Z]?|Chapter\s*|Mission\s*){chapter_no}(?:[^0-9]|$)',line,re.I):
+                m=re.search(r'\b(early|mid|middle|late|full)(?:[-\s]+(?:tier\s+)?)?tech\b|\btech(?:\s+tier|\s+level)?\s*[:=]?\s*(early|mid|middle|late|full)\b',line,re.I)
+                if m:
+                    t=(m.group(1) or m.group(2)).lower()
+                    return ('mid' if t=='middle' else t, os.path.basename(f))
+    return None
 
 def run(path,M=None):
     M=M or MM.Model(path)
@@ -83,8 +106,14 @@ def run(path,M=None):
             F.append(f"TECH_LEVEL mid, but the whole top tier is available ({', '.join(MM.uname(u) for u in top_av)}); hold some of it back")
         if level=='full' and not lv['why']:
             F.append("TECH_LEVEL full needs a reason in its third field (why this mission gives the whole tree)")
-        n=mission_no(path)
-        if level in ('late','full') and n is not None and n<=2: W.append(f"mission M{n} declares TECH_LEVEL {level}; early chapters normally restrict tech")
+        n=mission_no(path, lv)
+        if n is not None and n<=2:
+            if level in ('late','full'): W.append(f"mission M{n} declares TECH_LEVEL {level}; early chapters normally restrict tech")
+            if len(top_av)>=max(1,len(TOP[race])-1) or len(ms['units'])*100>=len(ms['roster'])*85:
+                W.append(f"early chapter M{n} offers a near-full tech tree ({len(ms['units'])}/{len(ms['roster'])} units+buildings, {len(top_av)}/{len(TOP[race])} top tier); hold back late tech so later chapters still grow")
+        out_lv=outline_tech_level(path, n)
+        if out_lv and level and TIER_RANK.get(level,0)>TIER_RANK.get(out_lv[0],0):
+            W.append(f"campaign outline ({out_lv[1]}) specifies '{out_lv[0]}' tech for M{n}, but Design_Note declares TECH_LEVEL '{level}' - tech availability must match outline progression")
         out.append(('FAIL' if F else 'OK  ')+f" tech_restriction: {info}"+(f" [{lv['raw'][:160]}]" if lv else '')+''.join('\n     - '+f for f in F))
         if W: out.append('WARN tech_restriction:'+''.join('\n     - '+w for w in W))
     return out or ['OK   tech_restriction: no human player with a BW race']

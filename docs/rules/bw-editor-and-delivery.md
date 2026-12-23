@@ -62,3 +62,6 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Previews were reconstructed obliquely and did not match the map.
 - **Verify:** Manual.
 - **Enforcement:** manual
+
+### Per-map design note selection in campaign folders
+- In a campaign folder holding multiple chapters, every check and `tools/deliver.py` must judge each map strictly by its own Design Note (`Design_Note_<map>.md` / `<map>_Design_Note.md` or chapter prefix), never by concatenating sibling chapter notes. Delivery ZIPs pack only the target map's own Design Note, Self-Review, and Voice Script.

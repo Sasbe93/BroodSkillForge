@@ -63,9 +63,10 @@ def _trigs(blob):
     return out
 
 def design_note(path):
-    d = os.path.dirname(os.path.abspath(path)); base = os.path.splitext(os.path.basename(path))[0]
-    fs = sorted(set(glob.glob(os.path.join(d, 'Design_Note*.md')) + glob.glob(os.path.join(d, base + '*design*.md'))))
-    return '\n'.join(open(f, encoding='utf-8', errors='replace').read() for f in fs if 'SECRET' not in f)
+    _lib = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib'))
+    if _lib not in sys.path: sys.path.insert(0, _lib)
+    import design_brief as _DB
+    return '\n'.join(open(f, encoding='utf-8', errors='replace').read() for f in _DB.select_map_notes(path))
 
 def exemption(note, key):
     m = re.search(key + r'\s*:\s*(.{3,})', note)

@@ -63,11 +63,10 @@ def preflight(game):
 
 def find_note(mp, explicit=None):
     if explicit: return explicit if os.path.isfile(explicit) else None
-    d = os.path.dirname(os.path.abspath(mp)); base = os.path.splitext(os.path.basename(mp))[0]
-    c = sorted(f for f in set(glob.glob(os.path.join(d, 'Design_Note*.md')) + glob.glob(os.path.join(d, base + '*Design_Note*.md')))
-               if 'SECRET' not in f.upper())
-    best = [x for x in c if base.lower() in os.path.basename(x).lower()] or c
-    return best[0] if best else None
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'lib'))
+    import design_brief as _DB
+    c = _DB.select_map_notes(mp)
+    return c[0] if c else None
 
 
 def note_problems(game, text):
@@ -295,7 +294,11 @@ def provenance(mp, rep):
 def package(mp, rep, outdir):
     d = os.path.dirname(os.path.abspath(mp)); base = os.path.splitext(os.path.basename(mp))[0]
     files = [mp]
-    for pat in ('Design_Note*.md', 'Self_Review*.md', 'Voice_Script*.md', 'Campaign_Outline*.md', base + '*.png'):
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'lib'))
+    import design_brief as _DB
+    for pfx in ('Design_Note', 'Self_Review', 'Voice_Script'):
+        files += _DB.select_map_companion(mp, pfx)
+    for pat in ('Campaign_Outline*.md', base + '*.png'):
         files += glob.glob(os.path.join(d, pat))
     files = [f for f in dict.fromkeys(os.path.abspath(f) for f in files) if 'SECRET' not in os.path.basename(f).upper()]
     os.makedirs(outdir, exist_ok=True)

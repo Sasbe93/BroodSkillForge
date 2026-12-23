@@ -146,3 +146,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Technical checks alone cannot prove that systems, choices, and story logic hold together.
 - **Verify:** Checks: `gate:design_brief`. Design brief and self-review Q15-Q18.
 - **Enforcement:** automated
+
+### Early-chapter tech progression and outline agreement
+- Early campaign chapters (M1–M2) must not offer a near-full tech tree: keep top-tier units/buildings held back so later chapters still grow.
+- The map's `TECH_LEVEL` in its Design Note must not exceed the tech tier specified for that chapter in `Campaign_Outline*.md`.

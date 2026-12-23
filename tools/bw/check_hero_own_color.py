@@ -51,8 +51,10 @@ def custom_names(S):
             if sid and STR.get(sid): out[t]=STR[sid].strip()
     return out
 def note(path):
-    d=os.path.dirname(os.path.abspath(path)); b=os.path.splitext(os.path.basename(path))[0]
-    fs=sorted(set(glob.glob(os.path.join(d,'Design_Note*.md'))+glob.glob(os.path.join(d,b.split('_')[0]+'_Design_Note.md'))+[path[:-4]+'.hero_ok.txt']))
+    _lib=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','lib'))
+    if _lib not in sys.path: sys.path.insert(0,_lib)
+    import design_brief as _DB
+    fs=_DB.select_map_notes(path, include_sidecars=[path[:-4]+'.hero_ok.txt'])
     return '\n'.join(open(f,encoding='utf-8',errors='replace').read() for f in fs if os.path.exists(f) and 'SECRET' not in f)
 def run(path):
     S=sections(bytes(mpqapi.MPQ.open(path).extract_file('staredit\\scenario.chk')))

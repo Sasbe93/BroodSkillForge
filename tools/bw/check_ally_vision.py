@@ -34,10 +34,12 @@ def sections(chk):
         S[n]=chk[i+8:i+8+l]; i+=8+l
     return S
 def note_files(path):
-    d=os.path.dirname(path); b=os.path.splitext(os.path.basename(path))[0]; pre=b.split('_')[0]
-    fs=[path[:-4]+'.vision_ok.txt',f'{d}/{pre}_Design_Note.md',f'{d}/{b}_Design_Note.md',f'{d}/{pre}_build_info.json',
-        f'{d}/Design_Note.md',f'{d}/build_info.json']+sorted(glob.glob(f'{d}/Design_Note*.md'))
-    return [f for i,f in enumerate(fs) if os.path.exists(f) and f not in fs[:i]]
+    _lib=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','lib'))
+    if _lib not in sys.path: sys.path.insert(0,_lib)
+    import design_brief as _DB
+    d=os.path.dirname(os.path.abspath(path)); b=os.path.splitext(os.path.basename(path))[0]; pre=b.split('_')[0]
+    sidecars=[path[:-4]+'.vision_ok.txt',f'{d}/{b}_build_info.json',f'{d}/{pre}_build_info.json',f'{d}/build_info.json']
+    return _DB.select_map_notes(path, include_sidecars=sidecars)
 def notes(path):
     ex={}; starts={}
     for f in note_files(path):

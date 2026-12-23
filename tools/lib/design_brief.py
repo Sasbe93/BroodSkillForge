@@ -72,6 +72,87 @@ def problems(text):
     return P
 
 
+
+
+def select_map_notes(map_path, include_sidecars=()):
+    """Return ONLY the design note(s) belonging to map_path in a campaign folder (never sibling chapter notes).
+
+    Priority:
+      1. Exact map-stem match (Design_Note_<base>.md or <base>_Design_Note.md, case-insensitive)
+      2. Chapter prefix match (e.g. M2 -> Design_Note_M2*.md / M2_Design_Note*.md, without M1 matching M10)
+      3. Generic Design_Note.md, or the single note in the folder if only one exists (never multiple sibling notes)
+    Optional sidecars (e.g. '<map>.vision_ok.txt', '<base>_build_info.json') are prepended when present.
+    """
+    import glob as _glob, os as _os
+    ap = _os.path.abspath(map_path)
+    d = _os.path.dirname(ap)
+    base = _os.path.splitext(_os.path.basename(ap))[0]
+    bl = base.lower()
+    pre = base.split('_')[0]
+    prel = pre.lower()
+    sidecars = [p for p in include_sidecars if p and _os.path.isfile(p)]
+    cands = sorted(
+        f for f in set(
+            _glob.glob(_os.path.join(d, 'Design_Note*.md'))
+            + _glob.glob(_os.path.join(d, '*_Design_Note.md'))
+            + _glob.glob(_os.path.join(d, '*_design_note.md'))
+            + _glob.glob(_os.path.join(d, base + '*design*.md'))
+        )
+        if 'SECRET' not in _os.path.basename(f).upper() and '.bak' not in _os.path.basename(f).lower()
+    )
+    if not cands:
+        return sidecars
+    exact = [
+        f for f in cands
+        if _os.path.splitext(_os.path.basename(f))[0].lower() in (f'design_note_{bl}', f'{bl}_design_note')
+        or bl in _os.path.splitext(_os.path.basename(f))[0].lower()
+    ]
+    if exact:
+        return list(dict.fromkeys(sidecars + exact))
+    if re.match(r'^(?:m[a-z]?\d+|ch\d+|act\d+)$', prel):
+        rx = re.compile(rf'(?:^|_){re.escape(prel)}(?:[^0-9]|$)', re.I)
+        chap = [f for f in cands if rx.search(_os.path.splitext(_os.path.basename(f))[0])]
+        if chap:
+            return list(dict.fromkeys(sidecars + chap))
+    generic = [f for f in cands if _os.path.basename(f).lower() == 'design_note.md']
+    if generic:
+        return list(dict.fromkeys(sidecars + generic))
+    if len(cands) == 1:
+        return list(dict.fromkeys(sidecars + cands))
+    return sidecars
+
+
+def select_map_companion(map_path, prefix):
+    """Select ONLY the companion file(s) (Design_Note, Self_Review, Voice_Script) for map_path in a multi-map folder."""
+    import glob as _glob, os as _os
+    ap = _os.path.abspath(map_path)
+    d = _os.path.dirname(ap)
+    base = _os.path.splitext(_os.path.basename(ap))[0]
+    bl = base.lower()
+    pre = base.split('_')[0].lower()
+    cands = sorted(
+        f for f in set(
+            _glob.glob(_os.path.join(d, f'{prefix}*.md'))
+            + _glob.glob(_os.path.join(d, f'*_{prefix}.md'))
+        )
+        if 'SECRET' not in _os.path.basename(f).upper() and '.bak' not in _os.path.basename(f).lower()
+    )
+    if not cands:
+        return []
+    exact = [f for f in cands if bl in _os.path.splitext(_os.path.basename(f))[0].lower()]
+    if exact:
+        return exact
+    if re.match(r'^(?:m[a-z]?\d+|ch\d+|act\d+)$', pre):
+        rx = re.compile(rf'(?:^|_){re.escape(pre)}(?:[^0-9]|$)', re.I)
+        chap = [f for f in cands if rx.search(_os.path.splitext(_os.path.basename(f))[0])]
+        if chap:
+            return chap
+    generic = [f for f in cands if _os.path.basename(f).lower() == f'{prefix.lower()}.md']
+    if generic:
+        return generic
+    return cands if len(cands) == 1 else []
+
+
 if __name__ == '__main__':
     if len(sys.argv) < 2: print(__doc__); sys.exit(2)
     pr = problems(open(sys.argv[1], encoding='utf8', errors='replace').read())
