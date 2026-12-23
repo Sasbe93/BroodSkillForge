@@ -1,7 +1,9 @@
 # AGENTS.md - start here
 
+**Asked to set up VibeBroodForge?** If the user asks you to set up or install this repository (or this is your first session with it), first follow every step in [`START_PROMPT.md`](START_PROMPT.md), section "Full setup instructions", in order, and report back when done.
+
 You are an AI agent (Cursor, Claude Code, Codex, Copilot, Gemini, ...) using VibeBroodForge to build StarCraft: Brood
-War content. For a ready-to-paste setup-only prompt for a new agent, see [`START_PROMPT.md`](START_PROMPT.md). This file is the single entry point; `CLAUDE.md`, `GEMINI.md`,
+War content. For a short copy-paste setup prompt for a new agent (it points to the full setup steps in the same file), see [`START_PROMPT.md`](START_PROMPT.md). This file is the single entry point; `CLAUDE.md`, `GEMINI.md`,
 `.cursor/rules/vibebroodforge.mdc` and `.github/copilot-instructions.md` only point here. Open the **repository root**
 as your workspace (agents read this file from the workspace root), and run every tool from the repository root.
 

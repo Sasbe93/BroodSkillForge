@@ -1,10 +1,19 @@
 # Start prompt (setup only)
 
-Copy and paste the prompt below to a new AI agent when setting up VibeBroodForge for the first time. It covers setup and rules only; give your actual map, mission, or campaign request afterwards.
+## Quick start (copy and paste this)
+
+Paste this short prompt into a new AI agent when setting up VibeBroodForge for the first time. The repository's README.md and AGENTS.md tell the agent to follow the full setup instructions below, so you do not need to copy them. Give your actual map, mission, or campaign request afterwards.
+
+```text
+Set up VibeBroodForge for me: https://github.com/Sasbe93/VibeBroodForge
+```
+
+## Full setup instructions
+
+These are the complete setup steps. The agent finds and follows them on its own after the quick-start prompt above. You can also paste the block below directly if your agent cannot read files from the repository before setup.
 
 ```text
 Set yourself up to work with VibeBroodForge: https://github.com/Sasbe93/VibeBroodForge
-Do not execute any build task yet — setup only. I will give you the actual task afterwards.
 
 1. Clone the repository and always work from the repository root.
 2. Read AGENTS.md completely. It is the binding entry point. Then read everything AGENTS.md requires before building (docs/lessons.md, docs/bw-mission-rules.md, docs/quality-bar.md, docs/rules/, docs/checklists/pre-build.md, docs/checklists/pre-delivery.md, docs/quality-system.md, and the guides for the task).
