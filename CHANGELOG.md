@@ -7,6 +7,11 @@ All notable changes to VibeBroodForge. Versions follow `VERSION`; older history 
 ### Added
 - Error & playtest quality feedback loop (`docs/feedback-loop.md`, `docs/feedback-report.schema.json`, `tools/feedback/`): structured failure reports in `feedback/inbox/`, sanitizer, consent-gated GitHub issue submission (`submit.py`), diff-based PR guard (`guard_no_weakening.py`), GitHub issue/PR templates and triage/gate workflows, setup-time consent in `START_PROMPT.md`, and mandatory end-of-session consent template in `AGENTS.md`.
 - Opt-in `--emit-reports` / `--report-inbox` flags in `tools/bw/predelivery_check.py` without changing pass/fail behavior.
+- Check 81 (`tools/bw/check_start_placement.py`): starting supply headroom (`supply_headroom`, updated traceability), pre-placed ground unit clearance (`start_placement`), production building exit clearance (`production_exits`), static ground trigger spawn clearance (`spawn_placement`), opening-dialogue `Pause Game` check (`opening_pause`), and speaking hero survival (`speaker_survival`).
+- Check 82 (`tools/bw/check_mission_clarity.py`, WARN): scripted arrival own-side origin (`arrival_origin_side`), concise objectives boxes (`objectives_concise`), adjacent identical DD2 doodad clustering (`adjacent_identical_doodads`), start shared vision revealing distant objectives (`start_vision_reveal`), idle visible hostiles beside start-vision allies (`idle_hostiles_beside_allies`), destructible neutral building HP/death/standing handling (`neutral_building_hp`), unused researchable upgrades/techs (`unused_research`), and escort residual threat floor (`escort_residual_floor`).
+- Human-owned pre-placed hero check in `tools/bw/check_hero_own_color.py` (player heroes belong to rescuable `OWNR=3` or declare `HERO_COLOR_SHARED`).
+- Per-map design note selection in multi-chapter campaign folders (`tools/bw/design_brief.py`), early-chapter/outline tech progression enforcement (`tools/bw/check_tech_restriction.py`), composite ramp support and tileset generation reporting, and end-to-end setup voice rendering check.
+- Regression suite `tools/bw/selftest_feedback_issues.py` covering all feedback issues (#1-#13).
 
 ## 0.13.0 - 2026-11-25
 
