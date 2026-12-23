@@ -3,7 +3,7 @@
 colour of their own, and that slot behaves exactly like the hero's faction.
    python3 tools/bw/check_hero_own_color.py MAP.scx [...]      (exit 1 on FAIL)
 
-Which units count as an important hero (computer players only; the human's and rescuable heroes are not checked):
+Which units count as an important hero (computer players AND human-owned heroes; rescuable hero-colour players OWNR=3 are the intended home for player heroes):
   - a placed unit whose type is a BW hero type (data/bw/bw_unit_ids.json name 'Hero_...'), or
   - a renamed (custom-named, UNIx) non-building unit type of which its owner has exactly one placed.
 Rules (FAIL):
@@ -60,6 +60,7 @@ def run(path):
     S=sections(bytes(mpqapi.MPQ.open(path).extract_file('staredit\\scenario.chk')))
     ownr=S['OWNR']; colr=list(S.get('COLR',bytes(range(8))))[:8]; act={p for p in range(8) if ownr[p] in (5,6)}
     comp={p for p in range(8) if ownr[p]==5}
+    hum={p for p in range(8) if ownr[p]==6}
     U=S['UNIT']; units=[(struct.unpack_from('<H',U,i+8)[0],U[i+16]) for i in range(0,len(U)-len(U)%36,36)]
     names=custom_names(S); nt=note(path)
     slots={}; exl={}
@@ -72,6 +73,13 @@ def run(path):
         if o not in comp or t in NOT_HERO: continue
         if t in HERO_T or (t in names and t<106 and k==1): heroes.append((t,o,names.get(t,IDS.get(t,str(t)))))
     F=[]; info=[]
+    for (t,o),k in cnt.items():
+        if o not in hum or t in NOT_HERO: continue
+        if t in HERO_T or (t in names and t<106 and k==1):
+            nm=names.get(t,IDS.get(t,str(t)))
+            info.append(f'{nm} = P{o+1} (human)')
+            if nm.lower() in exl or f'p{o+1}' in exl: info[-1]+=' (shared colour, exempt)'; continue
+            F.append(f'{nm} (P{o+1}, human): player heroes belong to a rescuable hero-colour player (OWNR=3) beside the start, rescued immediately, so they keep their own hero colour (or declare HERO_COLOR_SHARED: {nm} :: <reason>)')
     T=S.get('TRIG',b''); trigs=[]
     for i in range(0,len(T)-len(T)%2400,2400):
         r=T[i:i+2400]

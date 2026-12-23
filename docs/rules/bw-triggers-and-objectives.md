@@ -150,3 +150,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 ### Early-chapter tech progression and outline agreement
 - Early campaign chapters (M1–M2) must not offer a near-full tech tree: keep top-tier units/buildings held back so later chapters still grow.
 - The map's `TECH_LEVEL` in its Design Note must not exceed the tech tier specified for that chapter in `Campaign_Outline*.md`.
+
+### Start placement, supply headroom, trigger spawns, and hero colour
+- **Supply headroom (`check_start_placement`):** every base-building human start must provide starting supply cap at least 4 above used supply (`cap >= used + 4`, and not overbuilt past `used + 24`, unless justified with `SUPPLY_HEADROOM_OK: <reason>`). A traceability row is never enough by itself: verify the named check actually computes the property with a regression fixture.
+- **Pre-placed units & production exits:** pre-placed ground units (especially named characters) must stand on clear walkable ground without overlapping building footprints, and every production building must have at least 2 free walkable perimeter exit tiles.
+- **Opening dialogue & speaking heroes:** opening dialogue runs live without calling `Pause Game`; recurring speaking human/rescuable heroes should have a survival/defeat trigger or `SPEAKER_SURVIVAL_OK: <name> :: <reason>`.
+- **Trigger spawn locations:** every static `Create Unit` ground spawn location must sit on reserved free walkable ground (never unwalkable terrain, buildings, or mineral lines) sized for its largest creation.
+- **Player hero colour:** player heroes belong to a rescuable hero-colour player (`OWNR=3`) beside the start, rescued immediately, rather than owned directly by the human player (`check_hero_own_color`).

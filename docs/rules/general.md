@@ -67,14 +67,14 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 - **Rule:** Avoid creating many units by trigger. Big waves come from real producing enemy bases. Trigger spawns are allowed when done skilfully: small groups one after another, at spots with verified free space, each with a visible reason (cave, portal, drop ship, nydus, map edge road). Alarm or wave spawns have a hard cap.
 - **Why:** Maps dumped large unit blobs out of empty ground at once; units also appeared stacked on blocked cells.
-- **Verify:** Checks: `check_transport_spawn`, `predelivery:17`. Spawn cap and origin checks.
+- **Verify:** Checks: `check_transport_spawn`, `check_start_placement`, `predelivery:17`. Spawn cap, free walkable ground, and origin checks.
 - **Enforcement:** partial
 
 ### GEN-SUPPLY-HEADROOM: Start with enough supply and a little headroom
 
 - **Rule:** At mission start the player has supply for every starting unit plus some headroom (pre-placed depots, pylons, overlords, farms), but only moderately above the used supply (about 23 used -> cap about 30, not 60). Starting short of supply only when the story and mission design call for it.
 - **Why:** One mission started over the cap so nothing could be trained; another started with 60 cap at 23 used, which removed all economy decisions.
-- **Verify:** Checks: `check_start_setup`. Start-food / start-setup checks compute used vs cap.
+- **Verify:** Checks: `check_start_placement`. Start-supply headroom check computes used vs cap.
 - **Enforcement:** automated
 
 ### GEN-RESOURCES-BACK-TO-WALL: Resources sit with their backs to a wall

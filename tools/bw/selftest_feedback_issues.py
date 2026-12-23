@@ -87,5 +87,115 @@ with tempfile.TemporaryDirectory() as td:
     expect('issue4: M1 aligned mid tech with top tier locked has no WARN/FAIL',
            'FAIL' not in res_ok and 'WARN' not in res_ok, res_ok[:240])
 
+
+import struct
+import check_start_placement as CSP
+import check_hero_own_color as CHC
+
+def _mk_map(w=64, h=64):
+    m = sclib.Map(w, h, 0, 1)
+    m.mtxm = b'\x00\x00' * (w * h)
+    m.isom = b'\x00' * ((w // 2 + 1) * (h + 1) * 8)
+    m.ownr[0] = 6; m.ownr[1] = 5; m.ownr[6] = 5
+    m.side[0] = 1; m.side[1] = 0
+    m.startres = {0: (200, 50)}
+    m.unit(sclib.STARTLOC, 10, 10, 0)
+    m.unit(sclib.STARTLOC, 50, 50, 1)
+    return m
+
+# --- Issue #7: supply_headroom (shipped failure: cap 33 vs used 35 -> FAIL; cap 42 vs used 35 -> OK) ---
+with tempfile.TemporaryDirectory() as td:
+    mp = os.path.join(td, 'SupplyBad.scx')
+    m = _mk_map()
+    m.unit(sclib.CC, 10, 10, 0)          # +10
+    m.unit(sclib.SUPPLY, 16, 10, 0)      # +8
+    m.unit(sclib.SUPPLY, 20, 10, 0)      # +8 (cap = 26)
+    for k in range(30):                  # 30 marines = 30 used > 26 cap
+        m.unit(sclib.MARINE, 25 + (k % 10), 25 + (k // 10), 0)
+    m.save(mp, 'SupplyBad', 'Supply headroom failure fixture')
+    out_bad = '\n'.join(CSP.run(mp))
+    expect('issue7: supply_headroom FAILs when cap < used + 4 (26 vs 30)',
+           'FAIL supply_headroom:' in out_bad, out_bad[:220])
+    # Fix: fresh map with 4 Supply Depots -> cap 42 vs used 30 (headroom +12)
+    m_ok = _mk_map()
+    m_ok.unit(sclib.CC, 10, 10, 0)
+    for sx in (16, 20, 24, 28):
+        m_ok.unit(sclib.SUPPLY, sx, 10, 0)
+    for k in range(30):
+        m_ok.unit(sclib.MARINE, 25 + (k % 10), 25 + (k // 10), 0)
+    m_ok.save(mp, 'SupplyGood', 'Supply headroom pass fixture')
+    out_ok = '\n'.join(CSP.run(mp))
+    expect('issue7: supply_headroom passes when cap >= used + 4 (42 vs 30)',
+           'OK   supply_headroom:' in out_ok, out_ok[:220])
+
+# --- Issue #8: named character overlapping building, blocked production exit, opening Pause Game ---
+with tempfile.TemporaryDirectory() as td:
+    mp = os.path.join(td, 'StartBad.scx')
+    m = _mk_map()
+    m.unit(sclib.CC, 10, 10, 0)
+    m.unit(sclib.SUPPLY, 16, 10, 0)
+    m.unit(sclib.BARRACKS, 30, 30, 0)    # 4x3 at (30..33, 30..32)
+    # Overlap: place Marine inside Barracks footprint
+    m.unit(sclib.MARINE, 31, 31, 0)
+    # Opening Pause Game (action 5) with Display Text (action 9) under Always (cond 22)
+    m.T([0], [m.cond(22)], [m.text('Commander: Hold the line.'), m.act(5)])
+    m.save(mp, 'StartBad', 'Start placement & pause fixture')
+    out_bad = '\n'.join(CSP.run(mp))
+    expect('issue8: start_placement FAILs on unit overlapping building footprint',
+           'FAIL start_placement:' in out_bad, out_bad[:260])
+    expect('issue8: opening_pause FAILs on Pause Game during opening dialogue',
+           'FAIL opening_pause:' in out_bad, out_bad[:260])
+
+    # Blocked production exit: surround a 4x3 Barracks at (30,30) with Supply Depots (3x2)
+    m_ex = _mk_map()
+    m_ex.unit(sclib.CC, 10, 10, 0)
+    m_ex.unit(sclib.BARRACKS, 30, 30, 0)
+    for bx, by in [(27,28),(30,28),(33,28),(27,30),(34,30),(27,32),(34,32),(27,33),(30,33),(33,33)]:
+        m_ex.unit(sclib.SUPPLY, bx, by, 0)
+    m_ex.save(mp, 'ExitBad', 'Blocked exit fixture')
+    out_ex = '\n'.join(CSP.run(mp))
+    expect('issue8: production_exits FAILs when production building is walled in',
+           'FAIL production_exits:' in out_ex, out_ex[:260])
+
+# --- Issue #10 & #11: static ground Create Unit over mineral line & human-owned hero colour ---
+with tempfile.TemporaryDirectory() as td:
+    mp = os.path.join(td, 'SpawnHeroBad.scx')
+    m = _mk_map()
+    m.unit(sclib.CC, 10, 10, 0)
+    m.unit(sclib.SUPPLY, 16, 10, 0)
+    # Place minerals covering tiles (40..43, 40..41)
+    m.unit(sclib.MINERAL, 40, 40, 11, 1500)
+    m.unit(sclib.MINERAL, 42, 40, 11, 1500)
+    m.unit(sclib.MINERAL, 40, 41, 11, 1500)
+    m.unit(sclib.MINERAL, 42, 41, 11, 1500)
+    lid = m.loc('WaveSpawn', 40, 40, 44, 42)
+    m.T([1], [m.ET(10)], [m.create(1, sclib.ZERGLING, 6, lid)])
+    # Human-owned hero (Jim Raynor Marine = 20) directly on P1
+    m.unit(20, 20, 20, 0)
+    m.save(mp, 'SpawnHeroBad', 'Spawn placement & human hero fixture')
+    out_sp = '\n'.join(CSP.run(mp))
+    out_hc = '\n'.join(CHC.run(mp))
+    expect('issue10/11: spawn_placement FAILs when ground wave spawns onto mineral line',
+           'FAIL spawn_placement:' in out_sp, out_sp[:260])
+    expect('issue10/11: hero_own_color FAILs when human player directly owns a hero',
+           'FAIL hero_own_color:' in out_hc and 'human' in out_hc, out_hc[:260])
+
+    # Fix: move WaveSpawn to clear walkable ground & move hero to rescuable P8 (OWNR=3) beside a player Marine
+    m_ok = _mk_map()
+    m_ok.ownr[7] = 3
+    m_ok.unit(sclib.CC, 10, 10, 0)
+    m_ok.unit(sclib.SUPPLY, 16, 10, 0)
+    m_ok.unit(sclib.MARINE, 21, 20, 0)
+    m_ok.unit(20, 20, 20, 7)  # rescuable P8 hero beside P1 Marine
+    lid_ok = m_ok.loc('WaveSpawn', 45, 45, 49, 49)
+    m_ok.T([1], [m_ok.ET(10)], [m_ok.create(1, sclib.ZERGLING, 6, lid_ok)])
+    m_ok.save(mp, 'SpawnHeroGood', 'Spawn placement & rescuable hero fixture')
+    out_sp_ok = '\n'.join(CSP.run(mp))
+    out_hc_ok = '\n'.join(CHC.run(mp))
+    expect('issue10/11: spawn_placement passes on clear ground',
+           'OK   spawn_placement:' in out_sp_ok, out_sp_ok[:260])
+    expect('issue10/11: hero_own_color passes when player hero is on rescuable P8',
+           'OK   hero_own_color:' in out_hc_ok, out_hc_ok[:260])
+
 print(f'RESULT selftest_feedback_issues: {"OK (0 FAIL)" if not FAILS else f"FAIL ({len(FAILS)})"}')
 sys.exit(1 if FAILS else 0)
