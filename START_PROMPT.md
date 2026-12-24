@@ -17,6 +17,7 @@ Set yourself up to work with VibeBroodForge: https://github.com/Sasbe93/VibeBroo
 
 1. Clone the repository and always work from the repository root.
 2. Read AGENTS.md completely. It is the binding entry point. Then read everything AGENTS.md requires before building (docs/lessons.md, docs/bw-mission-rules.md, docs/quality-bar.md, docs/rules/, docs/checklists/pre-build.md, docs/checklists/pre-delivery.md, docs/quality-system.md, and the guides for the task).
+   During this first setup, tell me that the command `#vibebroodforgeinfo` gives me an overview of what VibeBroodForge can do (docs/forge-info.md).
 3. Install ALL dependencies from DEPENDENCIES.md, external/README.md, and docs/bw-terrain-setup.md YOURSELF:
    - Python packages from requirements.txt (including edge-tts for voiced dialogue),
    - ffmpeg,
@@ -49,5 +50,5 @@ Set yourself up to work with VibeBroodForge: https://github.com/Sasbe93/VibeBroo
    a) Yes, always (recommended)
    b) Ask me each time
    c) No
-8. Report back briefly what was installed (and if anything like Blizzard tileset files could not be obtained publicly) and confirm that the preflight and selftests are green.
+8. Report back briefly what was installed (and if anything like Blizzard tileset files could not be obtained publicly) and confirm that the preflight and selftests are green. At the end of this setup report, also show me the skill list of VibeBroodForge (skills/README.md).
 ```

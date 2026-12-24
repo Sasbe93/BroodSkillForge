@@ -4,6 +4,9 @@ All notable changes to VibeBroodForge. Versions follow `VERSION`; older history 
 
 ## Unreleased
 
+### Added
+- Forge info command (`docs/forge-info.md`, `AGENTS.md`, `START_PROMPT.md`, `README.md`): `#vibebroodforgeinfo` shows a rough capability overview of VibeBroodForge (✅ mature / 🟡 basics only / ⏳ planned); first setup tells the user about this command and shows the forge's skill list at the end of the setup report.
+
 ### Fixed
 - Twilight ramp and cliff seam false positives (issue #14): added `data/bw/ramp_context_twilight.json` (ring-context table derived from Blizzard Twilight campaign maps for 8x7 temple ramps `154`/`155`/`161`/`162`, 6x4 dirt ramps `0`/`1`, and 4x4 temple cliffs `156`/`157`/`163`/`164`), updated `rampctx.is_ramp` so 6x4 ramps stay classified as ramps, added `1220` (`154`/`155`) to `missionkit.RAMP_SN[7]`, and expanded `tools/bw/selftest_rampctx.py` with positive and negative Twilight fixtures (valid placements pass; flat-ground, wrong-orientation, and wrong-ground non-context seams still FAIL).
 
