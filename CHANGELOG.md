@@ -5,6 +5,7 @@ All notable changes to VibeBroodForge. Versions follow `VERSION`; older history 
 ## Unreleased
 
 ### Added
+- Forge info restructured (`docs/forge-info.md`): two clearly separated parts, AI-assisted (you make the creative decisions, the agent helps) first, then Vibecode (the agent itself becomes creative); capabilities that work both ways are listed in both parts, worded to fit each part. Maturity marks unchanged.
 - Forge info command (`docs/forge-info.md`, `AGENTS.md`, `START_PROMPT.md`, `README.md`): `#vibebroodforgeinfo` shows a rough capability overview of VibeBroodForge (✅ mature / 🟡 basics only / ⏳ planned); first setup tells the user about this command and shows the forge's skill list at the end of the setup report.
 
 ### Fixed
