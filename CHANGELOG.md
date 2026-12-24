@@ -5,6 +5,7 @@ All notable changes to BroodSkillForge. Versions follow `VERSION`; older history
 ## Unreleased
 
 ### Added
+- Installation mode choice (`START_PROMPT.md`, new `docs/install-options.md`, `AGENTS.md`): at setup the agent asks for a complete or a specific installation. A specific installation asks which parts (AI-assisted and/or Creative), whether to install the Tech-Tree-Maker, TTS voice generation, auto-test maps, feedback opt-in, focus and automatic updates; a complete installation uses the defaults and asks only for download consent. The answers are recorded in the local `feedback/forge-install.json` and respected, including the update check. Forge info (`docs/forge-info.md`): the second part is renamed from "Vibecode" to "Creative"; the Tech-Tree-Maker is mentioned. Listed in `docs/README.md`.
 - UMS / fun-map guidance: new `docs/funmap-patterns.md` with optional design patterns per UMS type and technical notes (triggers, death counters, hyper triggers, no custom units, EUD out of scope), drawn from public guides and a community genre list, not play sessions; options, not templates; sources listed. Pointed to from `docs/README.md`, `docs/bw-map-design.md` and `skills/bw-map-design/SKILL.md`.
 
 ### Changed
