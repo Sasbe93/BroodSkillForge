@@ -1,6 +1,6 @@
 ---
 name: bw-feedback-and-learning
-description: Use when the user reports a problem or gives playtest feedback on a Brood War map built with VibeBroodForge, or says "learning mode" - classify feedback, fix the root cause in the repository, do not rebuild delivered maps unless asked, re-check good examples.
+description: Use when the user reports a problem or gives playtest feedback on a Brood War map built with BroodSkillForge, or says "learning mode" - classify feedback, fix the root cause in the repository, do not rebuild delivered maps unless asked, re-check good examples.
 ---
 # Feedback and learning mode
 

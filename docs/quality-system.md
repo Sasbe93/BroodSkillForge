@@ -1,6 +1,6 @@
 # Quality system
 
-How VibeBroodForge keeps agent-built StarCraft: Brood War maps at the owner's quality bar. Every point names the file that enforces it.
+How BroodSkillForge keeps agent-built StarCraft: Brood War maps at the owner's quality bar. Every point names the file that enforces it.
 If a point says "manual", nothing checks it: answer it in the design note and the self-review.
 
 1. **One entry point.** `AGENTS.md` at the repository root is the mandatory workflow. `CLAUDE.md`, `GEMINI.md`,

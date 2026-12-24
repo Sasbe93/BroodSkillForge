@@ -1,6 +1,6 @@
 ---
 name: bw-campaign-maps
-description: Use when planning, building, fixing or delivering StarCraft Brood War (.scx) campaign missions or campaigns with VibeBroodForge - campaign outline, chapter choice, design note, objective paths and duration, tech per chapter, briefing and voice, rewards, delivery gate.
+description: Use when planning, building, fixing or delivering StarCraft Brood War (.scx) campaign missions or campaigns with BroodSkillForge - campaign outline, chapter choice, design note, objective paths and duration, tech per chapter, briefing and voice, rewards, delivery gate.
 ---
 # Brood War campaign maps
 

@@ -1,6 +1,6 @@
 ---
 name: bw-quality-gate
-description: Use before delivering any Brood War map built with VibeBroodForge - self-review, opening review, delivery gate, rule traceability, provenance record and the honest report.
+description: Use before delivering any Brood War map built with BroodSkillForge - self-review, opening review, delivery gate, rule traceability, provenance record and the honest report.
 ---
 # Quality gate and delivery
 

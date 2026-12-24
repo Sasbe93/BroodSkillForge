@@ -1,10 +1,10 @@
-"""forge_provenance: hidden, externally readable provenance record for VibeBroodForge maps and campaign folders.
+"""forge_provenance: hidden, externally readable provenance record for BroodSkillForge maps and campaign folders.
 
 What it records (format "vibeforge-provenance/1", JSON; the format id is shared with the sister project and
 with maps built before the split of the former VibeModForge repository):
   - every prompt that went into a map or campaign (count, text or redacted hash, time),
   - the agent (Cursor, Grok Bot, Claude Code, Codex, Dots, ...) and its version, the AI model and its version,
-  - the tool and its version (VibeBroodForge, StarCraft: Brood War) plus the git commit of the tools,
+  - the tool and its version (BroodSkillForge, StarCraft: Brood War) plus the git commit of the tools,
   - build events (prompt edits, written by our tools on every build or stamp),
   - human edits made in an editor (ScmDraft, StarEdit), DETECTED by a content fingerprint:
     editors do not log edits, so we can only see THAT parts changed since the last tool save, not who or why.
@@ -24,7 +24,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 BW_SECTION = b'VMFP'
 BW_MPQ_PATH = 'vibeforge\\provenance.json'
 BW_CHK = 'staredit\\scenario.chk'
-TOOL = 'VibeBroodForge'   # this repository; records written before the split name the former umbrella tool too
+TOOL = 'BroodSkillForge'   # this repository; records written before the split name the former umbrella tool too
 KNOWN_AGENTS = ['Cursor', 'Grok Bot', 'Claude Code', 'Codex', 'Dots', 'Copilot', 'Aider', 'Windsurf', 'Gemini CLI', 'human', 'other']
 
 # ---------------------------------------------------------------- versions
@@ -242,10 +242,10 @@ def save_ledger(map_path, rec):
     json.dump(rec, open(tmp, 'w', encoding='utf8'), indent=1, ensure_ascii=False); os.replace(tmp, ledger_path(map_path))
 
 def _tool_label(tools):
-    """'VibeBroodForge 0.10.0' for records of this repository; records written before the split (formerly VibeModForge,
+    """'BroodSkillForge 0.10.0' for records of this repository; records written before the split (formerly VibeModForge,
     one umbrella repository) list the umbrella version and both game parts"""
     if tools.get('tool'): return '%s %s' % (tools['tool'], tools.get(tools['tool'], '?'))
-    legacy = [k for k in ('VibeModForge', 'VibeBroodForge', 'VibeWarForge') if k in tools]
+    legacy = [k for k in ('VibeModForge', 'VibeBroodForge', 'VibeWarForge', 'BroodSkillForge', 'WarSkillForge') if k in tools]   # names used in records written before the split, plus the renamed forges
     return ' / '.join('%s %s' % (k, tools[k]) for k in legacy) or 'unknown'
 
 def summarize(rec):

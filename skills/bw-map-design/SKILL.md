@@ -1,6 +1,6 @@
 ---
 name: bw-map-design
-description: Use when designing the layout and terrain of a StarCraft Brood War map or mission with VibeBroodForge - isomtool terrain, cliffs, ramps, tilesets, doodads, resources and bases, paths and chokes, ScmDraft compatibility.
+description: Use when designing the layout and terrain of a StarCraft Brood War map or mission with BroodSkillForge - isomtool terrain, cliffs, ramps, tilesets, doodads, resources and bases, paths and chokes, ScmDraft compatibility.
 ---
 # Brood War map design
 

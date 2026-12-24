@@ -48,7 +48,7 @@ def test_bw(d):
     build_bw(m, chk_min())
     rec, cur, loc = P.read_map(m)
     ok(rec and loc.startswith('CHK section'), 'record readable from ' + str(loc))
-    ok(rec['events'][-1]['tools'].get('tool') == 'VibeBroodForge' and rec['events'][-1]['tools']['VibeBroodForge'] not in (None, 'unknown'), 'VibeBroodForge version recorded')
+    ok(rec['events'][-1]['tools'].get('tool') == 'BroodSkillForge' and rec['events'][-1]['tools']['BroodSkillForge'] not in (None, 'unknown'), 'BroodSkillForge version recorded')
     ok(P.check(m)[0] == 'unchanged', 'fresh build: no human edit')
     edit_bw(m)
     st, diff = P.check(m)

@@ -1,5 +1,5 @@
 ---
-description: VibeBroodForge entry point for StarCraft: Brood War maps, missions and campaigns
+description: BroodSkillForge entry point for StarCraft: Brood War maps, missions and campaigns
 alwaysApply: true
 ---
 Before any map, mission or campaign work in this repository, open and read `AGENTS.md` at the repository

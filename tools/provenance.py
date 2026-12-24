@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/provenance.py - log prompts and read the hidden provenance record of VibeBroodForge maps and campaigns.
+"""tools/provenance.py - log prompts and read the hidden provenance record of BroodSkillForge maps and campaigns.
 
 Every agent logs EVERY user prompt that changes a map or campaign, before building (AGENTS.md, docs/provenance.md):
 
@@ -14,7 +14,7 @@ Commands
   stamp MAP   embed or refresh the record in an existing map without rebuilding it
   verify MAP  delivery gate: FAIL without record, without prompts, or with unrecorded human edits
   campaign DIR  campaign folder: write vibeforge_campaign_provenance.json next to the missions
-  versions    print the VibeBroodForge version and the git commit
+  versions    print the BroodSkillForge version and the git commit
   redact MAP --prompt ID   remove one prompt's text from the ledger and the map (keeps its hash)
   selftest    write, read back, simulate a human edit, detect it (.scx and a campaign folder)
 
@@ -81,7 +81,7 @@ def cmd_verify(a):
     out = []
     try: rec, cur, loc = P.read_map(a.map)
     except Exception as e: print('FAIL provenance_unreadable: %r' % (e,)); sys.exit(1)
-    if not rec: out.append('FAIL provenance_missing: no record (build with the VibeBroodForge writers or run tools/provenance.py stamp)')
+    if not rec: out.append('FAIL provenance_missing: no record (build with the BroodSkillForge writers or run tools/provenance.py stamp)')
     else:
         s = P.summarize(rec)['summary']
         if s['prompt_count'] == 0 and rec['kind'] == 'map': out.append('FAIL provenance_no_prompts: no prompt logged (tools/provenance.py add-prompt)')

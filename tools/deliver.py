@@ -187,7 +187,7 @@ def foreign_map(mp, rep):   # gate:example_copy
     if TEST_TITLE.search(title) or TEST_TITLE.search(desc):
         rep['problems'].append(f'map title/description {title!r} names an old test map or the old repository: never deliver an existing '
                                'map (old test maps, other agents\' files, files found on the machine); build your own with the builders')
-    if base not in example_maps() and (title.upper().startswith('EXAMPLE') or 'example mission (vibebroodforge)' in desc.lower()):
+    if base not in example_maps() and (title.upper().startswith('EXAMPLE') or ('example mission (broodskillforge)' in desc.lower() or 'example mission (vibebroodforge)' in desc.lower())):
         rep['problems'].append(f'map {title!r} is a repository example: build your own mission (examples show the structure only)')
     try:
         sys.path.insert(0, os.path.join(ROOT, 'tools', 'lib')); import forge_provenance as P

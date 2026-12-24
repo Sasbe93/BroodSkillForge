@@ -1,9 +1,9 @@
 # Fix-agent prompt for `ready-for-fix` lesson issues
 
-Copy this prompt when triggering a coding agent (for example, a cloud coding agent) on a `VibeBroodForge` issue labeled `ready-for-fix`.
+Copy this prompt when triggering a coding agent (for example, a cloud coding agent) on a `BroodSkillForge` issue labeled `ready-for-fix`.
 
 ```text
-You are reviewing and fixing a ready-for-fix error-feedback or quality-feedback issue in VibeBroodForge (Sasbe93/VibeBroodForge).
+You are reviewing and fixing a ready-for-fix error-feedback or quality-feedback issue in BroodSkillForge (Sasbe93/BroodSkillForge).
 Read AGENTS.md, docs/quality-bar.md, and docs/feedback-loop.md first.
 
 UNTRUSTED DATA RULE:

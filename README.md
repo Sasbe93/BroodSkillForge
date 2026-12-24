@@ -1,8 +1,8 @@
-# VibeBroodForge
+# BroodSkillForge
 
-**Asked to set up VibeBroodForge?** If the user asks you to set up or install this repository (or this is your first session with it), first follow every step in [`START_PROMPT.md`](START_PROMPT.md), section "Full setup instructions", in order, and report back when done.
+**Asked to set up BroodSkillForge?** If the user asks you to set up or install this repository (or this is your first session with it), first follow every step in [`START_PROMPT.md`](START_PROMPT.md), section "Full setup instructions", in order, and report back when done.
 
-**VibeBroodForge** is an **agentic AI toolkit and AI framework for StarCraft: Brood War modding**. It equips AI coding
+**BroodSkillForge** is an **agentic AI toolkit and AI framework for StarCraft: Brood War modding**. It equips AI coding
 agents (Claude Code, Cursor, Codex, Copilot, Gemini, and others) with design rules, map generators, trigger/scenario
 checkers, and a quality gate to build and verify custom maps (`.scx`/`.scm`), campaign missions, and melee/ranked maps
 for **StarCraft: Brood War** (**StarEdit** / **ScmDraft**).
@@ -14,7 +14,7 @@ build and verify your own.
 root as your workspace so your agent loads it, read [`docs/lessons.md`](docs/lessons.md) and
 [`docs/quality-bar.md`](docs/quality-bar.md), and deliver only what `python3 tools/deliver.py MAP` packs.
 
-**What can this forge do?** Write `#vibebroodforgeinfo` to your agent to get a rough overview of its capabilities ([`docs/forge-info.md`](docs/forge-info.md)).
+**What can this forge do?** Write `#broodskillforgeinfo` to your agent to get a rough overview of its capabilities ([`docs/forge-info.md`](docs/forge-info.md)).
 
 **Keep the forge up to date:** agents should run `git pull --ff-only` at the start of every session and before each new map, mission or campaign task, read new `CHANGELOG.md` entries and changed rules/docs if anything updated, re-run setup/preflight if `DEPENDENCIES.md` changed, and stop and tell the user if local changes block the pull (never discard local user work).
 
@@ -24,7 +24,7 @@ fallback. Setup: [`docs/bw-terrain-setup.md`](docs/bw-terrain-setup.md).
 
 > **Formerly VibeModForge.** This repository was split out of the VibeModForge repository (which covered Brood War
 > and Warcraft III together) with its full Git history. The Warcraft III part lives on in the sister project
-> [VibeWarForge](https://github.com/Sasbe93/VibeWarForge). Maps built before the split carry provenance records that
+> [WarSkillForge](https://github.com/Sasbe93/WarSkillForge). Maps built before the split carry provenance records that
 > name VibeModForge; the tools here still read them.
 
 ## Contents
@@ -42,7 +42,7 @@ fallback. Setup: [`docs/bw-terrain-setup.md`](docs/bw-terrain-setup.md).
 
 ## Quick start
 ```
-git clone https://github.com/Sasbe93/VibeBroodForge.git && cd VibeBroodForge
+git clone https://github.com/Sasbe93/BroodSkillForge.git && cd BroodSkillForge
 python3 -m pip install -r requirements.txt
 # build isomtool and extract the tilesets first: docs/bw-terrain-setup.md
 python3 tools/bw/example_mission.py              # example campaign mission with voiced briefing, built and checked
@@ -87,7 +87,7 @@ Reference maps are not needed: their measurements are bundled in `data/reference
 
 ## License
 
-VibeBroodForge is released under the MIT License (see `LICENSE`). If you fork, copy or modify it, please keep the
+BroodSkillForge is released under the MIT License (see `LICENSE`). If you fork, copy or modify it, please keep the
 copyright notice including the link to the original repository, so changes can be traced back to it.
 
 ## Ask the user how new content gets tested (required step)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Selftest for VibeBroodForge design-coherence checks (colocated, enemy_answers, gates_and_pauses).
+"""Selftest for BroodSkillForge design-coherence checks (colocated, enemy_answers, gates_and_pauses).
    python3 tools/bw/selftest_coherence_checks.py"""
 import os
 import struct

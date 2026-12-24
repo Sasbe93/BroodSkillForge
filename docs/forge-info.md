@@ -1,4 +1,4 @@
-# VibeBroodForge info: what this forge can do
+# BroodSkillForge info: what this forge can do
 
 A rough overview of the capabilities in this repository. Legend: ✅ mature · 🟡 basics only · ⏳ planned.
 

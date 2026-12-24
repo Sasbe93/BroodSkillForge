@@ -2,10 +2,10 @@
 
 ## Quick start (copy and paste this)
 
-Paste this short prompt into a new AI agent when setting up VibeBroodForge for the first time. The repository's README.md and AGENTS.md tell the agent to follow the full setup instructions below, so you do not need to copy them. Give your actual map, mission, or campaign request afterwards.
+Paste this short prompt into a new AI agent when setting up BroodSkillForge for the first time. The repository's README.md and AGENTS.md tell the agent to follow the full setup instructions below, so you do not need to copy them. Give your actual map, mission, or campaign request afterwards.
 
 ```text
-Set up VibeBroodForge for me: https://github.com/Sasbe93/VibeBroodForge
+Set up BroodSkillForge for me: https://github.com/Sasbe93/BroodSkillForge
 ```
 
 ## Full setup instructions
@@ -13,11 +13,11 @@ Set up VibeBroodForge for me: https://github.com/Sasbe93/VibeBroodForge
 These are the complete setup steps. The agent finds and follows them on its own after the quick-start prompt above. You can also paste the block below directly if your agent cannot read files from the repository before setup.
 
 ```text
-Set yourself up to work with VibeBroodForge: https://github.com/Sasbe93/VibeBroodForge
+Set yourself up to work with BroodSkillForge: https://github.com/Sasbe93/BroodSkillForge
 
 1. Clone the repository and always work from the repository root.
 2. Read AGENTS.md completely. It is the binding entry point. Then read everything AGENTS.md requires before building (docs/lessons.md, docs/bw-mission-rules.md, docs/quality-bar.md, docs/rules/, docs/checklists/pre-build.md, docs/checklists/pre-delivery.md, docs/quality-system.md, and the guides for the task).
-   During this first setup, tell me that the command `#vibebroodforgeinfo` gives me an overview of what VibeBroodForge can do (docs/forge-info.md).
+   During this first setup, tell me that the command `#broodskillforgeinfo` gives me an overview of what BroodSkillForge can do (docs/forge-info.md).
 3. Install ALL dependencies from DEPENDENCIES.md, external/README.md, and docs/bw-terrain-setup.md YOURSELF:
    - Python packages from requirements.txt (including edge-tts for voiced dialogue),
    - ffmpeg,
@@ -46,9 +46,9 @@ Set yourself up to work with VibeBroodForge: https://github.com/Sasbe93/VibeBroo
 6. On this first setup, ask me once who should test maps in game, and record my answer in the repository (AGENTS.md "Feedback" notes or the project's settings) so later sessions follow it without asking again:
    a) You (the agent) test the maps yourself. If your own machine cannot run the game, you may need access to my computer for that; say so clearly and ask before using it.
    b) I (the player) test the maps myself and send you the results (replays, logs, screenshots).
-7. On this first setup, ask me once whether sanitized error reports and playtest quality feedback may be submitted to VibeBroodForge in the future — covering (1) error reports (`--scope error`) and (2) playtest quality feedback (`--scope playtest`, asked only after I say I played a map) — and save my choices separately in `feedback/consent.json` (`python3 tools/feedback/report.py consent --scope error|playtest|all --set always|ask|no`) so later sessions follow them without asking again. Only sanitized patterns or generic design lessons are ever sent — never maps, story details, names, paths, emails, or game files — and you can change either choice at any time:
+7. On this first setup, ask me once whether sanitized error reports and playtest quality feedback may be submitted to BroodSkillForge in the future — covering (1) error reports (`--scope error`) and (2) playtest quality feedback (`--scope playtest`, asked only after I say I played a map) — and save my choices separately in `feedback/consent.json` (`python3 tools/feedback/report.py consent --scope error|playtest|all --set always|ask|no`) so later sessions follow them without asking again. Only sanitized patterns or generic design lessons are ever sent — never maps, story details, names, paths, emails, or game files — and you can change either choice at any time:
    a) Yes, always (recommended)
    b) Ask me each time
    c) No
-8. Report back briefly what was installed (and if anything like Blizzard tileset files could not be obtained publicly) and confirm that the preflight and selftests are green. At the end of this setup report, also show me the skill list of VibeBroodForge (skills/README.md).
+8. Report back briefly what was installed (and if anything like Blizzard tileset files could not be obtained publicly) and confirm that the preflight and selftests are green. At the end of this setup report, also show me the skill list of BroodSkillForge (skills/README.md).
 ```

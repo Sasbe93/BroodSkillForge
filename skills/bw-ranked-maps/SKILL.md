@@ -1,6 +1,6 @@
 ---
 name: bw-ranked-maps
-description: Use when building or checking Brood War ranked/melee maps with VibeBroodForge - reference pool, symmetry, mains and naturals, mineral line access, ramps and chokes, diversity dice, ranked checks and delivery.
+description: Use when building or checking Brood War ranked/melee maps with BroodSkillForge - reference pool, symmetry, mains and naturals, mineral line access, ramps and chokes, diversity dice, ranked checks and delivery.
 ---
 # Brood War ranked maps
 

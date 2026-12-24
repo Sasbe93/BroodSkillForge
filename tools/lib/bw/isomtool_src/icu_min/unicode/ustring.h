@@ -1,4 +1,4 @@
-/* Minimal stand-in for ICU's unicode/ustring.h (see utypes.h). Part of VibeBroodForge (MIT). */
+/* Minimal stand-in for ICU's unicode/ustring.h (see utypes.h). Part of BroodSkillForge (MIT). */
 #pragma once
 #include "utypes.h"
 #ifdef __cplusplus
