@@ -28,6 +28,7 @@ The ten parts of an exportable agent and where they live in this repository:
 | `bw-mission-rules.md` | Mission rule index |
 | `bw-example-missions.md` | The example missions (structure only) |
 | `bw-ranked-maps.md` | Ranked and melee maps |
+| `funmap-patterns.md` | Optional UMS / fun-map design patterns per type, with sources |
 | `campaign-design-catalog.md` | Gameplay and story pattern catalogue (inspiration only) |
 | `voice-delivery-markup.md` | Voice delivery markup |
 

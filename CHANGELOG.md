@@ -4,6 +4,9 @@ All notable changes to BroodSkillForge. Versions follow `VERSION`; older history
 
 ## Unreleased
 
+### Added
+- UMS / fun-map guidance: new `docs/funmap-patterns.md` with optional design patterns per UMS type and technical notes (triggers, death counters, hyper triggers, no custom units, EUD out of scope), drawn from public guides and a community genre list, not play sessions; options, not templates; sources listed. Pointed to from `docs/README.md`, `docs/bw-map-design.md` and `skills/bw-map-design/SKILL.md`.
+
 ### Changed
 - Former umbrella repository renamed from VibeModForge to ModSkillForge; docs and messages use the new name. Maps and provenance records that carry the old umbrella name are still recognised.
 - Repository renamed from VibeBroodForge to BroodSkillForge: repository name, links, the info command (`#broodskillforgeinfo`) and the Cursor rule file (`.cursor/rules/broodskillforge.mdc`). Maps and provenance records built under the old name are still read.

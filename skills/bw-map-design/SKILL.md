@@ -4,7 +4,7 @@ description: Use when designing the layout and terrain of a StarCraft Brood War 
 ---
 # Brood War map design
 
-Guides: `docs/bw-map-design.md`, `docs/bw-terrain-setup.md`, `docs/bw-campaign-design.md` (campaign terrain). Rules: `docs/rules/bw-terrain-and-doodads.md`, `bw-bases-and-resources.md`.
+Guides: `docs/bw-map-design.md`, `docs/bw-terrain-setup.md`, `docs/bw-campaign-design.md` (campaign terrain). Rules: `docs/rules/bw-terrain-and-doodads.md`, `bw-bases-and-resources.md`. UMS / fun maps: `docs/funmap-patterns.md` (optional patterns).
 
 > **Examples are for learning, never for copying.** Do not copy layout, terrain, story, names, numbers or triggers from any example mission, note or case (good or bad). Take only the principle. Accidentally reusing a few general ideas is fine.
 

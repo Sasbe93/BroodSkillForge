@@ -49,6 +49,9 @@ set them up; never fall back to rectangle plateaus or untextured ground. Worked 
 
 ## General map-design rules: the general BW check (all maps)
 Apply to EVERY BW map (ladder, campaign, fun map). One implementation: `python3 tools/bw/check_map_design_bw.py MAP.scx` (exit 1 on FAIL; a crashing rule is a FAIL). `check_ranked_bw.py` calls it and adds the ranked-only rules.
+
+Optional UMS / fun-map design patterns per type: `docs/funmap-patterns.md` (options from guides and listings, not mandatory templates).
+
 - Reach: every base reachable by ground from the starts; the map is not mostly cut off (bw_reach).
 - Buildable bases: base plateaus stay buildable; doodads there only as purposeful cover at the rim (bw_zone_doodads).
 - Normal-size ramps only (>= 8x5 tiles); no small ramp doodads (`bw_ramp_size`). Ice (`ts == 6`) **has** normal 8x5 ramps
