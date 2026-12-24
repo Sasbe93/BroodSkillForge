@@ -78,7 +78,7 @@ When the user writes `#broodskillforgeinfo`, answer with the capability overview
 ## Never
 - Never deliver an existing map as your result: old test maps, other agents' files, maps found anywhere on the
   machine, or a repository example. Build from scratch with the builders. The gate refuses test-map titles
-  ('Chapter Test', 'Trigger Test', 'Test Map', the old 'VibeModForge' name), `EXAMPLE:` titles and maps whose
+  ('Chapter Test', 'Trigger Test', 'Test Map', the old 'ModSkillForge' name), `EXAMPLE:` titles and maps whose
   provenance record has no build.
 - Never game a check: no exception line (`*_OK:`, `INCOME_OK`) without a concrete reason, no copied triggers or
   waves to lift a metric, no dummy actions (e.g. ordering the player's own units) to satisfy a pattern. If a check

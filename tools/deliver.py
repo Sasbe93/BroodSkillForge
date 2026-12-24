@@ -9,7 +9,7 @@ This is the ONLY supported way to hand a map, mission or campaign chapter to a u
   - the map has no provenance record, no logged prompt, or an unrecorded human edit (tools/provenance.py verify,
     docs/provenance.md),
   - the map is not your own build: an old test map ('Chapter Test', 'Trigger Test', 'Test Map', 'Main Run', the old
-    'VibeModForge' name), a repository example ('EXAMPLE:' title), or a map with no build recorded in its provenance
+    'ModSkillForge' name), a repository example ('EXAMPLE:' title), or a map with no build recorded in its provenance
     record (stamped only: a file found on the machine or made elsewhere),
   - the self-review is missing, unanswered, a placeholder, generic or copied (Self_Review_<map>.md from
     templates/Self_Review_template.md; tools/lib/self_review.py),
@@ -46,7 +46,7 @@ REQUIRED = {
     ],
 }
 GERMAN = re.compile(r'[äöüÄÖÜß]|\b(und|nicht|der|das|mit|wird|sind|oder|auch|werden|eine|einen|Einheit|Aufgabe|Spieler)\b')   # case-sensitive: 'MIT' licence is English
-TEST_TITLE = re.compile(r'chapter test|trigger test|test ?map|testmap|main run|\bdebug\b|vibemodforge|\bwip\b', re.I)
+TEST_TITLE = re.compile(r'chapter test|trigger test|test ?map|testmap|main run|\bdebug\b|vibemodforge|modskillforge|\bwip\b', re.I)
 QUALITY_REFUSE_ROWS = 4   # rows below the reference band that refuse a mission without QUALITY_BAND_OK (docs/quality-bar.md)
 
 
@@ -179,7 +179,7 @@ def map_title(mp):
 
 def foreign_map(mp, rep):   # gate:example_copy
     """refuse maps that are not the agent's own build (an old instrumented test map, title 'Chapter Test
-    (Main Run)', author VibeModForge, passed many static checks in review)"""
+    (Main Run)', author ModSkillForge, passed many static checks in review)"""
     base = os.path.splitext(os.path.basename(mp))[0]
     try: title, desc = map_title(mp)
     except Exception as e: rep['problems'].append(f'map title unreadable: {e!r}'); return

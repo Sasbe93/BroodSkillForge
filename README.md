@@ -22,10 +22,10 @@ root as your workspace so your agent loads it, read [`docs/lessons.md`](docs/les
 and the tileset files from your own StarCraft install. Without them map generation stops with an error; there is no
 fallback. Setup: [`docs/bw-terrain-setup.md`](docs/bw-terrain-setup.md).
 
-> **Formerly VibeModForge.** This repository was split out of the VibeModForge repository (which covered Brood War
+> **Formerly ModSkillForge.** This repository was split out of the ModSkillForge repository (which covered Brood War
 > and Warcraft III together) with its full Git history. The Warcraft III part lives on in the sister project
 > [WarSkillForge](https://github.com/Sasbe93/WarSkillForge). Maps built before the split carry provenance records that
-> name VibeModForge; the tools here still read them.
+> name ModSkillForge; the tools here still read them.
 
 ## Contents
 | Folder | What |

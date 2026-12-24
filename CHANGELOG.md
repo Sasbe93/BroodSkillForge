@@ -5,6 +5,7 @@ All notable changes to BroodSkillForge. Versions follow `VERSION`; older history
 ## Unreleased
 
 ### Changed
+- Former umbrella repository renamed from VibeModForge to ModSkillForge; docs and messages use the new name. Maps and provenance records that carry the old umbrella name are still recognised.
 - Repository renamed from VibeBroodForge to BroodSkillForge: repository name, links, the info command (`#broodskillforgeinfo`) and the Cursor rule file (`.cursor/rules/broodskillforge.mdc`). Maps and provenance records built under the old name are still read.
 
 ### Added

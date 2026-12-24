@@ -84,7 +84,7 @@ for mod in ('opening_review', 'check_wave_variety', 'check_check_gaming'):
 if agents:
     for must in ('opening_review.py', 'Never deliver an existing map', 'Never game a check'):
         need(must in agents, f'AGENTS.md no longer says {must!r}')
-for t, want in [('Old Campaign - Chapter Test (Main Run)', True), ('Trigger Test: Outpost', True), ('VibeModForge test', True),
+for t, want in [('Old Campaign - Chapter Test (Main Run)', True), ('Trigger Test: Outpost', True), ('ModSkillForge test', True), ('VibeModForge test', True),
                 ('Canopy Vein', False), ('The Testament of Ash', False)]:
     need(bool(deliver.TEST_TITLE.search(t)) == want, f'deliver.TEST_TITLE on {t!r} should be {want}')
 need(os.path.isfile(os.path.join(ROOT, 'data', 'bw', 'aiscripts.json')), 'data/bw/aiscripts.json (valid AI script ids) missing')
