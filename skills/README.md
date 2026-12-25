@@ -10,6 +10,7 @@ and checks of this repository. `AGENTS.md` stays the single mandatory entry poin
 | [`bw-map-design`](bw-map-design/SKILL.md) | designing terrain, bases, resources, doodads, ramps and paths of any Brood War map |
 | [`bw-ranked-maps`](bw-ranked-maps/SKILL.md) | building and checking ranked/melee maps |
 | [`bw-quality-gate`](bw-quality-gate/SKILL.md) | self-review, the delivery gate, provenance and honest reporting |
+| [`bw-tech-tree-layout`](bw-tech-tree-layout/SKILL.md) | drawing, laying out, reviewing or fixing a Brood War tech tree chart (tiers, placement, researches, badges, requirement edges, self-review checklist) |
 | [`bw-feedback-and-learning`](bw-feedback-and-learning/SKILL.md) | handling playtest feedback, learning mode, keeping examples current |
 
 **Rule for every skill: examples are for learning, never for copying.** Do not copy layout, terrain, story, names,
