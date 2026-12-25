@@ -4,6 +4,9 @@ All notable changes to BroodSkillForge. Versions follow `VERSION`; older history
 
 ## Unreleased
 
+### Changed
+- Solved problems must be reported with their solution: both issue templates (`.github/ISSUE_TEMPLATE/forge-lesson.yml`, `quality-feedback.yml`) get a required "Already solved?" dropdown (yes/no); `quality-feedback.yml` also gets "Root cause" and "Solution applied" fields, and the Root cause/Fix applied descriptions say they are required when solved. `tools/feedback/report.py add --solved yes|no` and `tools/feedback/submit.py --solved yes|no` refuse a report marked solved whose root cause or fix is empty; the issue body and occurrence comments show the "Already solved?" line (quality feedback also shows root cause and solution). `docs/feedback-report.schema.json` adds optional `solved` with an `if`/`then` rule requiring non-empty `root_cause` and `fix_applied` when `solved` is true; `triage_check.py` refuses such reports. Rule added to the feedback-and-learning skill and `docs/feedback-loop.md`; known-bad and known-good selftest cases in `tools/feedback/selftest_feedback.py`.
+
 ### Fixed
 - `check_hero_own_color` (predelivery check 42) now also fails a hero on a rescuable hero-colour player (OWNR=3) whose slot colour equals the human player's colour, and a hero type created by trigger (Create Unit / Create Unit with Properties) for a human player. Both cases previously passed, so a mission whose heroes showed the player colour could be delivered. The exception `HERO_COLOR_SHARED: <hero> :: <reason>` still applies and must be justified in the design note. Regression fixtures in `tools/bw/selftest_feedback_issues.py`; rule text in `docs/rules/bw-triggers-and-objectives.md` (issue #16).
 
