@@ -3,7 +3,7 @@
 colour of their own, and that slot behaves exactly like the hero's faction.
    python3 tools/bw/check_hero_own_color.py MAP.scx [...]      (exit 1 on FAIL)
 
-Which units count as an important hero (computer players AND human-owned heroes; rescuable hero-colour players OWNR=3 are the intended home for player heroes):
+Which units count as an important hero (computer players AND human-owned heroes; rescuable hero-colour players OWNR=3 are the intended home for player heroes, and must not reuse the human player's colour; heroes created by trigger for a human player count too):
   - a placed unit whose type is a BW hero type (data/bw/bw_unit_ids.json name 'Hero_...'), or
   - a renamed (custom-named, UNIx) non-building unit type of which its owner has exactly one placed.
 Rules (FAIL):
@@ -80,6 +80,18 @@ def run(path):
             info.append(f'{nm} = P{o+1} (human)')
             if nm.lower() in exl or f'p{o+1}' in exl: info[-1]+=' (shared colour, exempt)'; continue
             F.append(f'{nm} (P{o+1}, human): player heroes belong to a rescuable hero-colour player (OWNR=3) beside the start, rescued immediately, so they keep their own hero colour (or declare HERO_COLOR_SHARED: {nm} :: <reason>)')
+    # Rescuable hero-colour players (OWNR=3) are the intended home of player heroes, but only if that slot really
+    # has a colour of its own. A rescuable slot painted in the human player's colour shows the hero in the player
+    # colour, which is the defect the rule forbids.
+    resc={p for p in range(8) if ownr[p]==3}
+    for (t,o),k in cnt.items():
+        if o not in resc or t in NOT_HERO: continue
+        if t in HERO_T or (t in names and t<106 and k==1):
+            nm=names.get(t,IDS.get(t,str(t)))
+            info.append(f'{nm} = P{o+1} (rescuable)')
+            if nm.lower() in exl or f'p{o+1}' in exl: info[-1]+=' (shared colour, exempt)'; continue
+            same=[p for p in sorted(hum) if colr[p]==colr[o]]
+            if same: F.append(f'{nm} (P{o+1}, rescuable) has the same colour ({colr[o]}) as the human player {["P%d"%(p+1) for p in same]}; give the rescuable hero slot its own colour (or declare HERO_COLOR_SHARED: {nm} :: <reason> in the design note)')
     T=S.get('TRIG',b''); trigs=[]
     for i in range(0,len(T)-len(T)%2400,2400):
         r=T[i:i+2400]
@@ -121,6 +133,20 @@ def run(path):
         # rule 5
         def reads(p): return any(any(x[26] in (1,2) for x in a) and any(x[15] not in (11,12,22,1) and struct.unpack_from('<I',x,4)[0]==p for x in c) for c,a,own in trigs)
         if reads(f) and not reads(o): F.append(f'{nm} (P{o+1}): a victory/defeat trigger reads faction P{f+1} but none reads the hero slot P{o+1}')
+    # Heroes created by trigger directly for a human player start in the player colour as well.
+    seen_created=set()
+    for c,a,own in trigs:
+        for x in a:
+            if x[26] not in (44,45): continue
+            pl=struct.unpack_from('<I',x,16)[0]; uid=struct.unpack_from('<H',x,24)[0]
+            if pl not in hum or uid in NOT_HERO or uid>=228: continue
+            if not (uid in HERO_T or (uid in names and uid<106)): continue
+            if (uid,pl) in seen_created: continue
+            seen_created.add((uid,pl))
+            nm=names.get(uid,IDS.get(uid,str(uid)))
+            info.append(f'{nm} created by trigger for P{pl+1} (human)')
+            if nm.lower() in exl or f'p{pl+1}' in exl: info[-1]+=' (shared colour, exempt)'; continue
+            F.append(f'{nm} is created by trigger for the human player P{pl+1}, so it appears in the player colour; create player heroes for a rescuable hero-colour player (OWNR=3) and rescue them (or declare HERO_COLOR_SHARED: {nm} :: <reason> in the design note)')
     head=f'hero_own_color: important computer heroes have their own slot and colour and behave like their faction ({", ".join(info) or "no computer heroes"})'
     return [('FAIL ' if F else 'OK   ')+head+''.join('\n     - '+x for x in F[:10])]
 if __name__=='__main__':

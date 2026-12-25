@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression fixtures for BroodForge feedback issues (#4, #5, #7, #8, #9, #10, #11, #12, #3).
+"""Regression fixtures for BroodForge feedback issues (#4, #5, #7, #8, #9, #10, #11, #12, #3, #16).
 Run from repo root: python3 tools/bw/selftest_feedback_issues.py (exit 1 on any mismatch)."""
 import os, sys, tempfile, shutil
 
@@ -197,6 +197,35 @@ with tempfile.TemporaryDirectory() as td:
     expect('issue10/11: hero_own_color passes when player hero is on rescuable P8',
            'OK   hero_own_color:' in out_hc_ok, out_hc_ok[:260])
 
+
+# --- Issue #16: rescuable hero slot painted in the player colour, and trigger-created heroes for the human player ---
+with tempfile.TemporaryDirectory() as td:
+    mp = os.path.join(td, 'RescuableColour.scx')
+    m = _mk_map()
+    m.ownr[7] = 3
+    m.unit(sclib.CC, 10, 10, 0)
+    m.unit(sclib.SUPPLY, 16, 10, 0)
+    m.unit(sclib.MARINE, 21, 20, 0)
+    m.unit(20, 20, 20, 7)
+    m.colr = [0, 1, 2, 3, 4, 5, 6, 0]   # rescuable P8 reuses the human P1 colour
+    m.save(mp, 'RescuableColour', 'Issue 16 fixture')
+    out16 = '\n'.join(CHC.run(mp))
+    expect('issue16: hero_own_color FAILs when a rescuable hero slot has the human player colour',
+           'FAIL hero_own_color:' in out16 and 'rescuable' in out16, out16[:260])
+    m.colr = [0, 1, 2, 3, 4, 5, 6, 7]
+    m.save(mp, 'RescuableColour', 'Issue 16 fixture')
+    out16_ok = '\n'.join(CHC.run(mp))
+    expect('issue16: hero_own_color passes when the rescuable hero slot has its own colour',
+           'OK   hero_own_color:' in out16_ok, out16_ok[:260])
+    m2 = _mk_map()
+    m2.unit(sclib.CC, 10, 10, 0)
+    m2.unit(sclib.SUPPLY, 16, 10, 0)
+    lid = m2.loc('HeroSpawn', 20, 20, 24, 24)
+    m2.T([0], [m2.ET(5)], [m2.create(0, 20, 1, lid)])
+    m2.save(mp, 'TriggerHero', 'Issue 16 trigger fixture')
+    out16_t = '\n'.join(CHC.run(mp))
+    expect('issue16: hero_own_color FAILs when a hero is created by trigger for the human player',
+           'FAIL hero_own_color:' in out16_t and 'created by trigger' in out16_t, out16_t[:260])
 
 import check_mission_clarity as CMC
 
