@@ -412,3 +412,21 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Oblique reconstructed previews hid the real terrain problems.
 - **Verify:** Checks: `opening_review`. Preview checks.
 - **Enforcement:** partial
+
+### GEN-IDEA-FEASIBILITY-BRIEFING: Brief the user on what the game can and cannot do before building a proposed idea
+
+- **Rule:** Whenever the user proposes an idea or approach, in any area of this forge (for example "make the unit portrait from my video", "use a video as background", or any asset, portrait, terrain, trigger, model, sound, UI, campaign or tooling idea), tell the user plainly, **before building**, what the target game and its editor can and cannot do for that idea: the hard limits, what works, what works only partly and with which trade-offs, and realistic alternatives. Then let the user choose how to proceed. If the idea works as proposed, say so briefly and continue. Do not turn ordinary implementation details into option menus (`GEN-DECIDE-AND-DEFEND`); this briefing is about engine and editor feasibility. Base the briefing on the known-limits pointers below and the linked docs; never invent limits or numbers, and say plainly when a limit is uncertain or untested.
+- **Why:** An idea can be impossible or only partly possible in the game engine. Building first, without stating the limits and the workable alternatives, wastes a build round and can drift away from what the user wanted.
+- **Verify:** Manual review before building: the reply to a proposed idea states the relevant hard limits, what works, partial options with trade-offs and realistic alternatives, and the user chose the direction when the idea was not fully supported.
+- **Enforcement:** manual
+
+#### Known limits in StarCraft: Brood War (pointers, not a complete list)
+
+Check these before briefing an idea that touches them, and link the doc instead of quoting numbers from memory:
+
+- **Terrain comes from the game's tilesets**: cliffs, ramps, shores and doodads follow the tileset files; ramps exist only in the sizes and shapes the tileset provides: `docs/bw-terrain-setup.md`, `BW-RAMPS-MATCH-THE-TILESET` (`docs/rules/bw-terrain-and-doodads.md`).
+- **Add-ons cannot be attached by a trigger**: `Create Unit` cannot attach add-ons, so attached add-ons are pre-placed: `docs/bw-campaign-design.md`.
+- **Briefing text and in-game text use different colour palettes**: the same colour code can mean different colours: `docs/bw-campaign-design.md` (briefing text).
+- **EUD (Extended Unit Death) tricks** enable genres such as bullet hell, but are compatibility- and security-sensitive; default to standard triggers and use EUD only when the user asks and accepts the risk: `docs/funmap-patterns.md`.
+- **Three-player rotational symmetry is not possible on the tile grid**; use a near-symmetric layout and say so: `docs/bw-ranked-maps.md`.
+- **Maps must open in the editor** (ScmDraft 2) without errors: `docs/rules/bw-editor-and-delivery.md`.

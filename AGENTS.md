@@ -63,6 +63,9 @@ When the user writes `#broodskillforgeinfo`, answer with the capability overview
    creates that player's units and never runs its triggers in a Use Map Settings game. Create Unit cannot create units
    for P9-P12. Mineral fields mix Type 1/2/3 (176/177/178) with the same amounts (`Map.save` mixes them; check 75).
 
+## Idea feasibility briefing (every area)
+Whenever the user proposes an idea or approach (for example "make the unit portrait from my video", "use a video as background", or any asset, terrain, trigger, model, sound, UI, campaign or tooling idea), **before building** tell the user plainly what the target game and its editor can and cannot do for it: hard limits, what works, what works only partly and with which trade-offs, and realistic alternatives. Then let the user choose. Rule and known-limits pointers: `GEN-IDEA-FEASIBILITY-BRIEFING` in `docs/rules/general.md`.
+
 ## Skills, decisions, workflows, examples
 - **Skills** (`skills/`, index `skills/README.md`): bw-campaign-maps, bw-map-design, bw-ranked-maps, bw-quality-gate, bw-feedback-and-learning. Each `SKILL.md` says when to use it and points to the guides, rules and checks. They orient you; this file stays authoritative.
 - **Decision logic** (`docs/decision-logic.md`): which rule wins, ask or proceed, chapter choice, difficulty and power budget, layout choices, rebuild vs fix the library, when a FAIL blocks, what counts as proof.

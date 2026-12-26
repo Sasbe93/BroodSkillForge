@@ -18,3 +18,4 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] The prompt is logged in the provenance record before the first build.
 - [ ] Design Note includes concrete `SYSTEM_VALUE`, `RESCUE_BUDGET`, `CHOICE_INTEGRITY`, and `MAIN_BASE_RESERVE` lines (checked by `gate:design_brief`).
 - [ ] Every enemy air or cloaked/burrowed unit class has a reachable player answer (anti-air, detection), and no resources or buildings share coordinates.
+- [ ] Every idea or approach the user proposed got a feasibility briefing before building: hard limits, what works, partial options with trade-offs, realistic alternatives; the user chose when it was not fully supported (GEN-IDEA-FEASIBILITY-BRIEFING, "Known limits" pointers in `docs/rules/general.md`).
