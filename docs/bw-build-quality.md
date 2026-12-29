@@ -129,3 +129,11 @@ one, a separate impact sound. Check every changed reference and listen in game.
   The checker fails if no enabled trigger restores it for that player.
 - A trigger's Play WAV action plays only in response to that trigger. It cannot automatically follow every attack of a
   unit, so do not treat a single triggered sound as a replacement for a missing attack sound.
+
+## Restoring stock size (BW-RESTORE-ALL-SIZE-FIELDS)
+
+When a unit or building is restored to stock or "normal" size, restore every size-related field together and verify each effective value against the stock values: the building placement box in tiles, the unit or collision bounding box, and the sprite or graphic size. In a standard map these come from the unit type, so restore the appropriate stock unit type and any trigger-created blockers; in an external data mod, restore the corresponding units.dat fields. Restoring only the visual size can leave a custom larger placement box in place. Tests asserting a size change must check the footprint and the placement size as well, not only the visible size. Where standard Brood War triggers cannot measure these values, list them as manual in-game placement tests.
+
+## Force attacks on friendly targets (BW-FORCE-ATTACK-FRIENDLY)
+
+Custom or modified attacking units must be able to force-attack their own and allied units and structures like stock units do. Brood War engine behaviour: a right-click on a friendly unit moves towards or follows it, and units do not automatically attack their own or allied units; an explicit Attack command (A) directed at a friendly unit orders an attack in the stock game. Invulnerable targets cannot be damaged. Standard maps cannot set per-unit attack target filters; a unit type keeps the attack behaviour of its stock type, which an external data mod may change. Do not use triggers or data changes to prevent this explicit attack unless the design note documents the reason. The test map includes a force-attack-on-own-unit check, recorded as a manual in-game step where triggers cannot issue or observe that order. Compare with the stock unit in game.

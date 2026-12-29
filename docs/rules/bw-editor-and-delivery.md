@@ -72,3 +72,17 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Muting sound during dialogue without restoring it leaves combat sounds reduced, and a renamed unit can carry an attack sound that does not fit its role.
 - **Verify:** Checks: `check_build_quality`. Requires an ATTACK_SOUND record for each modified armed unit, rejects missing or silent custom audio and unrestored muting; whether a sound fits is judged by listening.
 - **Enforcement:** partial
+
+### BW-RESTORE-ALL-SIZE-FIELDS: Restore every size field together
+
+- **Rule:** When a unit or building is restored to stock or "normal" size, restore every size-related field together and verify each effective value against the stock values: the building placement box in tiles, the unit or collision bounding box, and the sprite or graphic size. In a standard map these come from the unit type, so restore the appropriate stock unit type and any trigger-created blockers; in an external data mod, restore the corresponding units.dat fields. Restoring only the visual size can leave a custom larger placement box in place. Tests asserting a size change must check the footprint and the placement size as well, not only the visible size. Where standard Brood War triggers cannot measure these values, list them as manual in-game placement tests.
+- **Why:** A building whose visual size was restored kept its custom larger footprint.
+- **Verify:** Manual review: compare the placement box and other size data of each restored unit or building with the stock data, and record the placement tests.
+- **Enforcement:** manual
+
+### BW-FORCE-ATTACK-FRIENDLY: Units keep the stock ability to force-attack friendly units
+
+- **Rule:** Custom or modified attacking units must be able to force-attack their own and allied units and structures like stock units do. Brood War engine behaviour: a right-click on a friendly unit moves towards or follows it, and units do not automatically attack their own or allied units; an explicit Attack command (A) directed at a friendly unit orders an attack in the stock game. Invulnerable targets cannot be damaged. Standard maps cannot set per-unit attack target filters; a unit type keeps the attack behaviour of its stock type, which an external data mod may change. Do not use triggers or data changes to prevent this explicit attack unless the design note documents the reason. The test map includes a force-attack-on-own-unit check, recorded as a manual in-game step where triggers cannot issue or observe that order. Compare with the stock unit in game.
+- **Why:** Triggers or modified data can take away a force attack that stock units allow.
+- **Verify:** Manual review: review triggers and unit data and run the force-attack test in game.
+- **Enforcement:** manual

@@ -5,6 +5,8 @@ All notable changes to BroodSkillForge. Versions follow `VERSION`; older history
 ## Unreleased
 
 ### Added
+- Restoring stock size (BW-RESTORE-ALL-SIZE-FIELDS). Problem: restoring only the visual size could leave a custom larger footprint in place. Fix: every size-related field is restored together and verified against stock, and size tests also check the footprint and placement size.
+- Force attacks on friendly targets (BW-FORCE-ATTACK-FRIENDLY). Problem: custom or modified attacking units could lose the ability to attack own or allied units and structures on an explicit order. Fix: they keep the stock force-attack behaviour, and the tests include a force-attack-on-own-unit check.
 - Build verification standards (`docs/bw-build-quality.md`): report facts only from the exact saved map and review every warning; exclude variants with known faults; keep approved versions alongside alternatives; ship trigger-based PASS/FAIL test maps for the current design; plan repeated computer attacks, finishing attacks, launches from gather points and gas timing; keep fitting attack sounds. `tools/bw/check_build_quality.py` runs in the delivery gate for mission and ranked maps, and `tools/bw/runtime_test.py` creates the test triggers. New maps copied from the design note template enable the full check with `BUILD_QUALITY: required`. Good and bad fixtures in `tools/selftest_build_quality.py`.
 
 ### Changed
