@@ -437,3 +437,24 @@ Check these before briefing an idea that touches them, and link the doc instead 
 - **Why:** An unfamiliar aspect built from assumption or unchecked guesses produces results that do not match how the game really does it, for example a camera setup or data wiring that differs from the stock files. Researching the stock files, docs and references first, and designing a measurable comparison against them, finds the correct approach before a build round is spent, and recording the findings as rules and checks keeps the lesson.
 - **Verify:** Manual review before building: for an area the agent has not done before, the notes or design record show the research (stock files and data, editor and format docs, community references) with the concrete values, the chosen comparison method against the reference, and the rules or checks written from the findings; unverified engine behaviour is stated as untested.
 - **Enforcement:** manual
+
+### GEN-VERIFY-EXACT-BUILD: State build facts only from the exact saved file and resolve every warning
+
+- **Rule:** Never state a fact about your own build from assumption. Before reporting a value, unit, trigger, setting or file size, open and inspect the exact saved .scx/.scm file that will be delivered, and inspect it again after every rebuild. Never ignore a checker WARN: fix it or record a concrete review for each one.
+- **Why:** A report based on the build script or an earlier build can describe a different map, and an unread warning can hide a real fault.
+- **Verify:** Checks: `check_build_quality`. The delivery gate compares BUILD_EVIDENCE with the final file and requires a resolution for every warning; the reported wording is manual. See docs/bw-build-quality.md.
+- **Enforcement:** partial
+
+### GEN-NO-KNOWN-FAULTY-VARIANTS: Test and preview maps contain no variants with known faults
+
+- **Rule:** Never include a variant whose faults are already known in a test map, preview map or delivered alternative. Fix and verify it first, or leave it out.
+- **Why:** A tester offered a known broken variant spends time on a fault that was already known.
+- **Verify:** Checks: `check_build_quality`. Fails when a KNOWN_FAULT variant or file is included in the delivered map, a runtime test map or an alternative; recording newly known faults is manual.
+- **Enforcement:** partial
+
+### GEN-ALTERNATIVES-KEEP-APPROVED: Keep the approved version alongside a requested alternative
+
+- **Rule:** When the user asks for an alternative, deliver the new version and keep the previously approved version alongside it, unchanged and clearly distinguishable. Remove the approved version only when the user asks to replace it.
+- **Why:** An alternative that replaced the approved version took away content the user had already accepted.
+- **Verify:** Checks: `check_build_quality`. Fails when an ALTERNATIVE line loses either version; declaring every requested alternative is manual.
+- **Enforcement:** partial

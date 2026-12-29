@@ -111,3 +111,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** Maps without anti-air or detection leave enemies uncounterable.
 - **Verify:** Checks: `check_enemy_answers`. Enemy-answers check.
 - **Enforcement:** automated
+
+### BW-AI-SUSTAINED-ATTACK-AND-ECONOMY: Computer players keep attacking, finish weakened enemies and time their gas
+
+- **Rule:** Computer players attack in repeated waves through the early, mid and late game, not once. When the opponent is weakened, send a follow-up attack against its remaining units and buildings. Every group sent to a gather point launches after a condition or time limit and does not stay idle there. A small opening economy establishes mineral mining before taking gas, unless the mission starts with an established base. Use real Run AI Script / Run AI Script At Location ids for town players and Order (Attack) triggers for dedicated script players. Detection remains covered by BW-DETECTION-AGAINST-CLOAK.
+- **Why:** A computer player that attacks only once, leaves a weakened enemy alive, waits forever at a gather point or moves too many workers to gas stops providing a fair contest.
+- **Verify:** Checks: `check_build_quality`. Requires an AI_PLAN for each item and checks declared AI_GATHER and AI_FINISH triggers; stock AI behaviour itself must be watched in game. See docs/bw-build-quality.md.
+- **Enforcement:** partial

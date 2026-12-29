@@ -3,6 +3,20 @@
 StarCraft: Brood War mission (.scx, <tileset>, <size>). One-paragraph premise.
 Worked example: templates/Design_Note_example_bw_mission.md (structure only: never copy its QUALITY_BAND_OK line).
 
+## Build verification
+Required for every new map; see docs/bw-build-quality.md. Keep BUILD_QUALITY: required. Delete only lines that do not apply.
+BUILD_QUALITY: required
+BUILD_EVIDENCE: <file name> :: <SHA-256 of the inspected final map>
+CURRENT_DECISION: <id> :: <current design decision>
+RUNTIME_TEST: <relative path to the separate test map>
+AI_PLAN: repeated :: <how the computer keeps sending attack waves>
+AI_PLAN: finish :: <how the computer finishes a weakened opponent>
+AI_PLAN: gather :: <when gathered groups leave their gather point>
+AI_PLAN: gas :: <when the computer takes gas and how mineral workers are kept>
+ATTACK_SOUND: <modified armed unit id> :: stock
+Optional when applicable: SUPERSEDED_DECISION, RUNTIME_MANUAL, REVIEWED_WARN, INCLUDED_VARIANT, KNOWN_FAULT,
+ALTERNATIVE, AI_GATHER, AI_FINISH (formats in docs/bw-build-quality.md).
+
 ## Campaign outline
 Chapter list of the campaign this mission belongs to (a stand-alone mission still gets a short outline first).
 As a table with a Goal (or Pattern) column; neighbouring chapters use different patterns (objective type, pressure,

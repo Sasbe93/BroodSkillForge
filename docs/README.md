@@ -42,6 +42,7 @@ The ten parts of an exportable agent and where they live in this repository:
 |---|---|
 | `lessons.md` | Working mistakes and how to avoid them |
 | `quality-bar.md`, `quality-system.md`, `review-prompt.md` | What delivery quality means, the gate, independent review |
+| `bw-build-quality.md` | Final-file evidence, variants, runtime tests, computer AI plans and attack sounds |
 | `provenance.md` | Provenance record |
 | `decision-logic.md`, `workflows.md`, `tools-overview.md` | Decisions, step lists, every tool |
 | `rules/` | One file per topic (`bw-terrain-and-doodads`, `bw-bases-and-resources`, `bw-enemies-ai-and-difficulty`, `bw-story-briefing-and-voice`, `bw-triggers-and-objectives`, `bw-editor-and-delivery`, `general`); `rules/traceability.md` is the generated rule-to-check table |

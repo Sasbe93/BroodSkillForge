@@ -16,3 +16,5 @@ Files: `docs/quality-system.md`, `docs/quality-bar.md`, `docs/checklists/pre-bui
 5. User-edited maps: import with `scximport.load_scx` (repairs black tiles), keep his edits, warn before a rebuild.
 6. Optional: independent review with `docs/review-prompt.md`.
 7. Report honestly: static, simulated or seen in game.
+
+Before delivery, follow `docs/bw-build-quality.md` to verify the final file, warnings, variants, runtime tests, computer AI plans and attack sounds.

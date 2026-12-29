@@ -30,6 +30,8 @@ When the user writes `#broodskillforgeinfo`, answer with the capability overview
    **Deliver only that ZIP.** If the gate refuses, fix the map and run it again. Never deliver around the gate, never
    call a FAIL "known" or "existing", never edit a check to make your map pass, never copy the examples'
    `QUALITY_BAND_OK:` line.
+   For every new map, including ranked maps, complete the build verification records in `docs/bw-build-quality.md`:
+   inspect the exact final file, review every warning, and ship a runtime test map of the current design.
 5. **Play the opening:** `python3 tools/bw/opening_review.py output/<map>.scx --timeline` replays the first minutes
    in the trigger simulator with nobody moving and lists what fires when. Read it as the player: no enemies inside
    the start base at second 0, no rescuable beside hostile guards, no quest that is already done before it is

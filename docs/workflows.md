@@ -23,6 +23,7 @@ step are in `docs/decision-logic.md`; the tools are listed in `docs/tools-overvi
 9. **Checks:** `python3 tools/bw/predelivery_check.py output/<map>.scx`, `python3 tools/bw/placecheck.py`, `python3 tools/bw/trigsim.py`, then `python3 tools/bw/quality_metrics.py output/<map>.scx`.
 10. **Play the opening:** `python3 tools/bw/opening_review.py output/<map>.scx --timeline`; read it as the player.
 11. **Self-review:** `templates/Self_Review_template.md` as `Self_Review_<map>.md`, concrete to this map.
+    Before the gate, complete `docs/bw-build-quality.md`: inspect the final file, resolve warnings and build the runtime test map.
 12. **Gate:** `python3 tools/deliver.py output/<map>.scx`; deliver only its ZIP, with the map, the design note and a
     top-down preview rendered from the real map data. Deliver each finished and checked map as soon as it is done.
 13. **Report honestly:** what was checked statically, in simulation, and what was not tested in the game.

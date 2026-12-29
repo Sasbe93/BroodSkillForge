@@ -17,3 +17,6 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] My report says honestly what was not tested in game.
 - [ ] `check_colocated`, `check_enemy_answers`, and `check_gates_and_pauses` pass (checks 77-79).
 - [ ] Self-review Q15-Q18 answer faction/mechanic logic, survive/lock reasons, the first 60 s after each phase transition, and signalling of non-obvious mechanics.
+- [ ] Every fact I report was read from the exact final saved map; every checker WARN is fixed or reviewed (GEN-VERIFY-EXACT-BUILD).
+- [ ] The test, preview and delivered maps contain no variant with a known fault, and approved versions remain alongside alternatives (GEN-NO-KNOWN-FAULTY-VARIANTS, GEN-ALTERNATIVES-KEEP-APPROVED).
+- [ ] The runtime test map ships with the build and tests only current decisions; modified units keep fitting attack sounds (BW-RUNTIME-TESTS-CURRENT-DESIGN, BW-ATTACK-SOUNDS-FIT).

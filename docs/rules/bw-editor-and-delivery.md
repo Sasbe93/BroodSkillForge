@@ -65,3 +65,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### Per-map design note selection in campaign folders
 - In a campaign folder holding multiple chapters, every check and `tools/deliver.py` must judge each map strictly by its own Design Note (`Design_Note_<map>.md` / `<map>_Design_Note.md` or chapter prefix), never by concatenating sibling chapter notes. Delivery ZIPs pack only the target map's own Design Note, Self-Review, and Voice Script.
+
+### BW-ATTACK-SOUNDS-FIT: Attacks of modified units keep fitting sounds
+
+- **Rule:** Every modified unit and weapon keeps fitting, audible attack sounds: an attack sound and a separate impact sound where the weapon has one. In a standard map, unit settings cannot change weapons or their sounds; choose a base unit whose attack fits. In an external data mod, keep valid references in iscript.bin, sfxdata.dat and the audio files. Always restore sound after Mute Unit Speech.
+- **Why:** Muting sound during dialogue without restoring it leaves combat sounds reduced, and a renamed unit can carry an attack sound that does not fit its role.
+- **Verify:** Checks: `check_build_quality`. Requires an ATTACK_SOUND record for each modified armed unit, rejects missing or silent custom audio and unrestored muting; whether a sound fits is judged by listening.
+- **Enforcement:** partial

@@ -16,6 +16,8 @@ This is the ONLY supported way to hand a map, mission or campaign chapter to a u
   - an exception line (*_OK) in the design note has no concrete reason (all of them are listed in the report),
   - the terrain has black (null) tiles in MTXM or TILE (tools/bw/check_black_tiles.py; repair with
     tools/bw/fix_black_tiles.py; ScmDraft imports are repaired on intake by scximport.load_scx),
+  - the final file, runtime test, variants, AI plan or attack sounds fail the build-quality check, or a warning of a new
+    map has no recorded review (tools/bw/check_build_quality.py, docs/bw-build-quality.md),
   - the opening review fails (tools/bw/opening_review.py: enemies in the start base, rescuables under fire, a quest
     already done with nobody moving); its idle-playthrough timeline is packed as OPENING_REVIEW.txt.
 On success it writes output/delivery/<map>_delivery.zip with the map, the design note, the voice script, the
@@ -82,9 +84,57 @@ def english_problems(path):
     return out
 
 
+_GATE_OUTPUTS = None
+
+
 def run(cmd, env=None):
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env=env, timeout=7200)
-    return p.returncode, p.stdout + p.stderr
+    out = p.stdout + p.stderr
+    if _GATE_OUTPUTS is not None:
+        _GATE_OUTPUTS.append(out)
+    return p.returncode, out
+
+
+def build_quality(mp, ranked, note, rep, outputs):   # gate:build_quality
+    """Check the saved map, its runtime tests and its declared variants; collect every checker warning."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'bw'))
+    try:
+        import check_build_quality as Q
+        nf = find_note(mp, note)
+        text = Q.note_for(mp, nf) if nf else ''
+        F, info = Q.check(os.path.abspath(mp), text)
+        warnings = []
+        for out in outputs:
+            warnings += Q.extract_warnings(out)
+        warnings += list(rep.get('warnings', []))
+        warnings = list(dict.fromkeys(warnings))
+        F += Q.warning_problems(text, warnings)
+        rep['build_quality'] = {'sha256': info['sha256'], 'files': [
+            os.path.relpath(f, os.path.dirname(os.path.abspath(mp))).replace(os.sep, '/') for f in info['files']]}
+        rep['checker_warnings'] = [{'id': Q.warning_id(w), 'warning': w} for w in warnings]
+        for w in warnings:
+            if w not in rep.get('warnings', []):
+                rep.setdefault('warnings', []).append(f'{w} [warning id {Q.warning_id(w)}]')
+            else:
+                rep['warnings'][rep['warnings'].index(w)] = f'{w} [warning id {Q.warning_id(w)}]'
+    except Exception as e:
+        F = [f'build_quality check crashed: {type(e).__name__}: {e}']
+    rep['checks']['build_quality'] = {'status': 'FAIL' if F else 'OK', 'fails': F}
+    rep['problems'] += ['build_quality: ' + f for f in F]
+
+
+def gate(mp, ranked=False, note=None):
+    global _GATE_OUTPUTS
+    previous = _GATE_OUTPUTS
+    _GATE_OUTPUTS = []
+    try:
+        rep = _gate(mp, ranked, note)
+        outputs = _GATE_OUTPUTS
+    finally:
+        _GATE_OUTPUTS = previous
+    if rep.get('game') == 'bw':
+        build_quality(mp, ranked, note, rep, outputs)
+    return rep
 
 
 def black_tiles(mp, rep):
@@ -97,7 +147,7 @@ def black_tiles(mp, rep):
         rep['problems'].append('black tiles: null terrain tiles drawn black - repair with python3 tools/bw/fix_black_tiles.py MAP --png (keeps neighbours, units and doodads)')
 
 
-def gate(mp, ranked=False, note=None):
+def _gate(mp, ranked=False, note=None):
     rep = {'map': os.path.basename(mp), 'time': datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
            'problems': [], 'checks': {}, 'mode': None}
     ext = os.path.splitext(mp)[1].lower()
@@ -301,10 +351,21 @@ def package(mp, rep, outdir):
     for pat in ('Campaign_Outline*.md', base + '*.png'):
         files += glob.glob(os.path.join(d, pat))
     files = [f for f in dict.fromkeys(os.path.abspath(f) for f in files) if 'SECRET' not in os.path.basename(f).upper()]
+    companions = []
+    for rel in rep.get('build_quality', {}).get('files', []):
+        f = os.path.abspath(os.path.join(d, rel))
+        if os.path.commonpath([d, f]) != d:
+            raise ValueError('companion file is outside the map folder')
+        if any('SECRET' in part.upper() for part in rel.replace('\\', '/').split('/')):
+            raise ValueError('companion file is marked SECRET and cannot be packed')
+        if f not in files:
+            files.append(f)
+            companions.append((f, rel))
+    archives = dict(companions)
     os.makedirs(outdir, exist_ok=True)
     zp = os.path.join(outdir, base + '_delivery.zip')
     with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
-        for f in files: z.write(f, os.path.join(base, os.path.basename(f)))
+        for f in files: z.write(f, os.path.join(base, archives.get(f, os.path.basename(f))))
         if rep.get('opening_review'): z.writestr(os.path.join(base, 'OPENING_REVIEW.txt'), rep['opening_review'])
         z.writestr(os.path.join(base, 'GATE_REPORT.json'), json.dumps({k: v for k, v in rep.items() if k != 'opening_review'}, indent=1))
     return zp, files

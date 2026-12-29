@@ -4,6 +4,9 @@ All notable changes to BroodSkillForge. Versions follow `VERSION`; older history
 
 ## Unreleased
 
+### Added
+- Build verification standards (`docs/bw-build-quality.md`): report facts only from the exact saved map and review every warning; exclude variants with known faults; keep approved versions alongside alternatives; ship trigger-based PASS/FAIL test maps for the current design; plan repeated computer attacks, finishing attacks, launches from gather points and gas timing; keep fitting attack sounds. `tools/bw/check_build_quality.py` runs in the delivery gate for mission and ranked maps, and `tools/bw/runtime_test.py` creates the test triggers. New maps copied from the design note template enable the full check with `BUILD_QUALITY: required`. Good and bad fixtures in `tools/selftest_build_quality.py`.
+
 ### Changed
 - Solved problems must be reported with their solution: both issue templates (`.github/ISSUE_TEMPLATE/forge-lesson.yml`, `quality-feedback.yml`) get a required "Already solved?" dropdown (yes/no); `quality-feedback.yml` also gets "Root cause" and "Solution applied" fields, and the Root cause/Fix applied descriptions say they are required when solved. `tools/feedback/report.py add --solved yes|no` and `tools/feedback/submit.py --solved yes|no` refuse a report marked solved whose root cause or fix is empty; the issue body and occurrence comments show the "Already solved?" line (quality feedback also shows root cause and solution). `docs/feedback-report.schema.json` adds optional `solved` with an `if`/`then` rule requiring non-empty `root_cause` and `fix_applied` when `solved` is true; `triage_check.py` refuses such reports. Rule added to the feedback-and-learning skill and `docs/feedback-loop.md`; known-bad and known-good selftest cases in `tools/feedback/selftest_feedback.py`.
 
