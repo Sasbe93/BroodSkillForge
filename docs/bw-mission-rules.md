@@ -33,6 +33,34 @@ rules (optional per campaign) > classic standards (Blizzard defaults).
 - **Important allied or enemy heroes get their own player slot and colour**, allied and scripted exactly like their
   faction. Exception `HERO_COLOR_SHARED: <hero> :: reason`. [check: 42 hero_own_color]
 
+## Playtest rules (BroodSkillForge issues 17-21, by Muse)
+- **Rescue/join triggers must really join** (#17): a stranded squad joins when a player ground hero/unit
+  reaches it, not only inside a small exact location; size the location to the squad's ground and prove the
+  Give action in simulation. Heroes carry a distinct hero colour, never the plain player colour, so they do
+  not read as normal units. [check: 42 hero_own_color; join judgement + trigsim]
+- **Signals mark functional trigger places only** (#17): a beacon/signal shows where something can be
+  triggered (choice, rescue, extraction, warp-in). No plot-only signal that merely burns out, and no
+  identical signals for different functions. Warp-ins arrive through visible portals/pylons/gates of their
+  own side, not at bare signals. A random extraction place is good design only when announced and readable.
+  [judgement]
+- **Editor variant is a user choice** (#18): tell the user the two variants before building - classic
+  editor / real placement rules (ISOM cliffs, stock ramps, `placecheck`) versus free design with other
+  ramps - and build the chosen one; never silently ignore placement rules.
+- **Characters do not re-introduce themselves every chapter** (#19): introduce a character once; later
+  briefings carry story dialogue, conflict and plot progress instead of repeated introductions. Characters
+  behave and speak as their race does. Less is more: do not narrate every triviality and every small attack,
+  and never put exact timer minutes or exact unit counts in figure speech - objectives, timers and UI carry
+  numbers (`DIALOGUE_EXACT_OK: <reason>` only for a character whose trait is counting).
+  [check: 83 dialogue restraint]
+- **Central buildings are readable** (#20): a temple/archives in the map centre states its purpose,
+  ownership and whether it must be defended, in briefing/objectives/first contact. Audit what a
+  Give/Rescue action actually captures: it must not silently hand over a building the design note never
+  promised. [judgement]
+- **Starting army fits the mission type** (#21): in a defence/hold mission the starting force is sized for
+  holding, not conquering; if it alone can kill and destroy every enemy base, difficulty and the defence
+  objective collapse. Compare start force against total enemy strength in `POWER_BUDGET:`; deliberate
+  overpower needs a design-note reason. [judgement]
+
 ## Objectives and pressure
 - **Judge every objective by its paths and the planned duration** (`TARGET_DURATION`, `OBJECTIVE_PATHS`).
   [check: 51 objective_paths]

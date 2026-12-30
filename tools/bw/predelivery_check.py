@@ -764,6 +764,8 @@ def run_safe(path):
     R+=_guard(R,'81 start placement, supply headroom, spawn placement & opening',lambda: check_start_placement.run(path),[])
     import check_mission_clarity
     R+=_guard(R,'82 mission clarity, vision, neutral HP, research & escort floor',lambda: check_mission_clarity.run(path),[])
+    import check_dialogue_restraint
+    R+=_guard(R,'83 dialogue restraint',lambda: check_dialogue_restraint.run(path),[])
     return R
 if __name__=='__main__':
     _args=list(sys.argv[1:]); _emit='--emit-reports' in _args
