@@ -67,6 +67,18 @@ shown. Add the test map's own switch logic first, and do not reuse the switches 
 Hand-written tests use Display Text or a Leaderboard label of the form PASS [id]: description and
 FAIL [id]: description. The FAIL trigger needs an Elapsed Time or Countdown Timer condition.
 
+### Comprehensive unit tests
+
+- A unit test map is an isolated test arena, not a normal game with computer opponents or victory and defeat. It tests
+  every custom unit, building and ability, one test at a time, and reports a measured PASS or FAIL for each.
+- Never hardcode PASS. Report the expected value and the measured value for every test, using the current design as
+  the expected value.
+- Known bugs show as FAIL. Do not change a test to hide a bug; skipped and unexecuted tests are not passes.
+- Keep a coverage list of all custom object ids before delivery. The build fails, or the delivery is blocked, while any
+  untested id remains, unless that id has a specific recorded reason.
+- Do not ship opaque observer autotest maps in which the user cannot see what is being tested. Check computer player
+  behaviour through the normal logs or messages of the main map.
+
 Engine limits:
 - Standard Brood War maps have triggers only, with up to 16 conditions and 64 actions per trigger. Conditions within a
   trigger are combined with AND; use separate triggers for alternatives. There are 256 switches.
