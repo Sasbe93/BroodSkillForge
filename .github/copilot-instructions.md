@@ -9,3 +9,5 @@ single entry point for every agent. Summary of the non-negotiable part (AGENTS.m
 - This repository is StarCraft: Brood War only; do not bring in rules from other games.
 - New feedback goes into the guides, `docs/lessons.md` and a check in the same turn.
 - Task skills are in `skills/`, decisions in `docs/decision-logic.md`, step lists in `docs/workflows.md`. Examples (`examples/good-vs-bad/`) are for learning, never for copying.
+
+Every agent changing rules, checks, tools or docs must load and follow `skills/skillforge-updates/SKILL.md` before changing anything.

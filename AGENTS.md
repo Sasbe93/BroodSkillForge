@@ -7,6 +7,9 @@ War content. For a short copy-paste setup prompt for a new agent (it points to t
 `.cursor/rules/broodskillforge.mdc` and `.github/copilot-instructions.md` only point here. Open the **repository root**
 as your workspace (agents read this file from the workspace root), and run every tool from the repository root.
 
+## Changing this repository (mandatory for every agent, including those with push rights)
+Every agent changing rules, checks, tools or docs must load and follow `skills/skillforge-updates/SKILL.md` before changing anything.
+
 ## Forge info command
 When the user writes `#broodskillforgeinfo`, answer with the capability overview (✅ mature / 🟡 basics only / ⏳ planned) in [`docs/forge-info.md`](docs/forge-info.md). Show only the installed parts and options recorded in `feedback/forge-install.json` (all, if the file is missing).
 
@@ -72,7 +75,7 @@ Whenever the user proposes an idea or approach (for example a new mission mechan
 Before working in an area the agent has not done before (for example briefing portraits and voice wiring, a new file format, a funmap genre), first research how it is done correctly (stock game files and data, editor and format docs, community references, concrete values), design an own measurable comparison against the reference, and write the findings down as rules and checks before or while building; only then build, and state what is still untested. Rule: `GEN-RESEARCH-BEFORE-BUILDING` in `docs/rules/general.md`.
 
 ## Skills, decisions, workflows, examples
-- **Skills** (`skills/`, index `skills/README.md`): bw-campaign-maps, bw-map-design, bw-ranked-maps, bw-quality-gate, bw-feedback-and-learning. Each `SKILL.md` says when to use it and points to the guides, rules and checks. They orient you; this file stays authoritative.
+- **Skills** (`skills/`, index `skills/README.md`): bw-campaign-maps, bw-map-design, bw-ranked-maps, bw-quality-gate, bw-feedback-and-learning, skillforge-updates. Each `SKILL.md` says when to use it and points to the guides, rules and checks. They orient you; this file stays authoritative.
 - **Decision logic** (`docs/decision-logic.md`): which rule wins, ask or proceed, chapter choice, difficulty and power budget, layout choices, rebuild vs fix the library, when a FAIL blocks, what counts as proof.
 - **Workflows** (`docs/workflows.md`): new campaign or mission, fixing a bug, learning mode, ranked map, the test-map loop with the user's replays and logs.
 - **Tools** (`docs/tools-overview.md`, generated; `tools/README.md`) and the **knowledge base index** (`docs/README.md`).
