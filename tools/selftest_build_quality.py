@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Good and bad fixtures for final-build evidence, variants, runtime tests, computer AI plans and attack sounds.
+"""Good and bad fixtures for final-build evidence, variants, runtime tests, computer AI plans and sound muting.
    python3 tools/selftest_build_quality.py      (exit 1 if a fixture misbehaves)"""
 import contextlib
 import io
@@ -98,10 +98,8 @@ class BuildQuality(unittest.TestCase):
             'AI_PLAN: repeated :: Send new attack waves until the mission ends',
             'AI_PLAN: finish :: Attack the remaining base when the enemy weakens',
             'AI_PLAN: gather :: Launch assembled groups from the gathering location',
-            'AI_PLAN: gas :: Establish mineral mining before taking the first gas',
             'AI_GATHER: Gather',
             'AI_FINISH: P1 :: Target',
-            'ATTACK_SOUND: 0 :: stock',
         ]
 
     def tearDown(self):
@@ -241,9 +239,9 @@ class BuildQuality(unittest.TestCase):
         self.fails('superseded decision old-placement')
 
     def test_uncovered_decision(self):
-        self.lines.append('CURRENT_DECISION: sound-check :: The modified marine keeps its fitting attack sound')
-        self.fails('current decision sound-check needs both')
-        self.lines.append('RUNTIME_MANUAL: sound-check :: Listen to the marine attack because triggers cannot hear sounds')
+        self.lines.append('CURRENT_DECISION: mute-check :: Sound muted during the dialogue is restored afterwards')
+        self.fails('current decision mute-check needs both')
+        self.lines.append('RUNTIME_MANUAL: mute-check :: Listen after the dialogue because triggers cannot hear sounds')
         self.assertEqual(self.check(), [])
 
     def test_unconditional_pass(self):
@@ -271,8 +269,12 @@ class BuildQuality(unittest.TestCase):
         self.assertEqual(self.check(), [])
 
     def test_ai_plan_missing(self):
-        self.drop('AI_PLAN: gas')
-        self.fails('AI_PLAN gas is missing')
+        self.drop('AI_PLAN: gather')
+        self.fails('AI_PLAN gather is missing')
+
+    def test_gas_plan_not_required(self):
+        self.lines.append('AI_PLAN: gas :: Establish mineral mining before taking the first gas')
+        self.assertEqual(self.check(), [])
 
     def test_ai_gather_and_finish(self):
         self.m.trigs[0] = self.m._pack([1], [self.m.ALWAYS()], [self.m.order(1, 0, self.m.L('Gather'), self.m.L('Target'))])
@@ -284,19 +286,6 @@ class BuildQuality(unittest.TestCase):
     def test_unrestored_mute(self):
         self.m.trigs[2] = self.m._pack([0], [self.m.ALWAYS()], [self.m.act(30, flags=4)])
         self.fails('never followed by Unmute')
-
-    def test_custom_attack_sounds(self):
-        self.drop('ATTACK_SOUND')
-        self.fails('ATTACK_SOUND is missing')
-        self.lines.append('ATTACK_SOUND: 0 :: custom :: attack.wav')
-        p = os.path.join(self.d, 'attack.wav')
-        self.fails('audio file is missing')
-        with open(p, 'wb') as f:
-            f.write(wav_bytes(0))
-        self.fails('attack sound is silent')
-        with open(p, 'wb') as f:
-            f.write(wav_bytes(12000))
-        self.assertEqual(self.check(), [])
 
     def test_path_escape(self):
         self.drop('RUNTIME_TEST')

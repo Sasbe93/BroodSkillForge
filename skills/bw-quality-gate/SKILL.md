@@ -17,4 +17,4 @@ Files: `docs/quality-system.md`, `docs/quality-bar.md`, `docs/checklists/pre-bui
 6. Optional: independent review with `docs/review-prompt.md`.
 7. Report honestly: static, simulated or seen in game.
 
-Before delivery, follow `docs/bw-build-quality.md` to verify the final file, warnings, variants, runtime tests, computer AI plans and attack sounds.
+Before delivery, follow `docs/bw-build-quality.md` to verify the final file, warnings, variants, runtime tests, computer AI plans and sound muting.

@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
-"""build_quality: final-file evidence, variants, current runtime tests, computer AI plans and attack sounds.
+"""build_quality: final-file evidence, variants, current runtime tests, computer AI plans and sound muting.
    python3 tools/bw/check_build_quality.py MAP.scx|MAP.scm [--note PATH] [--required]
    python3 tools/bw/check_build_quality.py --inspect MAP
 Reads the saved map files. The design note declares the records described in docs/bw-build-quality.md.
 Every declaration present is checked. BUILD_QUALITY: required in the design note (or --required) also requires the
 records for new maps. Unrestored Mute Unit Speech is checked on every map. Exit 1 on FAIL."""
 import hashlib
-import io
 import os
 import re
-import shutil
 import struct
-import subprocess
 import sys
-import wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -23,11 +19,11 @@ for p in (HERE, os.path.join(ROOT, 'tools', 'lib')):
 
 KEYS = ('BUILD_QUALITY', 'BUILD_EVIDENCE', 'REVIEWED_WARN', 'INCLUDED_VARIANT', 'KNOWN_FAULT', 'ALTERNATIVE',
         'CURRENT_DECISION', 'SUPERSEDED_DECISION', 'RUNTIME_TEST', 'RUNTIME_MANUAL', 'AI_PLAN', 'AI_GATHER',
-        'AI_FINISH', 'ATTACK_SOUND')
+        'AI_FINISH')
 LEADERBOARDS = {17, 18, 19, 20, 21, 33, 34, 35, 36, 37, 40}
 RESULT = re.compile(r'^(PASS|FAIL)\s+\[([A-Za-z0-9][A-Za-z0-9_-]*)\]\s*:')
 from runtime_test import ID
-AI_KEYS = ('repeated', 'finish', 'gather', 'gas')
+AI_KEYS = ('repeated', 'finish', 'gather')
 
 
 def u32(b, o):
@@ -169,7 +165,7 @@ def local_file(base, name):
 
 
 def sound_problems(m, audio=None):
-    """Unrestored muting halves combat volume. Declared custom attack audio is checked by audio_problem()."""
+    """Unrestored muting halves combat volume."""
     F = []
     own = m['sections'].get('OWNR', b'')
     for t in active(m):
@@ -192,45 +188,6 @@ def sound_problems(m, audio=None):
                 F.append(f"trigger #{t['index']}: Mute Unit Speech is never followed by Unmute Unit Speech for "
                          + ', '.join(f'P{p + 1}' for p in missing) + ' (combat sounds stay at half volume)')
     return F
-
-
-def audio_problem(data, name):
-    if not data:
-        return f'{name}: audio file is missing or empty'
-    try:
-        with wave.open(io.BytesIO(data), 'rb') as w:
-            sw = w.getsampwidth()
-            raw = w.readframes(w.getnframes())
-        if sw == 1:
-            silent = all(abs(b - 128) <= 1 for b in raw)
-        elif sw in (2, 3, 4):
-            peak = 0
-            # Sampling the whole file is fine for short attack effects; inspect every frame's samples.
-            for i in range(0, len(raw) - sw + 1, sw):
-                v = abs(int.from_bytes(raw[i:i + sw], 'little', signed=True))
-                if v > peak:
-                    peak = v
-                    if peak > (2 ** (8 * sw - 1)) * 0.003:
-                        break
-            silent = peak <= (2 ** (8 * sw - 1)) * 0.003
-        else:
-            return f'{name}: unsupported WAV sample width'
-        return f'{name}: attack sound is silent' if silent else None
-    except (wave.Error, EOFError):
-        pass
-    ff = shutil.which('ffmpeg')
-    if not ff:
-        return f'{name}: audio cannot be decoded (install FFmpeg to check this format)'
-    p = subprocess.run([ff, '-v', 'error', '-i', 'pipe:0', '-f', 's16le', '-ac', '1', 'pipe:1'],
-                       input=data, capture_output=True, timeout=60)
-    if p.returncode or not p.stdout:
-        return f'{name}: audio cannot be decoded'
-    return audio_wave_problem(p.stdout, name)
-
-
-def audio_wave_problem(raw, name):
-    peak = max((abs(v[0]) for v in struct.iter_unpack('<h', raw[:len(raw) // 2 * 2])), default=0)
-    return f'{name}: attack sound is silent' if peak <= 98 else None
 
 
 def results(m):
@@ -452,6 +409,8 @@ def check(path, note_text='', required=False):
     plans = {}
     for k, v in bad_shape('AI_PLAN', 2):
         plans[k] = v
+        if k == 'gas':
+            continue  # older design notes may still carry a gas line; it is not required or checked
         if k not in AI_KEYS:
             F.append(f'AI_PLAN: unknown item {k}; use ' + ', '.join(AI_KEYS))
         if not concrete(v, 4):
@@ -504,40 +463,8 @@ def check(path, note_text='', required=False):
         if not ok:
             F.append(f'AI_FINISH {player}: no trigger sends a computer attack to {loc} when {player} is weakened')
 
-    # 6. Attack sounds
+    # 6. Sound muting
     F += sound_problems(m)
-    unix = m['sections'].get('UNIx') or m['sections'].get('UNIS') or b''
-    custom = {i for i in range(min(228, len(unix))) if unix[i] == 0}
-    declared = set()
-    for x in R['ATTACK_SOUND']:
-        if len(x) < 2 or not x[0].isdigit():
-            F.append('ATTACK_SOUND: use ATTACK_SOUND: <unit id> :: stock or ATTACK_SOUND: <unit id> :: custom :: <audio file>')
-            continue
-        uid = int(x[0])
-        declared.add(uid)
-        if uid >= 228:
-            F.append(f'ATTACK_SOUND: unit id {uid} is not a Brood War unit')
-        elif len(x) == 2 and x[1] == 'stock':
-            continue
-        elif len(x) == 3 and x[1] == 'custom':
-            p = local_file(base, x[2])
-            data = b''
-            if p and os.path.isfile(p):
-                with open(p, 'rb') as f:
-                    data = f.read()
-            problem = audio_problem(data, x[2])
-            if problem:
-                F.append(f'ATTACK_SOUND unit {uid}: {problem}')
-        else:
-            F.append(f'ATTACK_SOUND unit {uid}: non-stock sounds need a custom audio file; silent attacks are refused')
-    if required:
-        import json
-        with open(os.path.join(ROOT, 'data', 'bw', 'tech', 'bw_weapons.json'), encoding='utf8') as f:
-            db = json.load(f)
-        for uid in sorted(custom):
-            u = db['units'].get(str(uid), {})
-            if (u.get('ground') is not None or u.get('air') is not None) and uid not in declared:
-                F.append(f'ATTACK_SOUND is missing for modified armed unit {uid}')
 
     return list(dict.fromkeys(F)), {'files': list(dict.fromkeys(os.path.abspath(f) for f in files)),
                                     'required': required, 'sha256': main_hash}

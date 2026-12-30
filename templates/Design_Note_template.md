@@ -12,8 +12,6 @@ RUNTIME_TEST: <relative path to the separate test map>
 AI_PLAN: repeated :: <how the computer keeps sending attack waves>
 AI_PLAN: finish :: <how the computer finishes a weakened opponent>
 AI_PLAN: gather :: <when gathered groups leave their gather point>
-AI_PLAN: gas :: <when the computer takes gas and how mineral workers are kept>
-ATTACK_SOUND: <modified armed unit id> :: stock
 TERRAIN_VARIANT: <classic|free> :: <reason or user choice>   (classic: ISOM cliffs, stock ramps, placecheck; free: other ramps)
 Optional when applicable: SUPERSEDED_DECISION, RUNTIME_MANUAL, REVIEWED_WARN, INCLUDED_VARIANT, KNOWN_FAULT,
 ALTERNATIVE, AI_GATHER, AI_FINISH (formats in docs/bw-build-quality.md).
