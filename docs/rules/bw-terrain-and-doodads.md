@@ -70,6 +70,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `check_playtest_audit`. Check 85 requires a valid TERRAIN_VARIANT line in maps whose design note declares BUILD_QUALITY; older maps without that declaration record it when updated. Whether the built terrain follows the chosen variant is reviewed with `placecheck` and the top-down preview.
 - **Enforcement:** partial
 
+### BW-KEY-LOCATION-VISUAL-REVIEW: Review full-resolution crops of every key location before delivery
+
+- **Rule:** Before delivering a campaign or ranked map, render the exact final map with `python3 tools/bw/render_terrain.py MAP --key-locations` (`docs/bw-terrain-render.md`). Visually review every crop listed in the index for design quality: readable chokepoints and ramps, base layout, resource placement, doodad clutter, tileset transitions, and objective sites that are visible and sensible. Add manual crops for any other important places. Fix problems in the map and rerender after changes. Static renders are not in-game proof.
+- **Why:** A full-map or minimap-style preview is too small to judge the terrain at the scale the player sees.
+- **Verify:** Manual review of every crop in `<map>_key_locations.md`; record findings in the self-review. The selection itself is tested by `tools/bw/selftest_terrain_keylocs.py`.
+- **Enforcement:** manual
+
 ### Tileset generation and composite ramps
 - Quality-band doodad diversity (`distinct_doodad_types`) and ramp-size expectations (`>=8x5`) were calibrated on Remastered tileset data; classic 1.16 tilesets have smaller doodad catalogs (document classic-tileset gaps with `QUALITY_BAND_OK: <reason>`).
 - On tilesets whose ramp doodads are only small (e.g. Ashworld 6x6 ramps), a normal-size ramp is built as an adjacent composite pair. `place_ramp` reserves only the ramp footprint and ignores edges touching already-placed ramp cells, and `seams.py` skips the internal interface between adjacent ramp-sized doodads so composite pairs are not penalized as seams.

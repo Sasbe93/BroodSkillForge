@@ -44,7 +44,7 @@ python3 tools/bw/check_ranked_bw.py output/MyMap.scx
 ```
 See `DEPENDENCIES.md` for what each tool needs and `external/README.md` for files you must provide yourself.
 
-Optional visual QA:
+Visual QA:
 - `bw/render_terrain.py`: renders the actual terrain and 640×480 crops with an external [bwmapimage](https://github.com/msikma/bwmapimage) installation; see [`docs/bw-terrain-render.md`](../docs/bw-terrain-render.md).
 
 ## Setup and documentation tools

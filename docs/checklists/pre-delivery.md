@@ -12,8 +12,10 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] Quests finish before cinematics, never during one; quest text reveals no reward and no boss mechanic.
 - [ ] I looked at the top-down preview: no square patches, no straight shorelines, no empty quarter, no repeated
       doodad clusters, edges look like landscape.
-  - Recommended: I also reviewed a full-resolution bwmapimage render of the actual terrain and 640×480 crops of the
-    main bases, chokepoints and expansions (`docs/bw-terrain-render.md`), or noted that this optional renderer was unavailable.
+- [ ] I rendered the final map with `python3 tools/bw/render_terrain.py MAP --key-locations` and visually reviewed
+      every crop listed in the index: readable chokepoints and ramps, base layout, resource placement, doodad clutter,
+      tileset transitions, and visible, sensible objective sites (BW-KEY-LOCATION-VISUAL-REVIEW, `docs/bw-terrain-render.md`).
+      Static renders are not in-game proof.
 - [ ] The map opens in the ScmDraft 2 with everything visible.
 - [ ] `Self_Review_<map>.md` answers every question with concrete names, places and times of this map, and admits no shortcut.
 - [ ] My report says honestly what was not tested in game.

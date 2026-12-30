@@ -37,7 +37,7 @@ rules (optional per campaign) > classic standards (Blizzard defaults).
 ## Playtest rules (issues 17-21)
 See the rule documents:
 - [bw-triggers-and-objectives.md](rules/bw-triggers-and-objectives.md): BW-RESCUE-RELIABLE-JOIN, BW-HERO-COLOUR-BEFORE-AND-AFTER-RESCUE, BW-SIGNALS-DISTINCT-FIXED-EXPLAINED, BW-TRANSFERS-GIVE-ONLY-INTENDED-REWARDS, BW-CENTRAL-BUILDINGS-READABLE.
-- [bw-terrain-and-doodads.md](rules/bw-terrain-and-doodads.md): BW-TERRAIN-VARIANT-USER-CHOICE.
+- [bw-terrain-and-doodads.md](rules/bw-terrain-and-doodads.md): BW-TERRAIN-VARIANT-USER-CHOICE, BW-KEY-LOCATION-VISUAL-REVIEW.
 - [bw-story-briefing-and-voice.md](rules/bw-story-briefing-and-voice.md): BW-DIALOGUE-RESTRAINED-AND-IN-CHARACTER.
 - [bw-enemies-ai-and-difficulty.md](rules/bw-enemies-ai-and-difficulty.md): BW-DEFENCE-START-ARMY-SIZED-FOR-HOLDING.
 

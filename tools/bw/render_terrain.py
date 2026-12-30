@@ -1,5 +1,7 @@
 """Render full-resolution Brood War terrain and 640x480 crops with an external bwmapimage install."""
 import argparse
+import hashlib
+import json
 import math
 import os
 from pathlib import Path
@@ -80,6 +82,8 @@ def main(argv=None):
     ap.add_argument("--out-dir", help="output directory (default: output/terrain_render/<map name>)")
     ap.add_argument("--crop", action="append", default=[], type=parse_crop, metavar="NAME:X,Y",
                     help="640x480 crop centered on tile X,Y; repeat for several crops")
+    ap.add_argument("--key-locations", action="store_true",
+                    help="automatically crop starts, resource clusters, bases, ramps, chokepoints and trigger locations; write JSON and Markdown indexes")
     ap.add_argument("--bwmapimage", help="bwmapimage installation directory (or set BWMAPIMAGE)")
     ap.add_argument("--overwrite", action="store_true", help="replace existing images with the same output names")
     args = ap.parse_args(argv)
@@ -89,7 +93,7 @@ def main(argv=None):
     if not node or not entry:
         missing = "Node.js" if not node else "bwmapimage"
         print(f"UNAVAILABLE: {missing} is not installed or not found. See {DOC} for installation. "
-              "No terrain image was rendered; keep using the existing top-down preview and report this limitation.",
+              "No terrain image was rendered; install the renderer to complete the required visual review.",
               file=sys.stderr)
         return 3
 
@@ -103,6 +107,23 @@ def main(argv=None):
     if not source.is_file() or source.suffix.lower() not in (".scx", ".scm"):
         print(f"FAIL: expected an existing .scx or .scm map: {args.map}", file=sys.stderr)
         return 1
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    selection = None
+    source_hash = None
+    if args.key_locations:
+        try:
+            import terrain_keylocs
+            source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+            sections = terrain_keylocs.read_map(source)
+            era, tileset = terrain_keylocs.find_tileset(sections, entry)
+            selection = terrain_keylocs.select(sections, tileset.read_bytes() if tileset else None, era)
+        except Exception as exc:
+            print(f"FAIL: could not read key locations from {source.name}: {exc}", file=sys.stderr)
+            return 1
+        for note in selection["notes"]:
+            print("NOTE: " + note, file=sys.stderr)
+        args.crop = [(c["name"], c["x"], c["y"]) for c in selection["crops"]] + args.crop
 
     out = (Path(args.out_dir).expanduser() if args.out_dir else ROOT / "output" / "terrain_render" / source.stem).resolve()
     root = ROOT.resolve()
@@ -121,7 +142,10 @@ def main(argv=None):
     if len(set(n.lower() for n in filenames)) != len(filenames):
         print("FAIL: output file names collide.", file=sys.stderr)
         return 1
-    existing = [out / n for n in filenames if (out / n).exists()]
+    index_names = []
+    if selection is not None:
+        index_names = [f"{source.stem}_key_locations.json", f"{source.stem}_key_locations.md"]
+    existing = [out / n for n in filenames + index_names if (out / n).exists()]
     if existing and not args.overwrite:
         print("FAIL: output already exists: " + ", ".join(str(p) for p in existing)
               + ". Choose a new --out-dir or pass --overwrite.", file=sys.stderr)
@@ -159,7 +183,39 @@ def main(argv=None):
                 crop.save(tmp / filename, "PNG")
                 print(f"Crop {name}: pixel origin {left},{top}, size 640x480")
 
+            if selection is not None:
+                auto_count = len(selection["crops"])
+                crops = list(selection["crops"])
+                for name, x, y in args.crop[auto_count:]:
+                    crops.append({
+                        "name": name, "category": "manual", "label": name, "x": x, "y": y,
+                        "reasons": [{"category": "manual", "label": name, "x": x, "y": y,
+                                     "reason": "Manually requested crop."}],
+                    })
+                if (w, h) != (selection["map_size"][0] * 32, selection["map_size"][1] * 32):
+                    raise ValueError("rendered image dimensions do not match the map data")
+                if hashlib.sha256(source.read_bytes()).hexdigest() != source_hash:
+                    raise ValueError("map changed while rendering; render it again")
+                for c, filename in zip(crops, filenames[1:]):
+                    c["file"] = filename
+                    left, top = terrain_keylocs.crop_origin(c["x"], c["y"], *selection["map_size"])
+                    c["pixel_origin"] = [left, top]
+                index = {
+                    "map": source.name,
+                    "sha256": source_hash,
+                    "map_size": selection["map_size"],
+                    "full_image": full_name,
+                    "candidate_count": selection["candidate_count"],
+                    "crops": crops,
+                    "notes": selection["notes"],
+                }
+                (tmp / index_names[0]).write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
+                (tmp / index_names[1]).write_text(terrain_keylocs.markdown(index), encoding="utf8")
+
             out.mkdir(parents=True, exist_ok=True)
+            for filename in index_names:
+                shutil.copyfile(tmp / filename, out / filename)
+                print(f"Wrote {out / filename}")
             for filename in filenames:
                 target = out / filename
                 shutil.copyfile(tmp / filename, target)

@@ -7,6 +7,8 @@ Each rule has a stable ID, the rule, **why** it exists (the concrete failure in 
 your judgement) or `manual` (no tool can judge it; answer it in the design note and self-review). The rule-to-check
 table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py` keeps both in sync.
 
+Visual review of bases and resources in full-resolution terrain crops: see BW-KEY-LOCATION-VISUAL-REVIEW in `docs/rules/bw-terrain-and-doodads.md`.
+
 ### BW-LEGAL-PLACEMENT: Buildings, resources and units stand on legal ground
 
 - **Rule:** Buildings of every player stand only on buildable ground and never overlap doodads, buildings, resources or units. Minerals and geysers sit on buildable ground, never on water, lava or a doodad. Units stand on ground from which they can reach their objective; no stuck units on cliffs.

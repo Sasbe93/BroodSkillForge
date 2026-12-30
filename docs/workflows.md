@@ -25,8 +25,8 @@ step are in `docs/decision-logic.md`; the tools are listed in `docs/tools-overvi
 11. **Self-review:** `templates/Self_Review_template.md` as `Self_Review_<map>.md`, concrete to this map.
     Before the gate, complete `docs/bw-build-quality.md`: inspect the final file and resolve warnings.
 12. **Gate:** `python3 tools/deliver.py output/<map>.scx`; deliver only its ZIP, with the map, the design note and a
-    top-down preview rendered from the real map data. Before delivery, review the full-resolution terrain and
-    640×480 crops when bwmapimage is installed (`docs/bw-terrain-render.md`). Deliver each finished and checked map as soon as it is done.
+    top-down preview rendered from the real map data. Before delivery, render and review every key-location crop
+    with bwmapimage (BW-KEY-LOCATION-VISUAL-REVIEW; `docs/bw-terrain-render.md`). Deliver each finished and checked map as soon as it is done.
 13. **Report honestly:** what was checked statically, in simulation, and what was not tested in the game.
 14. **Progress:** during longer campaign work, report progress regularly (done, in progress, next).
 
@@ -58,7 +58,7 @@ the good-examples re-check (step 4 of section 3).
 ## 5. Ranked / melee map
 1. Read `docs/bw-ranked-maps.md`, then measure the current reference pool; do not guess.
 2. Choose the diversity dice (`tools/ranked/bw/dice.py`) so the map differs from earlier ones; build one map at a time with `tools/ranked/bw/` generators.
-3. `python3 tools/bw/check_ranked_bw.py MAP.scx`, then look at the top-down preview (symmetry within tolerance, mains and naturals buildable, mineral access, ramps, no large empty areas, opens in ScmDraft 2). Review the actual terrain at full resolution with bwmapimage when installed (`docs/bw-terrain-render.md`).
+3. `python3 tools/bw/check_ranked_bw.py MAP.scx`, then look at the top-down preview (symmetry within tolerance, mains and naturals buildable, mineral access, ramps, no large empty areas, opens in ScmDraft 2). Review every key-location crop (BW-KEY-LOCATION-VISUAL-REVIEW) (`docs/bw-terrain-render.md`).
 4. `python3 tools/deliver.py MAP --ranked`; deliver only the ZIP.
 
 ## 6. Test-map loop with the user's replays, logs and screenshots
