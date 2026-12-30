@@ -14,6 +14,7 @@ AI_PLAN: finish :: <how the computer finishes a weakened opponent>
 AI_PLAN: gather :: <when gathered groups leave their gather point>
 AI_PLAN: gas :: <when the computer takes gas and how mineral workers are kept>
 ATTACK_SOUND: <modified armed unit id> :: stock
+TERRAIN_VARIANT: <classic|free> :: <reason or user choice>   (classic: ISOM cliffs, stock ramps, placecheck; free: other ramps)
 Optional when applicable: SUPERSEDED_DECISION, RUNTIME_MANUAL, REVIEWED_WARN, INCLUDED_VARIANT, KNOWN_FAULT,
 ALTERNATIVE, AI_GATHER, AI_FINISH (formats in docs/bw-build-quality.md).
 
@@ -53,6 +54,13 @@ and more than 3 of a newly unlocked unit only with a reason:
 START_SETUP: <no-base|build-up|small-base|established> :: <story reason>
 START_DEFENSE_WHY: <what> :: <reason>          (only if more than 2 towers at start)
 START_GIFT_WHY: <unit or building> :: <reason>  (only for a ready new building or more than 3 of a new unit)
+
+## Rescue groups and signals
+For each rescuable group, state how and where it joins and list every unit and building the transfer hands over; name intended
+building captures under Rewards. For every prominent central building, state its purpose, ownership and whether it must be defended.
+One line per beacon and per portal, pylon or landmark used as a signal:
+SIGNAL: <location> :: <purpose> :: <when it activates and how the player learns it>
+Delete these lines when the mission has no rescue group or signal.
 
 ## Scene views
 One line per in-mission dialogue scene that centres the camera on (or speaks at) a location; the player must see that
@@ -161,6 +169,7 @@ PHASES: base, explore, combat, defense, boss
 - Voice:
 - Tone:
 - Moments:
+- First appearance (mission; later missions do not reintroduce this character):
 
 ## New content
 ### <id> <Name> (unit/hero/building, role)
@@ -170,6 +179,13 @@ PHASES: base, explore, combat, defense, boss
 ## Difficulty
 ## Campaign rules
 ## Mission design deviations
+Optional exceptions, only with a concrete reason and only in this map's own design note; add the line when it applies.
+Rescue reliability: `RESCUE_RELIABILITY_OK: <P<n> or location> :: <concrete reason>` (also explain it to the player).
+Signals: `SIGNAL_OK: <location> :: <concrete reason>`.
+Hero colour: `HERO_COLOR_SHARED: <hero or P<n>> :: <concrete reason>`.
+Exact numbers in speech, only for a character whose trait is counting: `DIALOGUE_EXACT_OK: <reason>`.
+Transferred buildings not named as rewards: `GIVE_CAPTURE_OK: <location> :: <concrete reason>`.
+Deliberately overwhelming defence starting army: `DEFENCE_START_ARMY_OK: <concrete reason>`.
 - none (or: rule, deviation, reason)
 
 ## Delivery gate

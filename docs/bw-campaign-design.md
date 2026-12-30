@@ -42,6 +42,7 @@ Four levels:
 - Rules tied to a hero structure (e.g. nest: energy recharge, re-creating a fallen hero by trigger, defeat if destroyed) must keep working after the owner changes on rescue. Check by location and both owners.
 - Hero spellcasters: unlock AND research their spells for both the player and the rescuable player.
 - Check every mission for duplicate hero spawns and unreachable beacons.
+- Rescue groups, hero colours and signals: see BW-RESCUE-RELIABLE-JOIN, BW-HERO-COLOUR-BEFORE-AND-AFTER-RESCUE and BW-SIGNALS-DISTINCT-FIXED-EXPLAINED in `docs/rules/bw-triggers-and-objectives.md` (check 84). Buildings in a transfer location: BW-TRANSFERS-GIVE-ONLY-INTENDED-REWARDS (check 86).
 
 ### Unit damage: renamed/customised units keep their weapon damage
 - UNIx (and UNIS) weapon damage/bonus is indexed by **WEAPON id** (weapons.dat), not unit id, and is used for every unit whose use-default flag is 0 (every `m.rename(...)`). An unset entry = 0 damage.

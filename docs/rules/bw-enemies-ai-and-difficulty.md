@@ -14,6 +14,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `check_enemy_base_pressure`. Enemy-base-pressure check; power budget in the design note.
 - **Enforcement:** partial
 
+### BW-DEFENCE-START-ARMY-SIZED-FOR-HOLDING: A defence mission gives a starting army sized for holding
+
+- **Rule:** In a hold, defence or survive mission, size the starting force for holding rather than conquering, in addition to BW-ENEMIES-OUTNUMBER-THE-PLAYER. The starting army alone must not be able to destroy every enemy. Compare both sides in POWER_BUDGET, including what the enemy can field early.
+- **Why:** A defence mission was far too easy because the starting army could destroy every enemy instead of defending; the imbalance was already visible in the editor.
+- **Verify:** Checks: `check_playtest_audit`. Check 87 compares the human player's placed units with the placed enemy forces and their buildings when MISSION_TYPE is hold, defence or survive, and reports early enemy trigger creations. Deliberate overpower: DEFENCE_START_ARMY_OK: <concrete reason>.
+- **Enforcement:** automated
+
 ### BW-COMPUTER-AI-RUNS: Computer players with bases run a real AI
 
 - **Rule:** Every computer player with a pre-placed base runs a Blizzard campaign AI script on a town location so it mines, builds and rebuilds. Script-only players own only scripted waves and road guards, declared in the design note.

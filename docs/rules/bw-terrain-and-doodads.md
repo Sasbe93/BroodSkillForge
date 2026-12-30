@@ -63,6 +63,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `bw_cliff_outlines`. Cliff-outline check and the preview.
 - **Enforcement:** partial
 
+### BW-TERRAIN-VARIANT-USER-CHOICE: The user chooses the terrain variant before building
+
+- **Rule:** Apply GEN-IDEA-FEASIBILITY-BRIEFING to terrain whenever the variant is not already specified: present classic editor placement (ISOM cliffs, stock ramps, `placecheck`) and free design with other ramps and their trade-offs. Build the chosen variant and record it as TERRAIN_VARIANT: <classic|free> :: <reason or user choice>. Never silently ignore placement rules.
+- **Why:** Terrain was generated with one variant by default, so the user could not choose an approach that affects editor compatibility, ramp readability, pathing and appearance.
+- **Verify:** Checks: `check_playtest_audit`. Check 85 requires a valid TERRAIN_VARIANT line in maps whose design note declares BUILD_QUALITY; older maps without that declaration record it when updated. Whether the built terrain follows the chosen variant is reviewed with `placecheck` and the top-down preview.
+- **Enforcement:** partial
+
 ### Tileset generation and composite ramps
 - Quality-band doodad diversity (`distinct_doodad_types`) and ramp-size expectations (`>=8x5`) were calibrated on Remastered tileset data; classic 1.16 tilesets have smaller doodad catalogs (document classic-tileset gaps with `QUALITY_BAND_OK: <reason>`).
 - On tilesets whose ramp doodads are only small (e.g. Ashworld 6x6 ramps), a normal-size ramp is built as an adjacent composite pair. `place_ramp` reserves only the ramp footprint and ignores edges touching already-placed ramp cells, and `seams.py` skips the internal interface between adjacent ramp-sized doodads so composite pairs are not penalized as seams.

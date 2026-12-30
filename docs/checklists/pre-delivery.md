@@ -22,3 +22,9 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] The runtime test map ships with the build and tests only current decisions; modified units keep fitting attack sounds (BW-RUNTIME-TESTS-CURRENT-DESIGN, BW-ATTACK-SOUNDS-FIT).
 - [ ] **BLOCKING:** Every unit or building restored to stock size has all size-related fields verified against stock values; size tests also cover the footprint and placement size (BW-RESTORE-ALL-SIZE-FIELDS).
 - [ ] **BLOCKING:** Custom or modified attacking units can force-attack own and allied units and structures like stock units; the tests include a force-attack-on-own-unit check (BW-FORCE-ATTACK-FRIENDLY).
+
+- [ ] **BLOCKING:** Character speech contains no exact timer durations or unit counts unless the map's own design note declares DIALOGUE_EXACT_OK; dialogue density, race voice and repeated introductions were reviewed (check_dialogue_restraint, check 83).
+- [ ] **BLOCKING:** Every rescuable group joins completely when reached, heroes keep distinct colours, and every signal is distinct, explained and fixed in place (check_rescue_signals, check 84).
+- [ ] **BLOCKING:** The design note records the chosen TERRAIN_VARIANT (check_playtest_audit, check 85).
+- [ ] **BLOCKING:** Every Give Units transfer was reviewed against the intended rewards, and every central building's purpose, ownership and defence expectation are clear (check_playtest_audit, check 86; BW-CENTRAL-BUILDINGS-READABLE).
+- [ ] **BLOCKING:** A hold, defence or survive mission's starting army is weaker than the enemy forces, or deliberate overpower is justified in the design note (check_playtest_audit, check 87).

@@ -14,6 +14,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `predelivery:8`, `check_story_delivery`. Dialogue-gap and text-contrast checks; play the briefing.
 - **Enforcement:** partial
 
+### BW-DIALOGUE-RESTRAINED-AND-IN-CHARACTER: Dialogue is restrained, advances the story and fits the race
+
+- **Rule:** Introduce a character once; later briefings carry story dialogue, conflict and plot progress instead of repeated introductions. Characters behave and speak as their race does. Less is more: reserve dialogue for turning points, real danger, decisions and story progress, and do not narrate trivial events or small attacks the player can see (also GEN-NO-ATTACK-WARNINGS). Never put exact timer durations, exact unit counts, inventories or mechanic explanations in character speech; objectives, hints, timers and UI carry numbers (also BW-DO-NOT-SPOIL-OPTIONAL-CONTENT). Routine pressure is shown by the game through the minimap, sounds and objective updates.
+- **Why:** Recurring characters reintroduced themselves in every mission, briefings carried too little story, and characters narrated minor events and exact numbers in language that did not fit their race.
+- **Verify:** Checks: `check_dialogue_restraint`. Check 83 reads speaker lines after removing colour and control codes and fails on exact durations or counts, written as digits or words; objective and other status lines are not speaker lines. Only the map's own design note can exempt a character whose trait is counting: DIALOGUE_EXACT_OK: <reason>. Introductions, race voice and dialogue density are reviewed by hand.
+- **Enforcement:** partial
+
 ### BW-DIALOGUE-SEQUENTIAL-AND-LOUD: Voice lines play one after another, louder than units
 
 - **Rule:** Dialogue and voice lines never overlap, play louder than unit sounds, and the game pauses during important dialogue and resumes after the audio.

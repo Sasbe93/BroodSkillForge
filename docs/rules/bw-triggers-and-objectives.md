@@ -28,6 +28,27 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `predelivery:22`, `predelivery:14`, `predelivery:27`. Rescue checks.
 - **Enforcement:** automated
 
+### BW-RESCUE-RELIABLE-JOIN: A visible rescuable group joins completely when reached
+
+- **Rule:** Every visible rescuable group must reliably join the player when the player reaches it, including groups near the start. Keep the group together on reachable ground and leave its approach clear. Prefer the engine rescue of a Rescuable player; do not order rescuable groups away before they are found. For a scripted rescue, both the fixed activation location and the Give Units location must cover the whole group with a margin for normal unit movement. Accept at least one reaching player unit of any type; do not require one specific ground hero or an exact number of units. Transfer all members of every unit type in the same rescue. Prove the Give Units actions in the trigger simulation. Test each group separately from every approach, and confirm the join with a short message when it is not otherwise obvious.
+- **Why:** A group near the start did not join because the rescue depended on a small location beside it, one specific hero, and a transfer region that did not cover the whole group.
+- **Verify:** Checks: `check_rescue_signals`. Check 84 covers scripted transfers, switch chains and, when tileset data is available, ground reachability for groups that only a ground force can reach. Exception: RESCUE_RELIABILITY_OK: <P<n> or location> :: <concrete reason>, also explained to the player in the briefing or in game.
+- **Enforcement:** automated
+
+### BW-HERO-COLOUR-BEFORE-AND-AFTER-RESCUE: Heroes keep their distinct colour before and after rescue
+
+- **Rule:** The hero colours of BW-HERO-COLOURS-AND-SLOTS also apply to every placed and trigger-created hero, including starting heroes, named allies and enemy heroes, both before and after the hero joins the player. Keep the colour after joining by using the engine rescue from the hero's own hero slot; handing the hero to the human player with Give Units replaces that colour with the player's colour.
+- **Why:** A hero could lose its distinct colour when a trigger transferred it to the player, or a trigger-created hero never received one.
+- **Verify:** Checks: `check_rescue_signals`. Check 84 complements check 42 (`check_hero_own_color`); the only exception remains HERO_COLOR_SHARED under BW-HERO-COLOURS-AND-SLOTS.
+- **Enforcement:** automated
+
+### BW-SIGNALS-DISTINCT-FIXED-EXPLAINED: Every signal is distinct, explained and fixed in place
+
+- **Rule:** Every teleport, warp-in, reinforcement, discovery and extraction signal has a clear purpose and an explained activation moment. Signals mark only places where something can be triggered (a choice, rescue, extraction or arrival); do not use a plot-only signal that merely burns out. Scripted arrivals follow the existing arrival-origin rule in the section "Mission clarity, start vision, neutral building HP, research hygiene, and escort floor" below, with its ARRIVAL_ORIGIN_OK exception. A randomly chosen extraction place must be announced and readable. Avoid multiple identical warp signals or beacons for different purposes; give each purpose a visibly different structure, beacon type or colour. Show a future signal only when it becomes relevant, or explain it when the player first sees it, especially near the start; ping a newly active destination when it becomes active. Keep every signal at its original position: do not move it, move the location used to create it, or remove and recreate the same signal elsewhere. Remove a signal without relocating it once its purpose is complete. Use separate fixed locations for signals and for dynamic locations such as camera or search areas.
+- **Why:** Several identical beacons marked different events, and a signal near the start later appeared in another place without explanation, so the player could not tell what it meant or whether the change was intended.
+- **Verify:** Checks: `check_rescue_signals`. Check 84. Declare every beacon and every portal or pylon used as a signal in the design note: SIGNAL: <location> :: <purpose> :: <when it activates and how the player learns it>. Identical signals are allowed only when their declared purpose is the same. Exception: SIGNAL_OK: <location> :: <concrete reason>.
+- **Enforcement:** partial
+
 ### BW-HERO-COLOURS-AND-SLOTS: Important heroes have their own slot and colour
 
 - **Rule:** Commanders, generals and antagonists of the computer get their own player slot and colour; player heroes are rescuable and must-survive triggers match.
@@ -170,3 +191,17 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Why:** A test mission that repeats an outdated decision reports PASS while the map contradicts the current design.
 - **Verify:** Checks: `check_build_quality`. The test map must be bound to the final main map and cover every CURRENT_DECISION; superseded tests fail. See docs/bw-build-quality.md for engine limits.
 - **Enforcement:** partial
+
+### BW-TRANSFERS-GIVE-ONLY-INTENDED-REWARDS: Transfers hand over only what the design note promises
+
+- **Rule:** A Give Units or rescue action transfers only the intended units. Never let it silently hand over nearby buildings. If a building is meant to change owner, list it in the design note as an intended reward and announce the capture in the briefing or in game, with the building's function and whether it must be defended. Compare every unit and building inside the transfer location with the intended reward.
+- **Why:** A rescue trigger transferred everything in its location, including a central building, although only the stranded squad was meant to join.
+- **Verify:** Checks: `check_playtest_audit`. Check 86 lists every transfer to the player and fails when a transferred building is not named in the map's own design note. Native engine rescues and transfers involving other owners are reviewed by hand. Exception: GIVE_CAPTURE_OK: <location> :: <concrete reason>.
+- **Enforcement:** partial
+
+### BW-CENTRAL-BUILDINGS-READABLE: Prominent central buildings state their purpose and ownership
+
+- **Rule:** Following GEN-EXPLAIN-TIMERS-AND-HAZARDS, a prominent central building such as a temple or archives also tells the player who owns it and why, and whether the player must defend it. State this in the briefing, the objectives or at first contact.
+- **Why:** A player could not tell what a central building was for, why it belonged to the player, or whether it had to be defended.
+- **Verify:** Manual: read the briefing, objectives and first-contact lines.
+- **Enforcement:** manual

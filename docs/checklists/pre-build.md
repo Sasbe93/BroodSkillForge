@@ -23,3 +23,9 @@ Tick every line before you build a map. Each line points to the rule docs in `do
 - [ ] Current design decisions are listed for the runtime test map; superseded decisions are marked, and every requested alternative keeps the approved version (GEN-ALTERNATIVES-KEEP-APPROVED, BW-RUNTIME-TESTS-CURRENT-DESIGN).
 - [ ] The computer AI plan covers repeated waves, finishing weakened enemies, leaving gather points and gas timing (BW-AI-SUSTAINED-ATTACK-AND-ECONOMY).
 - [ ] Restoring a unit or building to stock size is planned for every size-related field together (BW-RESTORE-ALL-SIZE-FIELDS); custom attacking units keep the stock ability to force-attack own and allied targets (BW-FORCE-ATTACK-FRIENDLY).
+
+- [ ] Rescue groups are reachable and their fixed activation and transfer locations cover every member; heroes have distinct colours; every signal has a distinct look, a fixed position and a SIGNAL line (BW-RESCUE-RELIABLE-JOIN, BW-HERO-COLOUR-BEFORE-AND-AFTER-RESCUE, BW-SIGNALS-DISTINCT-FIXED-EXPLAINED).
+- [ ] The user chose the terrain variant and the design note records TERRAIN_VARIANT (BW-TERRAIN-VARIANT-USER-CHOICE).
+- [ ] Recurring characters are not reintroduced; each briefing advances the story, and character dialogue fits the race without unnecessary lines or exact numbers (BW-DIALOGUE-RESTRAINED-AND-IN-CHARACTER).
+- [ ] Central buildings have a purpose, owner and defence expectation; every rescue or Give Units transfer lists its intended units and buildings as rewards (BW-CENTRAL-BUILDINGS-READABLE, BW-TRANSFERS-GIVE-ONLY-INTENDED-REWARDS).
+- [ ] In hold, defence and survive missions, POWER_BUDGET shows that the starting army can hold but cannot destroy every enemy alone (BW-DEFENCE-START-ARMY-SIZED-FOR-HOLDING).
