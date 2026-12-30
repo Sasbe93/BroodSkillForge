@@ -766,6 +766,10 @@ def run_safe(path):
     R+=_guard(R,'82 mission clarity, vision, neutral HP, research & escort floor',lambda: check_mission_clarity.run(path),[])
     import check_dialogue_restraint
     R+=_guard(R,'83 dialogue restraint',lambda: check_dialogue_restraint.run(path),[])
+    import check_rescue_signals
+    R+=_guard(R,'84 rescue reliability, hero colours and signal clarity',lambda: check_rescue_signals.run(path),[])
+    import check_playtest_audit
+    R+=_guard(R,'85-87 editor variant, Give Units captures and defence starting army',lambda: check_playtest_audit.run(path),[])
     return R
 if __name__=='__main__':
     _args=list(sys.argv[1:]); _emit='--emit-reports' in _args
