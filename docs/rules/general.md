@@ -449,7 +449,7 @@ Check these before briefing an idea that touches them, and link the doc instead 
 
 - **Rule:** Never include a variant whose faults are already known in a test map, preview map or delivered alternative. Fix and verify it first, or leave it out.
 - **Why:** A tester offered a known broken variant spends time on a fault that was already known.
-- **Verify:** Checks: `check_build_quality`. Fails when a KNOWN_FAULT variant or file is included in the delivered map, a runtime test map or an alternative; recording newly known faults is manual.
+- **Verify:** Checks: `check_build_quality`. Fails when a KNOWN_FAULT variant or file is included in the delivered map or an alternative; recording newly known faults is manual.
 - **Enforcement:** partial
 
 ### GEN-ALTERNATIVES-KEEP-APPROVED: Keep the approved version alongside a requested alternative

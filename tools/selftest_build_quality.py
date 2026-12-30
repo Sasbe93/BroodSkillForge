@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Good and bad fixtures for final-build evidence, variants, runtime tests, computer AI plans and sound muting.
+"""Good and bad fixtures for final-build evidence, variants, computer AI plans and sound muting.
    python3 tools/selftest_build_quality.py      (exit 1 if a fixture misbehaves)"""
 import contextlib
 import io
@@ -74,7 +74,6 @@ class BuildQuality(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.d = self.tmp.name
         self.main = os.path.join(self.d, 'Mission.scx')
-        self.test = os.path.join(self.d, 'Verification.scx')
         self.m = newmap()
         self.m.rename(0, 'Rifleman', 50, 0)
         g, target = self.m.L('Gather'), self.m.L('Target')
@@ -83,9 +82,6 @@ class BuildQuality(unittest.TestCase):
         self.m.T([0], [self.m.ALWAYS()], [self.m.act(30, flags=4), self.m.act(31, flags=4)])
         T.mark_variant(self.m, 'approved')
         T.mark_variant(self.m, 'alternative')
-        self.t = newmap()
-        T.add_test(self.t, 'marine-placement', 'The marine squad belongs to player two',
-                   [self.t.cond(2, player=1, qty=1, unit=0, cmp=0)], deadline=30)
         self.lines = [
             'BUILD_QUALITY: required',
             'INCLUDED_VARIANT: approved',
@@ -94,7 +90,6 @@ class BuildQuality(unittest.TestCase):
             'KNOWN_FAULT: broken :: The squad never leaves its starting area',
             'CURRENT_DECISION: marine-placement :: Player two starts with the marine squad',
             'SUPERSEDED_DECISION: old-placement :: Player one previously owned the marine squad',
-            'RUNTIME_TEST: Verification.scx',
             'AI_PLAN: repeated :: Send new attack waves until the mission ends',
             'AI_PLAN: finish :: Attack the remaining base when the enemy weakens',
             'AI_PLAN: gather :: Launch assembled groups from the gathering location',
@@ -110,9 +105,6 @@ class BuildQuality(unittest.TestCase):
 
     def save(self, bind=True):
         archive(self.main, self.m)
-        if bind:
-            T.bind_source(self.t, self.main)
-        archive(self.test, self.t)
         self.note = '\n'.join(self.lines + [f'BUILD_EVIDENCE: Mission.scx :: {Q.digest(self.main)}']) + '\n'
         with open(os.path.join(self.d, 'Design_Note_Mission.md'), 'w', encoding='utf8') as f:
             f.write(self.note)
@@ -128,20 +120,8 @@ class BuildQuality(unittest.TestCase):
     def test_good_map_and_packaging(self):
         self.assertEqual(self.check(), [])
         F, info = Q.check(self.main, self.note)
-        rep = {'build_quality': {'files': [os.path.relpath(p, self.d) for p in info['files']]}}
-        z, _ = deliver.package(self.main, rep, os.path.join(self.d, 'delivery'))
-        with zipfile.ZipFile(z) as zf:
-            self.assertIn('Mission/Verification.scx', [n.replace('\\', '/') for n in zf.namelist()])
+        self.assertFalse(any('Verification' in p for p in info['files']), info['files'])
 
-    def test_helper_generates_exclusive_tests(self):
-        m = newmap()
-        a = T.add_test(m, 'first', 'First decision', [m.cond(2, player=0, qty=1, unit=0)], 20)
-        b = T.add_test(m, 'second', 'Second decision', [m.cond(2, player=0, qty=1, unit=0)], 30, start=5)
-        self.assertNotEqual(a, b)
-        with self.assertRaises(ValueError):
-            T.add_test(m, 'bad', 'Always passes', [m.ALWAYS()], 20)
-        with self.assertRaises(ValueError):
-            T.add_test(m, 'bad', 'Invalid deadline', [m.ET(1)], 0)
 
     def test_changed_final_file(self):
         self.save()
@@ -195,9 +175,6 @@ class BuildQuality(unittest.TestCase):
         self.lines.append('KNOWN_FAULT: alternative :: The alternative squad loses its attack order')
         self.fails('KNOWN_FAULT: variant alternative')
 
-    def test_known_fault_in_test_map(self):
-        T.mark_variant(self.t, 'broken')
-        self.fails('KNOWN_FAULT: variant broken')
 
     def test_approved_alternative_must_remain(self):
         self.drop('ALTERNATIVE')
@@ -222,55 +199,17 @@ class BuildQuality(unittest.TestCase):
         F = Q.check(self.main, self.note + 'ALTERNATIVE: Mission.scx :: Approved.scx\n')[0]
         self.assertTrue(any('identical files' in f for f in F), F)
 
-    def test_missing_runtime_test_is_optional(self):
-        # Brood War cannot write a result log: no runtime test map is required or packed by default.
-        self.drop('RUNTIME_TEST')
-        self.assertEqual(self.check(), [])
-        F, info = Q.check(self.main, self.note)
-        self.assertEqual(F, [])
-        self.assertFalse(any('Verification' in p for p in info['files']), info['files'])
 
-    def test_declined_runtime_test(self):
-        self.drop('RUNTIME_TEST')
-        self.lines.append('RUNTIME_TEST: declined :: The user declined an in-game test map')
-        self.assertEqual(self.check(), [])
 
-    def test_stale_runtime_test(self):
-        self.fails('test map was not built for the current final map', bind=False)
 
-    def test_superseded_test(self):
-        T.add_test(self.t, 'old-placement', 'Previous placement', [self.t.ET(5)], 30)
-        self.fails('superseded decision old-placement')
 
-    def test_uncovered_decision(self):
-        self.lines.append('CURRENT_DECISION: mute-check :: Sound muted during the dialogue is restored afterwards')
-        self.fails('current decision mute-check needs both')
-        self.lines.append('RUNTIME_MANUAL: mute-check :: Listen after the dialogue because triggers cannot hear sounds')
-        self.assertEqual(self.check(), [])
 
-    def test_unconditional_pass(self):
-        t = bytearray(self.t.trigs[0])
-        t[:320] = self.t.ALWAYS() + bytes(300)
-        self.t.trigs[0] = bytes(t)
-        self.fails('is unconditional')
 
-    def test_disabled_failure_trigger(self):
-        t = bytearray(self.t.trigs[1])
-        struct.pack_into('<I', t, 2368, 8)
-        self.t.trigs[1] = bytes(t)
-        self.fails('needs both a PASS and a FAIL')
 
     def test_results_not_in_mission(self):
-        T.add_test(self.m, 'marine-placement', 'Duplicate test', [self.m.ET(3)], 10)
-        self.fails('delivered mission contains runtime test results')
+        self.m.T([0], [self.m.ET(3)], [self.m.text('PASS [marine-placement]: Duplicate test')])
+        self.fails('delivered mission contains PASS/FAIL test result messages')
 
-    def test_leaderboard_results(self):
-        for i, t in enumerate(self.t.trigs):
-            b = bytearray(t)
-            if b[320 + 26] == 9:
-                b[320 + 26] = 19
-                self.t.trigs[i] = bytes(b)
-        self.assertEqual(self.check(), [])
 
     def test_ai_plan_missing(self):
         self.drop('AI_PLAN: gather')
@@ -290,11 +229,6 @@ class BuildQuality(unittest.TestCase):
     def test_unrestored_mute(self):
         self.m.trigs[2] = self.m._pack([0], [self.m.ALWAYS()], [self.m.act(30, flags=4)])
         self.fails('never followed by Unmute')
-
-    def test_path_escape(self):
-        self.drop('RUNTIME_TEST')
-        self.lines.append('RUNTIME_TEST: ../Outside.scx')
-        self.fails('outside the map folder')
 
 
 if __name__ == '__main__':

@@ -192,13 +192,6 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Neutral building HP promise (#12):** stock HP on objective, capture, or decorative neutral buildings is a promise to the player. Either make them invincible (with an in-game reason the player hears) or handle their destruction in triggers (objective failed/removed, reward lost, dialogue) and verify the building still stands in capture/presence triggers (`NEUTRAL_HP_OK: <unit or all> :: <reason>`).
 - **Unused research & escort residual floor (#13):** every researchable upgrade or tech for a producing human player must benefit a unit the player owns, can build, or receives via trigger — locking a unit locks its upgrades (`UNUSED_RESEARCH_OK: <name> :: <reason>`). Escort missions need at least one enemy spawn threat independent of destructible pre-placed enemy buildings so pre-clearing ambush sources yields an easier phase, never an empty one (`ESCORT_FLOOR_OK: <reason>`).
 
-### BW-RUNTIME-TEST-MAPS-OPTIONAL: Runtime test maps are optional and never delivery evidence
-
-- **Rule:** A separate trigger-based runtime test map is optional, never required in a delivery ZIP and never presented as runtime evidence: a Brood War map cannot write its PASS/FAIL results to a log file, so they only appear as on-screen text that a human must read and transcribe. Ship one only when the user explicitly wants to run and report it, and state plainly that its results must be read manually in game. The builder's evidence is the static checks on the final file and the trigger simulation. If a test map is shipped, it asserts the current design decisions, never a superseded state, and what standard triggers cannot measure is documented as manual.
-- **Why:** A mandatory test map in every ZIP produced no collectable result, shifted the reading work onto the player, and gave a false impression that runtime behaviour was verified.
-- **Verify:** Checks: `check_build_quality`. No RUNTIME_TEST record is required; a declared one is still validated (bound to the final map, covering every CURRENT_DECISION, superseded tests fail) and packed. See docs/bw-build-quality.md for engine limits.
-- **Enforcement:** partial
-
 ### BW-TRANSFERS-GIVE-ONLY-INTENDED-REWARDS: Transfers hand over only what the design note promises
 
 - **Rule:** A Give Units or rescue action transfers only the intended units. Never let it silently hand over nearby buildings. If a building is meant to change owner, list it in the design note as an intended reward and announce the capture in the briefing or in game, with the building's function and whether it must be defended. Compare every unit and building inside the transfer location with the intended reward.

@@ -32,9 +32,8 @@ that a human playtester rejected.
 ## Proof and checks
 - **C1 Static checks are not proof.** A check that reads the map is a prediction. State the proof level honestly
   for every claim: static, simulated, or seen in the game. Use the checks whose results reach the builder
-  (static checks on the final file, trigger simulation with `tools/bw/trigsim.py`, the real ScmDraft open test);
-  a runtime test map cannot log its results to a file, so it is optional and never evidence. Say what was not
-  tested in-game.
+  (static checks on the final file, trigger simulation with `tools/bw/trigsim.py`, the real ScmDraft open test).
+  Say what was not tested in-game.
 - **C2 Tests must prove what the player can do** (clicks, real orders), not script selection; otherwise mark WATCH
   with a manual instruction.
 - **C3 Test setups must not change what is measured.** A test map or simulation keeps every property the measured

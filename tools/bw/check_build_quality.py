@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""build_quality: final-file evidence, variants, optional runtime tests, computer AI plans and sound muting.
+"""build_quality: final-file evidence, variants, computer AI plans and sound muting.
    python3 tools/bw/check_build_quality.py MAP.scx|MAP.scm [--note PATH] [--required]
    python3 tools/bw/check_build_quality.py --inspect MAP
 Reads the saved map files. The design note declares the records described in docs/bw-build-quality.md.
 Every declaration present is checked. BUILD_QUALITY: required in the design note (or --required) also requires the
-records for new maps. A runtime test map is optional: Brood War triggers cannot write a result log, so its
-PASS/FAIL text can only be read manually in game and is never delivery evidence; a declared one is still
-validated and packed, an undeclared one is not required. Unrestored Mute Unit Speech is checked on every map.
+records for new maps. Unrestored Mute Unit Speech is checked on every map.
 Exit 1 on FAIL."""
 import hashlib
 import os
@@ -21,7 +19,7 @@ for p in (HERE, os.path.join(ROOT, 'tools', 'lib')):
         sys.path.insert(0, p)
 
 KEYS = ('BUILD_QUALITY', 'BUILD_EVIDENCE', 'REVIEWED_WARN', 'INCLUDED_VARIANT', 'KNOWN_FAULT', 'ALTERNATIVE',
-        'CURRENT_DECISION', 'SUPERSEDED_DECISION', 'RUNTIME_TEST', 'RUNTIME_MANUAL', 'AI_PLAN', 'AI_GATHER',
+        'CURRENT_DECISION', 'SUPERSEDED_DECISION', 'AI_PLAN', 'AI_GATHER',
         'AI_FINISH')
 LEADERBOARDS = {17, 18, 19, 20, 21, 33, 34, 35, 36, 37, 40}
 RESULT = re.compile(r'^(PASS|FAIL)\s+\[([A-Za-z0-9][A-Za-z0-9_-]*)\]\s*:')
@@ -263,33 +261,8 @@ def check(path, note_text='', required=False):
                 F.append(f'BUILD_EVIDENCE does not match the final file {os.path.basename(path)} '
                          f'(actual SHA-256 {main_hash}); inspect this file again')
 
-    # Runtime test file (optional: no file log exists in Brood War, results are read manually in game)
-    tests = []
-    declined = False
-    rt = R['RUNTIME_TEST']
-    for x in rt:
-        if len(x) == 2 and x[0].lower() == 'declined':
-            declined = True
-            if not concrete(x[1], 4):
-                F.append('RUNTIME_TEST declined needs the concrete reason (4+ words)')
-            continue
-        if len(x) != 1 or not x[0]:
-            F.append('RUNTIME_TEST: use RUNTIME_TEST: <relative test map> or RUNTIME_TEST: declined :: <reason>')
-            continue
-        p = local_file(base, x[0])
-        if not p or not os.path.isfile(p) or os.path.splitext(p)[1].lower() not in ('.scx', '.scm'):
-            F.append(f'RUNTIME_TEST file is missing or outside the map folder: {x[0]}')
-            continue
-        if os.path.samefile(p, path):
-            F.append('RUNTIME_TEST must be a separate map, not the delivered mission itself')
-            continue
-        tests.append(read_map(p))
-        files.append(p)
-    if declined and len(rt) > 1:
-        F.append('RUNTIME_TEST cannot be both declined and declare a test map')
-
     # 2 and 3. Variants and alternatives
-    maps = [(os.path.basename(path), m)] + [(os.path.basename(t['path']), t) for t in tests]
+    maps = [(os.path.basename(path), m)]
     included = {x[0].lower() for x in bad_shape('INCLUDED_VARIANT', 1)}
     for name, mm in maps:
         included.add(name.lower())
@@ -307,20 +280,6 @@ def check(path, note_text='', required=False):
             hit = any(digest(mm['path']) == h for _, mm in maps)
         if hit:
             F.append(f'KNOWN_FAULT: variant {name} is included but its fault is unresolved: {fault}')
-    # A test map may carry its own markers; check independent test-map notes as well.
-    for t in tests:
-        import design_brief
-        self_notes = design_brief.select_map_notes(t['path'])
-        for n in self_notes:
-            stem = os.path.splitext(os.path.basename(t['path']))[0].lower()
-            if stem not in os.path.basename(n).lower():
-                continue
-            with open(n, encoding='utf8', errors='replace') as f:
-                tr = records(f.read())
-            for x in tr['KNOWN_FAULT']:
-                if len(x) == 2 and x[0].lower() in included:
-                    F.append(f'KNOWN_FAULT: test map includes faulty variant {x[0]}: {x[1]}')
-
     for new, approved in bad_shape('ALTERNATIVE', 2):
         if new.lower() == approved.lower():
             F.append(f'ALTERNATIVE {new}: the alternative and the approved version must be different')
@@ -341,7 +300,7 @@ def check(path, note_text='', required=False):
             if a and b and os.path.isfile(a) and os.path.isfile(b) and digest(a) == digest(b):
                 F.append(f'ALTERNATIVE: {new} and {approved} are identical files')
 
-    # 4. Runtime tests assert current decisions
+    # 4. Current design decisions are listed; superseded decisions use a different id
     current = {}
     for x in bad_shape('CURRENT_DECISION', 2):
         if not ID.match(x[0]) or not concrete(x[1], 2):
@@ -349,62 +308,14 @@ def check(path, note_text='', required=False):
         if x[0] in current:
             F.append(f'CURRENT_DECISION {x[0]} is declared twice')
         current[x[0]] = x[1]
-    superseded = set()
     for x in bad_shape('SUPERSEDED_DECISION', 2):
-        superseded.add(x[0])
         if x[0] in current:
             F.append(f'decision {x[0]} is both current and superseded; give the changed decision a new id')
-    manual = {}
-    for x in bad_shape('RUNTIME_MANUAL', 2):
-        manual[x[0]] = x[1]
-        if not concrete(x[1], 4):
-            F.append(f'RUNTIME_MANUAL {x[0]} needs instructions and a reason why standard triggers cannot test it')
-        if x[0] not in current:
-            F.append(f'RUNTIME_MANUAL {x[0]} does not name a current decision')
     if required and not current:
-        F.append('CURRENT_DECISION is missing: list the current design decisions to test')
+        F.append('CURRENT_DECISION is missing: list the current design decisions')
 
     if any(results(m)):
-        F.append(f'{os.path.basename(path)}: the delivered mission contains runtime test results; move them to a separate test map')
-    found = {}
-    for tmap in tests:
-        name = os.path.basename(tmap['path'])
-        cs = [c.split(':', 1)[1].strip().lower() for c in comments(tmap) if c.startswith('SOURCE_SHA256:')]
-        if cs != [main_hash]:
-            F.append(f'{name}: test map was not built for the current final map {os.path.basename(path)}; rebuild and rebind it')
-        town = tmap['sections'].get('OWNR', b'')
-        for kind, did, t in results(tmap):
-            if kind == 'INVALID':
-                F.append(f'{name}: malformed test result {did!r}')
-                continue
-            found.setdefault(did, {}).setdefault(kind, []).append(t)
-            if did in superseded:
-                F.append(f'{name}: runtime test asserts superseded decision {did}')
-            elif did not in current:
-                F.append(f'{name}: runtime test {did} does not match any CURRENT_DECISION')
-            if not any(p < len(town) and town[p] == 6 for p in t['owners']):
-                F.append(f'{name}: runtime test {did} does not show its result to a human player')
-            if any(a[26] == 3 for a in t['acts']) or t['flags'] & 4:
-                F.append(f'{name}: runtime test {did} is preserved and can repeat its result')
-            real = [c for c in t['conds'] if c[15] != 22]
-            if not real:
-                F.append(f'{name}: runtime test {kind} {did} is unconditional')
-            elif kind == 'FAIL' and not any(c[15] in (1, 12) for c in real):
-                F.append(f'{name}: runtime test {did} FAIL needs a time limit')
-        F += [f'{name}: {x}' for x in sound_problems(tmap)]
-    if tests:
-        for did in current:
-            pair = found.get(did, {})
-            if did in manual and not pair:
-                continue
-            if 'PASS' not in pair or 'FAIL' not in pair:
-                F.append(f'current decision {did} needs both a PASS and a FAIL trigger in the runtime test')
-                continue
-            for p in pair['PASS']:
-                for f in pair['FAIL']:
-                    if not (switch_guards(p) & switch_guards(f)):
-                        F.append(f'runtime test {did}: PASS and FAIL need one shared switch so only one result appears')
-                        break
+        F.append(f'{os.path.basename(path)}: the delivered mission contains PASS/FAIL test result messages; remove them from the played mission')
 
     # 5. Computer AI plans
     plans = {}

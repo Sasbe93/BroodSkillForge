@@ -122,9 +122,7 @@ See the rule documents:
   [check: 67 base_copy]
 
 ## Testing and proof
-- **Runtime test maps are optional, never evidence**: Brood War cannot log their PASS/FAIL results to a file, so
-  they are only built when the user will run and report them; static checks and trigger simulation are the
-  builder's evidence. [check: check_build_quality]
+- **Evidence is static checks and trigger simulation** on the final file. [check: check_build_quality]
 - **Challenge "not testable" first** (place terrain, fitting targets, set energy); every remaining WATCH needs a
   written reason. [judgement]
 - **Run the real tool once**: a check that claims "opens in X" must have been run against X with a known-bad and a

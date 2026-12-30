@@ -12,9 +12,7 @@ AI_PLAN: repeated :: <how the computer keeps sending attack waves>
 AI_PLAN: finish :: <how the computer finishes a weakened opponent>
 AI_PLAN: gather :: <when gathered groups leave their gather point>
 TERRAIN_VARIANT: <classic|free> :: <reason or user choice>   (classic: ISOM cliffs, stock ramps, placecheck; free: other ramps)
-Optional when applicable: SUPERSEDED_DECISION, RUNTIME_TEST (only when the user wants to run a test map and
-report its on-screen results; Brood War cannot log them to a file, so it is never required and never delivery
-evidence), RUNTIME_MANUAL, REVIEWED_WARN, INCLUDED_VARIANT, KNOWN_FAULT, ALTERNATIVE, AI_GATHER, AI_FINISH
+Optional when applicable: SUPERSEDED_DECISION, REVIEWED_WARN, INCLUDED_VARIANT, KNOWN_FAULT, ALTERNATIVE, AI_GATHER, AI_FINISH
 (formats in docs/bw-build-quality.md).
 
 ## Campaign outline
