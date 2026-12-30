@@ -82,6 +82,11 @@ The tools are developed on Linux; the pipeline also runs natively on Windows (WS
 See `DEPENDENCIES.md`. The checkers run with Python packages plus isomtool, the tileset files, edge-tts and ffmpeg.
 Reference maps are not needed: their measurements are bundled in `data/reference_metrics/`.
 
+### Optional visual QA
+For full-resolution images of the actual Brood War terrain, use the optional
+[bwmapimage](https://github.com/msikma/bwmapimage) renderer. See
+[`docs/bw-terrain-render.md`](docs/bw-terrain-render.md) for installation and crops at game screen size.
+
 ## Legal
 - License: MIT, see `LICENSE`.
 - StarCraft and Brood War are trademarks of Blizzard Entertainment. This project is not affiliated with or endorsed by

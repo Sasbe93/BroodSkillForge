@@ -25,6 +25,7 @@ The ten parts of an exportable agent and where they live in this repository:
 | `bw-campaign-design.md` | Campaign rules, rule levels, objectives, rewards, briefing and voice, tech |
 | `bw-map-design.md` | General map design: terrain, resources, bases, doodads, paths |
 | `bw-terrain-setup.md` | isomtool and tileset files |
+| `bw-terrain-render.md` | Full-resolution terrain renders with bwmapimage for visual QA |
 | `bw-mission-rules.md` | Mission rule index |
 | `bw-example-missions.md` | The example missions (structure only) |
 | `bw-ranked-maps.md` | Ranked and melee maps |

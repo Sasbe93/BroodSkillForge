@@ -14,6 +14,7 @@ Classes: **(a)** shipped in this repo or freely installable · **(b)** not shipp
 | ranked checks (thresholds) | Ladder reference maps | (c) | `data/reference_metrics/bw/*.json`; maps only needed to recalibrate (`external/refmaps/bw`) |
 | `tools/bw/features_demo/neutral_scan.py` | Ladder reference maps | (b)/(c) | Result bundled as `neutral_scan.json` |
 | voiced dialogue (`sclib.Map.voice`, briefing and in-mission transmissions) | `edge-tts` (LGPLv3 client of Microsoft's online Edge Read Aloud service; the CLI on PATH or `python -m edge_tts`), `soundfile`, `ffmpeg`/`ffprobe` on PATH, internet access (or offline fallback via `BW_TTS_CMD`) | (a) | `pip install edge-tts soundfile`; see "Voiced dialogue" below (offline fallback & output rights) |
+| visual QA (`tools/bw/render_terrain.py`) | Optional: Node.js and [bwmapimage](https://github.com/msikma/bwmapimage), installed separately into `external/bwmapimage/` | (a)+(b) | Renders actual terrain at 32 pixels per tile; installs classic Blizzard graphics through its `@dada78641/bwmapgfx` dependency. Neither the renderer nor graphics are committed. See `docs/bw-terrain-render.md` |
 | Quality metrics (`tools/bw/quality_metrics.py`) | BW tileset files | (b) | Same tileset files as terrain generation; the reference band is bundled in the tool and `docs/quality-bar.md` |
 
 ## Voiced dialogue (tools/lib/bw/sclib.py)
