@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""build_quality: final-file evidence, variants, current runtime tests, computer AI plans and sound muting.
+"""build_quality: final-file evidence, variants, optional runtime tests, computer AI plans and sound muting.
    python3 tools/bw/check_build_quality.py MAP.scx|MAP.scm [--note PATH] [--required]
    python3 tools/bw/check_build_quality.py --inspect MAP
 Reads the saved map files. The design note declares the records described in docs/bw-build-quality.md.
 Every declaration present is checked. BUILD_QUALITY: required in the design note (or --required) also requires the
-records for new maps. Unrestored Mute Unit Speech is checked on every map. Exit 1 on FAIL."""
+records for new maps. A runtime test map is optional: Brood War triggers cannot write a result log, so its
+PASS/FAIL text can only be read manually in game and is never delivery evidence; a declared one is still
+validated and packed, an undeclared one is not required. Unrestored Mute Unit Speech is checked on every map.
+Exit 1 on FAIL."""
 import hashlib
 import os
 import re
@@ -260,12 +263,10 @@ def check(path, note_text='', required=False):
                 F.append(f'BUILD_EVIDENCE does not match the final file {os.path.basename(path)} '
                          f'(actual SHA-256 {main_hash}); inspect this file again')
 
-    # Runtime test file
+    # Runtime test file (optional: no file log exists in Brood War, results are read manually in game)
     tests = []
     declined = False
     rt = R['RUNTIME_TEST']
-    if required and not rt:
-        F.append('RUNTIME_TEST is missing: every new map needs a separate trigger-based test map')
     for x in rt:
         if len(x) == 2 and x[0].lower() == 'declined':
             declined = True

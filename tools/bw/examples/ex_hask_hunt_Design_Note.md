@@ -30,6 +30,9 @@ SIDE_OBJECTIVE: Reach the overlook at Bone Ridge :: reach :: info
 
 ## Mission type
 MISSION_TYPE: destroy-targets :: time-limit :: 1
+START_POSITION: bottom-left :: the start follows the story entry and approach direction of this example
+MISSION_HOOK: the hunted general escapes on a countdown :: distinct objective shape and layout from the other examples
+DEFEAT_CONDITION: timer :: it matches the pressure and story of this example
 
 ## Target duration
 TARGET_DURATION: 28 :: Easy 23 / Hard 36 :: Storm the Command Post and kill the traitor General Hask=8; Fallback Bunker before his dropship arrives=8; Home Nest must not fall=28; overlook at Bone Ridge=4

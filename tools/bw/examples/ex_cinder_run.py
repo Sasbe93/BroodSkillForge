@@ -121,7 +121,6 @@ SES, IXA, COR = 'Overmind Voice Sessh', 'Brood Queen Ixa', 'Doctor Lenn Corvo'
 def objtext(stage, side=''):
     t = "\x04Objectives:\x01\n- Recover the captive Queen from the holding pens." + (" - done" if stage >= 1 else "")
     if stage >= 1: t += "\n- Bring the Queen back to the Home Nest."
-    t += "\n- The Home Nest must not fall."
     if side: t += "\n\x03Optional:\x01 Infest the wrecked outpost's Command Center with the Queen." + ('' if side == '+' else side)
     return t
 CAST.brief(objtext(0), [

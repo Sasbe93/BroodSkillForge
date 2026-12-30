@@ -51,10 +51,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### BW-EACH-MISSION-LOOKS-NEW: Every mission map looks clearly different from the previous one
 
-- **Rule:** The whole map (terrain layout, tileset, overall look), not only the start layout, is clearly different from the previous mission. Never build a new mission on a reused or near-identical terrain base; the start position varies between missions instead of always sitting at the bottom.
-- **Why:** Two neighbouring missions looked very similar.
-- **Verify:** Manual: compare the previews of neighbouring missions and say how they differ in the design note.
-- **Enforcement:** manual
+- **Rule:** The whole map (terrain layout, tileset, overall look), not only the start layout, is clearly different from the previous mission. Never build a new mission on a reused or near-identical terrain base; the start position varies between missions instead of always sitting at the bottom (GEN-VARY-START-POSITION), and each chapter has a distinct hook, layout idea and objective structure instead of a repeated landmark motif.
+- **Why:** Two neighbouring missions looked very similar, and missions felt monotonous with the same start corner and the same temple-and-pylon motif.
+- **Verify:** Checks: `check_mission_type_variety`. Start sector, hook and temple/pylon motif are compared with the previous mission; the rest is manual: compare the previews of neighbouring missions and say how they differ in the design note.
+- **Enforcement:** partial
 
 ### BW-NO-GENERATOR-LOOK: No multiplayer-style symmetry in campaign maps
 

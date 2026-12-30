@@ -6,6 +6,11 @@ Called by predelivery_check.py (checks 36-40). Every sub-check that crashes is r
 
 36 briefing_present   a campaign mission has a briefing (MBRF) with text or objectives.
                       Exemption: 'NO_BRIEFING_OK: <reason>' in the Design_Note.
+                      briefing_objectives: the briefing objective text (MBRF action 4) never repeats the
+                      game-provided 'Objectives:' heading, stays short (at most 6 lines, 120 characters per
+                      line), enumerates no list of three or more place or hero names in one line (refer to
+                      heroes collectively), and still states how many targets a plural destroy/capture line
+                      means (a digit, a number word, 'all' or 'both') without listing their place names.
 37 voiced_dialogue    a campaign mission has voiced lines (in-mission Transmission with a WAV, briefing Play WAV);
                       every Transmission carries a WAV that exists in the MPQ; briefing lines are voiced; no character
                       line ("Name: text") is shown as plain Display Text. Exemption: 'NO_VOICE_OK: <reason>' in the Design_Note.
@@ -71,6 +76,37 @@ def design_note(path):
 def exemption(note, key):
     m = re.search(key + r'\s*:\s*(.{3,})', note)
     return m.group(1).strip() if m else None
+
+NUMBER_WORDS = {'a', 'an', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+                'eleven', 'twelve', 'both', 'all', 'every', 'each', 'single'}
+
+def briefing_objective_problems(texts):
+    """Problems in briefing objective texts (MBRF action 4), colour/control codes stripped first."""
+    problems = []
+    for raw in texts:
+        text = re.sub(r'[\x00-\x1f]', '\n', raw or '')
+        lines = [l.strip(' -\t') for l in text.split('\n') if l.strip(' -\t')]
+        if len(lines) > 6:
+            problems.append(f'briefing objectives have {len(lines)} lines (>6): one compact line per objective')
+        for line in lines:
+            if re.match(r'(?i)(objectives?|ziele|mission objectives)\s*:', line):
+                problems.append(f"briefing objectives repeat the game-provided heading: {line[:60]!r} - the briefing box already labels it, drop the heading")
+                continue
+            if len(line) > 120:
+                problems.append(f'briefing objective line is {len(line)} characters (>120): {line[:60]!r}... shorten it, details belong in the in-game objectives and pings')
+            segments = [s for s in re.split(r',|\band\b', line) if re.search(r'\b[A-Z][a-z]+\b', s)]
+            if re.search(r'(?i)\b(destroy|kill|eliminate|capture|seize)\b.*\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\s+and\s+(?:the\s+)?[A-Z][a-z]+', line):
+                problems.append(f'briefing objective lists named targets instead of their count and type: {line[:80]!r} - say how many, not their place names')
+            if line.count(',') >= 1 and len(segments) >= 3:
+                problems.append(f'briefing objective enumerates names instead of naming the action and target type: {line[:80]!r} - drop the place/hero name list, keep the count')
+            m = re.search(r'(?i)\b(destroy|kill|eliminate|capture|seize|infest|break)\b\s+(?:the\s+|all\s+|every\s+)?([A-Za-z]+(?:\s+[A-Za-z]+)?)', line)
+            if m:
+                words = [w.lower() for w in re.findall(r"[A-Za-z']+", line)]
+                target = m.group(2).lower().split()[-1]
+                if target.endswith('s') and not target.endswith('ss') and target not in ('heroes',) and \
+                        not any(w in NUMBER_WORDS for w in words) and not re.search(r'\d', line):
+                    problems.append(f'briefing objective does not say how many targets: {line[:80]!r} - state the count (e.g. "Destroy the 3 hatcheries") without listing place names')
+    return problems
 
 RESIDUE = re.compile(r'(\\?u00[01][0-9a-fA-F])|(\\x[01][0-9a-fA-F])|(<[01][0-9A-Fa-f]>)')
 CTRL = re.compile(r'[\x01-\x1f]')
@@ -151,6 +187,10 @@ def run(path):
                        'voiced b_trans lines, b_end (see tools/bw/example_mission.py), or write NO_BRIEFING_OK: <reason> in the Design_Note'); return
         res(bool(text), f'briefing present ({len(BR)} briefing trigger(s), {len(text)} text/objective action(s))'
             + ('' if text else ': the briefing shows no text and no objectives'))
+        obj_texts = [STR.get(struct.unpack_from('<I', x, 4)[0], '') for x in bacts if x[26] == 4]
+        probs = briefing_objective_problems(obj_texts)
+        res(not probs, 'briefing objectives are short, unheaded and counted'
+            + (''.join('\n     - ' + p for p in probs[:6]) if probs else f' ({len(obj_texts)} objective text(s))'))
     def c37():
         if not campaign: R.append('OK   voiced dialogue: not a campaign mission'); return
         ex = exemption(note, 'NO_VOICE_OK')

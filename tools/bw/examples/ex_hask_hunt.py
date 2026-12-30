@@ -136,7 +136,6 @@ LINE_A = "Storm the Command Post and kill the traitor General Hask."
 LINE_B = "Kill the traitor General Hask at the Fallback Bunker before his dropship arrives."
 def objtext(stage, side=''):
     t = "\x04Objectives:\x01\n- " + (LINE_A if stage == 0 else LINE_B) + (" - done" if stage == 2 else "")
-    t += "\n- The Home Nest must not fall."
     if side: t += "\n\x03Optional:\x01 Reach the overlook at Bone Ridge." + ('' if side == '+' else side)
     return t
 CAST.brief(objtext(0), [

@@ -19,7 +19,8 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
 - [ ] Self-review Q15-Q18 answer faction/mechanic logic, survive/lock reasons, the first 60 s after each phase transition, and signalling of non-obvious mechanics.
 - [ ] Every fact I report was read from the exact final saved map; every checker WARN is fixed or reviewed (GEN-VERIFY-EXACT-BUILD).
 - [ ] The test, preview and delivered maps contain no variant with a known fault, and approved versions remain alongside alternatives (GEN-NO-KNOWN-FAULTY-VARIANTS, GEN-ALTERNATIVES-KEEP-APPROVED).
-- [ ] The runtime test map ships with the build and tests only current decisions; sound muted by a trigger is restored (BW-RUNTIME-TESTS-CURRENT-DESIGN, BW-MUTED-SOUND-RESTORED).
+- [ ] No runtime test map is required or presented as evidence; if one ships at the user's request it tests only current decisions and its results are read manually in game. Sound muted by a trigger is restored (BW-RUNTIME-TEST-MAPS-OPTIONAL, BW-MUTED-SOUND-RESTORED).
+- [ ] Briefing objectives carry no repeated heading, no place/hero name lists and a target count (BW-BRIEFING-STANDARD); no defeat condition is true at mission start and every defeat shows its reason (GEN-TIMER-EXPIRY-ACTS).
 
 - [ ] **BLOCKING:** Character speech contains no exact timer durations or unit counts unless the map's own design note declares DIALOGUE_EXACT_OK; dialogue density, race voice and repeated introductions were reviewed (check_dialogue_restraint, check 83).
 - [ ] **BLOCKING:** Every rescuable group joins completely when reached, heroes keep distinct colours, and every signal is distinct, explained and fixed in place (check_rescue_signals, check 84).

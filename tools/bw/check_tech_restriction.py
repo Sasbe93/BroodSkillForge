@@ -22,6 +22,11 @@ FAIL:
   3 early: a top-tier unit or building is available, or more than half of the middle tier
   4 mid: the whole top tier is available (nothing held back)
   5 full: the third field (the reason) is empty
+  6 inverted tech lock: a middle-tier unit/building is locked while top-tier tech of the same race is available
+    (Carriers buildable, Shuttles locked). Tech follows the tier progression by default; a deliberate inversion
+    needs 'TECH_LOCK_OK: <unit or building> :: <concrete mission-design reason>' in the design note AND the lock
+    communicated to the player in the briefing or objectives text (the unit/building named there), so it does
+    not read as a bug.
 WARN: early with weapon/armor upgrades above level 1; mission M1/M2 (file name) declared late or full."""
 import sys,os,re
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -75,6 +80,37 @@ def outline_tech_level(path, chapter_no):
                     return ('mid' if t=='middle' else t, os.path.basename(f))
     return None
 
+def tech_lock_exemptions(notes):
+    """{lowercase unit/building name: reason} from TECH_LOCK_OK lines with a concrete reason"""
+    return {m.group(1).strip().lower():m.group(2).strip()
+            for m in re.finditer(r'TECH_LOCK_OK:\s*([^:\n]+?)\s*::\s*(\S.*)',notes or '')
+            if len(m.group(2).split())>=4}
+def player_texts(M):
+    """briefing and objectives text the player reads (MBRF text/objectives, Set Mission Objectives)"""
+    import struct as _st
+    out=[]
+    for blob,types in ((M.S.get('MBRF',b''),(3,4)),(M.S.get('TRIG',b''),(12,))):
+        for t in range(0,len(blob)-len(blob)%2400,2400):
+            r=blob[t:t+2400]
+            for i in range(64):
+                x=r[320+i*32:352+i*32]
+                if x[26] in types: out.append(M.v.st(_st.unpack_from('<I',x,4)[0]))
+    return re.sub(r'[\x00-\x1f]',' ','\n'.join(out)).lower()
+def inverted_locks(race,units,notes,texts):
+    """middle-tier locks while top-tier tech is open, without a justified, communicated exception"""
+    if not (TOP[race]&units): return []
+    ex=tech_lock_exemptions(notes); out=[]
+    for u in sorted(MID[race]-units):
+        name=MM.uname(u); short=name.replace(race+' ','')
+        reason=ex.get(name.lower()) or ex.get(short.lower())
+        if not reason:
+            out.append(f"inverted tech lock: {name} (middle tier) is locked while top-tier {race} tech is available "
+                       f"({', '.join(MM.uname(t).replace(race+' ','') for t in sorted(TOP[race]&units)[:4])}) - unlock it, "
+                       f"or justify the lock with 'TECH_LOCK_OK: {short} :: <mission-design reason>' and tell the player in the briefing")
+        elif short.lower() not in texts and name.lower() not in texts:
+            out.append(f"inverted tech lock: {name} is locked with a TECH_LOCK_OK reason, but the briefing/objectives never mention {short} - "
+                       "communicate the lock to the player so it does not read as a bug")
+    return out
 def run(path,M=None):
     M=M or MM.Model(path)
     lv=parse_level(M.notes)
@@ -106,6 +142,7 @@ def run(path,M=None):
             F.append(f"TECH_LEVEL mid, but the whole top tier is available ({', '.join(MM.uname(u) for u in top_av)}); hold some of it back")
         if level=='full' and not lv['why']:
             F.append("TECH_LEVEL full needs a reason in its third field (why this mission gives the whole tree)")
+        F+=inverted_locks(race,ms['units'],M.notes,player_texts(M))
         n=mission_no(path, lv)
         if n is not None and n<=2:
             if level in ('late','full'): W.append(f"mission M{n} declares TECH_LEVEL {level}; early chapters normally restrict tech")

@@ -16,7 +16,7 @@ This is the ONLY supported way to hand a map, mission or campaign chapter to a u
   - an exception line (*_OK) in the design note has no concrete reason (all of them are listed in the report),
   - the terrain has black (null) tiles in MTXM or TILE (tools/bw/check_black_tiles.py; repair with
     tools/bw/fix_black_tiles.py; ScmDraft imports are repaired on intake by scximport.load_scx),
-  - the final file, runtime test, variants, AI plan or sound muting fail the build-quality check, or a warning of a new
+  - the final file, a declared runtime test, variants, AI plan or sound muting fail the build-quality check, or a warning of a new
     map has no recorded review (tools/bw/check_build_quality.py, docs/bw-build-quality.md),
   - the opening review fails (tools/bw/opening_review.py: enemies in the start base, rescuables under fire, a quest
     already done with nobody moving); its idle-playthrough timeline is packed as OPENING_REVIEW.txt.
@@ -96,7 +96,7 @@ def run(cmd, env=None):
 
 
 def build_quality(mp, ranked, note, rep, outputs):   # gate:build_quality
-    """Check the saved map, its runtime tests and its declared variants; collect every checker warning."""
+    """Check the saved map, its declared runtime tests (optional) and variants; collect every checker warning."""
     sys.path.insert(0, os.path.join(ROOT, 'tools', 'bw'))
     try:
         import check_build_quality as Q

@@ -27,6 +27,9 @@ SIDE_OBJECTIVE: Reach the survey squad :: rescue :: units
 
 ## Mission type
 MISSION_TYPE: destroy-targets :: none :: 1
+START_POSITION: bottom-left :: Outpost Nine sits at the road's southern end and the brood holds the ridge north of it
+MISSION_HOOK: burn the ridge hatchery feeding the raids :: a single destroy target above a roadside post
+DEFEAT_CONDITION: base-loss :: the post is the only human foothold on the road
 
 ## Start setup
 START_SETUP: build-up :: Outpost Nine is a small roadside post: a Command Center, five SCVs, one Barracks and a single bunker toward the road; the player builds everything else.

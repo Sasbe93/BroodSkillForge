@@ -29,6 +29,9 @@ SIDE_OBJECTIVE: Destroy the Terran listening post :: destroy :: info
 
 ## Mission type
 MISSION_TYPE: escort :: none :: 1
+START_POSITION: bottom-left :: the start follows the story entry and approach direction of this example
+MISSION_HOOK: escort the archivist along the ambushed road :: distinct objective shape and layout from the other examples
+DEFEAT_CONDITION: escortee :: it matches the pressure and story of this example
 
 ## Target duration
 TARGET_DURATION: 18 :: Easy 15 / Hard 23 :: Escort Archivist Telar to the Warp Conduit=8; Archivist Telar must not fall=18; listening post north of the road=4

@@ -222,9 +222,13 @@ class BuildQuality(unittest.TestCase):
         F = Q.check(self.main, self.note + 'ALTERNATIVE: Mission.scx :: Approved.scx\n')[0]
         self.assertTrue(any('identical files' in f for f in F), F)
 
-    def test_missing_runtime_test(self):
+    def test_missing_runtime_test_is_optional(self):
+        # Brood War cannot write a result log: no runtime test map is required or packed by default.
         self.drop('RUNTIME_TEST')
-        self.fails('RUNTIME_TEST is missing')
+        self.assertEqual(self.check(), [])
+        F, info = Q.check(self.main, self.note)
+        self.assertEqual(F, [])
+        self.assertFalse(any('Verification' in p for p in info['files']), info['files'])
 
     def test_declined_runtime_test(self):
         self.drop('RUNTIME_TEST')

@@ -163,9 +163,9 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### GEN-VARY-QUEST-STRUCTURE: Vary objective structure and type
 
-- **Rule:** Do not default to one main quest plus two side quests. Vary per mission: several main objectives, 0-3+ side quests, objectives added or changed mid-mission. Main objectives vary too (hold, escort, rescue, retrieve, stealth, stop a ritual, capture points, assassinate, escape); base destruction only when the story fits. Neighbouring missions use different objective types.
-- **Why:** A campaign repeated "destroy three buildings within a time limit" in two neighbouring missions.
-- **Verify:** Checks: `check_mission_type_variety`, `check_side_objective_variety`. Mission-type variety checks across the campaign folder (BW); manual in WC3.
+- **Rule:** Do not default to one main quest plus two side quests. Vary per mission: several main objectives, 0-3+ side quests, objectives added or changed mid-mission. Main objectives vary too (hold, escort, rescue, retrieve, stealth, stop a ritual, capture points, assassinate, escape); base destruction only when the story fits. Neighbouring missions use different objective types. Each chapter declares `MISSION_HOOK: <what makes this mission distinct> :: <how it differs from the previous chapters>`; the same landmark/objective motif (for example a temple with a neutral pylon) is not reused in neighbouring missions without `MOTIF_REPEAT_OK: <reason>`. Layout, objectives and set pieces must not feel interchangeable between chapters.
+- **Why:** A campaign repeated "destroy three buildings within a time limit" in two neighbouring missions, and missions felt monotonous: always a bottom start, always the same temple-and-pylon motif.
+- **Verify:** Checks: `check_mission_type_variety`, `check_side_objective_variety`. Mission-type, hook and motif variety checks across the campaign folder (BW); manual in WC3.
 - **Enforcement:** partial
 
 ### GEN-NO-ATTACK-WARNINGS: No attack warnings by default
@@ -205,9 +205,9 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### GEN-TIMER-EXPIRY-ACTS: A timer that runs out does what it announced
 
-- **Rule:** Every visible timer's expiry triggers its announced effect promptly and noticeably. Every loss countdown has a visible timer window with the remaining time. Test timer expiry before delivery.
-- **Why:** A timer reached zero and nothing happened; a loss condition ran without any visible countdown.
-- **Verify:** Checks: `predelivery:12`. Countdown checks.
+- **Rule:** Every visible timer's expiry triggers its announced effect promptly and noticeably. Every loss countdown has a visible timer window with the remaining time. Test timer expiry before delivery. A defeat trigger must never be true at mission start: initialise a countdown (or any defeat-relevant value) in the very first trigger, before dialogue waits, or guard the defeat with a switch set once the value is initialised; the countdown otherwise sits at its initial 0 and the defeat fires during the opening. Every defeat shows its reason first and waits long enough to read it before the defeat screen.
+- **Why:** A timer reached zero and nothing happened; a loss condition ran without any visible countdown; and a mission was lost after about 24 seconds with no reason shown, because the countdown was only set at the end of the opening dialogue.
+- **Verify:** Checks: `predelivery:12`, `check_base_defeat`. Countdown and defeat-guard/reason checks.
 - **Enforcement:** automated
 
 ### GEN-CHOICE-BEACON-COLORS: Choice beacons use distinct colours
@@ -268,10 +268,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### GEN-VARY-START-POSITION: Vary the player start position between missions
 
-- **Rule:** The player does not always start at the bottom of the map; vary start positions across a campaign.
-- **Why:** Every mission started bottom-left.
-- **Verify:** Manual, compare with previous missions.
-- **Enforcement:** manual
+- **Rule:** The player does not always start at the bottom of the map. Choose the start position from the mission design (approach direction, enemy placement, expansion layout, story entry point): top-left, top-centre, top-right, middle and clock positions such as 11, 1 or 2 o'clock are all valid. Declare `START_POSITION: <sector or clock position> :: <design reason>` in the design note, and place enemy bases, expansions and objectives relative to the chosen start, never copied from a bottom-start template. Repeating the previous mission's sector needs `START_POSITION_REPEAT_OK: <reason>`.
+- **Why:** Every mission started bottom-left, which made a campaign predictable and wasted layout possibilities.
+- **Verify:** Checks: `check_mission_type_variety`. The measured sector of the human start location must match the declaration and differ from the previous mission; placement relative to the start is judged in the self-review.
+- **Enforcement:** partial
 
 ### GEN-MAP-LOOKS-DIFFERENT: Each mission looks clearly different from the previous one
 

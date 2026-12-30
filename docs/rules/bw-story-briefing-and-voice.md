@@ -9,9 +9,9 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### BW-BRIEFING-STANDARD: Briefings follow the Blizzard standard
 
-- **Rule:** Objectives are shown at briefing start. Gaps between speakers are about 0.5-1 s, never 5-10 s. A speaking portrait talks for the whole line; speakers who join later appear only from then. Terminology is StarCraft, never Warcraft. Text uses high-contrast colour codes only. The "End of Briefing." line is centred.
-- **Why:** Briefings had 10 s gaps, dark unreadable speaker names, a Warcraft term and a left-aligned end line.
-- **Verify:** Checks: `predelivery:8`, `check_story_delivery`. Dialogue-gap and text-contrast checks; play the briefing.
+- **Rule:** Objectives are shown at briefing start. Gaps between speakers are about 0.5-1 s, never 5-10 s. A speaking portrait talks for the whole line; speakers who join later appear only from then. Terminology is StarCraft, never Warcraft. Text uses high-contrast colour codes only. The "End of Briefing." line is centred. The briefing objective text never repeats an "Objectives:" heading (the game already labels the box, in the player's language), stays short with one compact line per objective naming the action and the target type, enumerates no place-name or hero-name lists (named characters are referred to collectively, for example "the heroes must survive", unless one specific character is the point), and still states how many targets there are: counts belong in the objective text, place-name lists do not. Exact details belong in the in-game objective display and pings.
+- **Why:** Briefings had 10 s gaps, dark unreadable speaker names, a Warcraft term and a left-aligned end line; another briefing repeated the heading inside the objective box and listed every target place and surviving hero by name in one dense, overflowing block.
+- **Verify:** Checks: `predelivery:8`, `check_story_delivery`. Dialogue-gap, text-contrast and briefing-objective checks (heading, line count/length, name enumerations, missing target counts); play the briefing.
 - **Enforcement:** partial
 
 ### BW-DIALOGUE-RESTRAINED-AND-IN-CHARACTER: Dialogue is restrained, advances the story and fits the race

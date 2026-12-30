@@ -8,13 +8,14 @@ Required for every new map; see docs/bw-build-quality.md. Keep BUILD_QUALITY: re
 BUILD_QUALITY: required
 BUILD_EVIDENCE: <file name> :: <SHA-256 of the inspected final map>
 CURRENT_DECISION: <id> :: <current design decision>
-RUNTIME_TEST: <relative path to the separate test map>
 AI_PLAN: repeated :: <how the computer keeps sending attack waves>
 AI_PLAN: finish :: <how the computer finishes a weakened opponent>
 AI_PLAN: gather :: <when gathered groups leave their gather point>
 TERRAIN_VARIANT: <classic|free> :: <reason or user choice>   (classic: ISOM cliffs, stock ramps, placecheck; free: other ramps)
-Optional when applicable: SUPERSEDED_DECISION, RUNTIME_MANUAL, REVIEWED_WARN, INCLUDED_VARIANT, KNOWN_FAULT,
-ALTERNATIVE, AI_GATHER, AI_FINISH (formats in docs/bw-build-quality.md).
+Optional when applicable: SUPERSEDED_DECISION, RUNTIME_TEST (only when the user wants to run a test map and
+report its on-screen results; Brood War cannot log them to a file, so it is never required and never delivery
+evidence), RUNTIME_MANUAL, REVIEWED_WARN, INCLUDED_VARIANT, KNOWN_FAULT, ALTERNATIVE, AI_GATHER, AI_FINISH
+(formats in docs/bw-build-quality.md).
 
 ## Campaign outline
 Chapter list of the campaign this mission belongs to (a stand-alone mission still gets a short outline first).
@@ -44,6 +45,13 @@ What the player mainly does, the pressure, and how many targets. Neighbouring mi
 pressure as one of the previous 2 missions, nor the same type and target count (exception only with a reason):
 MISSION_TYPE: <destroy-targets|conquest|escort|hold|rescue|hero|reach|capture> :: <time-limit|waves|hold-timer|none> :: <target count>
 MISSION_TYPE_REPEAT_OK: <reason>               (only when a repeat is deliberate)
+START_POSITION: <top-left|top-centre|top-right|middle-left|centre|middle-right|bottom-left|bottom-centre|bottom-right|11 o'clock|1 o'clock|2 o'clock> :: <design reason: approach direction, enemy placement, story entry>
+MISSION_HOOK: <what makes this mission distinct> :: <how it differs from the previous chapters>
+DEFEAT_CONDITION: <base-loss|all-buildings|hero-survival|escortee|specific-structure|timer|none|other> :: <why it fits this mission>
+(Start sector, hook/landmark motif and defeat type differ from the previous mission, or justify the repeat with
+START_POSITION_REPEAT_OK / MOTIF_REPEAT_OK / DEFEAT_REPEAT_OK. Enemy bases and objectives sit relative to the
+chosen start, not copied from a bottom-start template. Self-evident defeat conditions are not written as
+objectives.)
 
 ## Start setup
 What the player owns at mission start follows the story and differs from the previous missions. Default: a small
@@ -128,6 +136,8 @@ PRESSURE_TAIL_OK: <reason>      (only when a quiet ending is the design)
 
 ## Tech level
 TECH_LEVEL: <early|mid|late|full> :: <chapter, e.g. M2 of 8, or stand-alone> :: <what the player gets and why>
+TECH_LOCK_OK: <unit or building> :: <reason>   (only for a lower-tier lock while higher-tier tech is open; the
+lock must also be told to the player in the briefing)
 
 ## Escort route (only for escort missions)
 ESCORT_ROUTE: <escortee> :: <length in tiles and minutes> :: <threats with locations> :: <what the player must do>
@@ -136,7 +146,9 @@ travel, through dangerous ground, an escortee that cannot survive alone, every t
 breaking an enemy base.)
 
 ## Briefing and voice
-- Briefing: who speaks (portraits), what the objectives screen shows.
+- Briefing: who speaks (portraits), what the objectives screen shows. Briefing objectives: no repeated
+  "Objectives:" heading, one short line per objective, target counts stated, no place-name or hero-name lists
+  (heroes collectively).
 - Voiced lines: every story line voiced (edge-tts with delivery notes, docs/bw-campaign-design.md "Briefing and voiced
   dialogue", docs/voice-delivery-markup.md); status lines only as text. Exemptions need a reason: NO_BRIEFING_OK: / NO_VOICE_OK:
 - Voice per character: engine voice, pitch/rate, filter, delivery profile.

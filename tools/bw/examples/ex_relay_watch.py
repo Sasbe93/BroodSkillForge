@@ -123,7 +123,6 @@ CAL, VAR, ASH = 'Major Ines Calder', 'Technician Obi Varga', 'Templar Ashai'
 def objtext(stage, side=''):
     t = "\x04Objectives:\x01\n- Capture all three relay stations." + (" - done" if stage >= 1 else "")
     t += "\n- Hold out at all three relays until the uplink completes (20 minutes)." + (" - done" if stage >= 2 else "")
-    t += "\n- The Command Center must stand."
     if side: t += "\n\x03Optional:\x01 Find the stranded Goliath crew in the Western Canyon." + ('' if side == '+' else side)
     return t
 CAST.brief(objtext(0), [

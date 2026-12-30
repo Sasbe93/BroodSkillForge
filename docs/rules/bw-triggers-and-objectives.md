@@ -58,23 +58,30 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### BW-ALLIES-SHARE-VISION: Allies share vision both ways
 
-- **Rule:** Every player allied with a human shares vision both ways.
-- **Why:** An ally fought in permanent darkness on the minimap.
-- **Verify:** Checks: `check_ally_vision`, `predelivery:35`. Ally-vision check.
+- **Rule:** Every player allied with a human shares vision both ways, and allied computer players of the same faction share vision with each other by default: allies fighting for the same side see what their allies see. Not sharing vision needs a concrete mission-design reason in the design note (`ALLY_NO_VISION_OK: P<n> :: <reason>`, or the pair form `ALLY_NO_VISION_OK: P<a>-P<b> :: <reason>` for one computer pair).
+- **Why:** An ally fought in permanent darkness on the minimap, and allied enemy players did not share vision with each other.
+- **Verify:** Checks: `check_ally_vision`, `predelivery:35`. Ally-vision check over human and computer pairs, force flags and alliance triggers.
 - **Enforcement:** automated
 
 ### BW-TECH-BY-MISSION: Tech follows Blizzard campaign tiers
 
-- **Rule:** Each mission unlocks a fitting tech tier with matching upgrades. Units that need research (Lurkers need Burrow) are only available with that research. Weapon and armour upgrades of a race go to the same maximum level; an upgrade is only researchable if the player can field units that benefit. Keep a tech tree the user set himself exactly as set.
-- **Why:** A Forge offered ground weapons but not ground armour; air weapon upgrades existed without air units.
-- **Verify:** Checks: `predelivery:7`, `predelivery:24`, `check_tech_restriction`, `predelivery:31`. Tech, core-ability, tech-restriction and progression checks.
+- **Rule:** Each mission unlocks a fitting tech tier with matching upgrades. Units that need research (Lurkers need Burrow) are only available with that research. Weapon and armour upgrades of a race go to the same maximum level; an upgrade is only researchable if the player can field units that benefit. Keep a tech tree the user set himself exactly as set. Tech availability follows the normal tier progression by default: if high-tier units are available, lower-tier units of the same tree are available too. Locking a lower-tier unit while higher-tier units are open (Carriers buildable, Shuttles locked) needs a concrete mission-design justification recorded in the design note (`TECH_LOCK_OK: <unit> :: <reason>`) and communicated to the player in the briefing, so it does not read as a bug.
+- **Why:** A Forge offered ground weapons but not ground armour; air weapon upgrades existed without air units; and a late-tech mission allowed Carriers but locked the tier-2 Shuttle with no explanation.
+- **Verify:** Checks: `predelivery:7`, `predelivery:24`, `check_tech_restriction`, `predelivery:31`. Tech, core-ability, tech-restriction (including inverted locks), and progression checks.
 - **Enforcement:** automated
 
 ### BW-BASE-LOSS-DEFEAT: Base missions can be lost
 
-- **Rule:** A base mission has a defeat when the base is lost (armed once the first building exists).
-- **Why:** A mission could not be lost after the base died.
-- **Verify:** Checks: `check_base_defeat`. Base-defeat check.
+- **Rule:** A base mission has a defeat when the base is lost (armed once the first building exists), unless the design note says why not (`NO_BASE_DEFEAT: <reason>`). No defeat condition is ever true at mission start (see GEN-TIMER-EXPIRY-ACTS), and every defeat shows its reason before the defeat screen.
+- **Why:** A mission could not be lost after the base died; another was lost during the opening with no reason shown.
+- **Verify:** Checks: `check_base_defeat`. Base-defeat, countdown-guard and defeat-reason checks.
+- **Enforcement:** automated
+
+### BW-DEFEAT-CONDITIONS-FIT-AND-VARY: Defeat conditions fit the mission and vary
+
+- **Rule:** Vary defeat conditions per campaign and mission design instead of defaulting to "the main building must stand": all buildings must survive, only the heroes, a specific structure, a timer, an escortee, or none. Declare `DEFEAT_CONDITION: <type> :: <why it fits>` in the design note; repeating the previous mission's type needs `DEFEAT_REPEAT_OK: <reason>`. Do not list self-evident conditions as objectives; state only what the player would not assume (a hero who must survive is stated, the main building standing is not, unless that building is the declared specific-structure defeat).
+- **Why:** Defeat conditions were formulaic, with a main building that had to survive in mission after mission, written out as an objective although it was obvious.
+- **Verify:** Checks: `check_mission_type_variety`, `check_base_defeat`. Declared type against the defeat triggers, repetition against the previous mission, and self-evident objective lines.
 - **Enforcement:** automated
 
 ### BW-MORPHING-TARGETS: Destroy targets survive morphs
@@ -185,11 +192,11 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Neutral building HP promise (#12):** stock HP on objective, capture, or decorative neutral buildings is a promise to the player. Either make them invincible (with an in-game reason the player hears) or handle their destruction in triggers (objective failed/removed, reward lost, dialogue) and verify the building still stands in capture/presence triggers (`NEUTRAL_HP_OK: <unit or all> :: <reason>`).
 - **Unused research & escort residual floor (#13):** every researchable upgrade or tech for a producing human player must benefit a unit the player owns, can build, or receives via trigger — locking a unit locks its upgrades (`UNUSED_RESEARCH_OK: <name> :: <reason>`). Escort missions need at least one enemy spawn threat independent of destructible pre-placed enemy buildings so pre-clearing ambush sources yields an easier phase, never an empty one (`ESCORT_FLOOR_OK: <reason>`).
 
-### BW-RUNTIME-TESTS-CURRENT-DESIGN: Every map build ships a trigger-based test of the current design
+### BW-RUNTIME-TEST-MAPS-OPTIONAL: Runtime test maps are optional and never delivery evidence
 
-- **Rule:** Every map build ships a separate trigger-based test mission that displays PASS or FAIL for each current design decision through text or a leaderboard. The tests assert the current design decisions, never a superseded state. Document what standard Brood War triggers cannot measure as manual tests, and state honestly whether the test was run in game.
-- **Why:** A test mission that repeats an outdated decision reports PASS while the map contradicts the current design.
-- **Verify:** Checks: `check_build_quality`. The test map must be bound to the final main map and cover every CURRENT_DECISION; superseded tests fail. See docs/bw-build-quality.md for engine limits.
+- **Rule:** A separate trigger-based runtime test map is optional, never required in a delivery ZIP and never presented as runtime evidence: a Brood War map cannot write its PASS/FAIL results to a log file, so they only appear as on-screen text that a human must read and transcribe. Ship one only when the user explicitly wants to run and report it, and state plainly that its results must be read manually in game. The builder's evidence is the static checks on the final file and the trigger simulation. If a test map is shipped, it asserts the current design decisions, never a superseded state, and what standard triggers cannot measure is documented as manual.
+- **Why:** A mandatory test map in every ZIP produced no collectable result, shifted the reading work onto the player, and gave a false impression that runtime behaviour was verified.
+- **Verify:** Checks: `check_build_quality`. No RUNTIME_TEST record is required; a declared one is still validated (bound to the final map, covering every CURRENT_DECISION, superseded tests fail) and packed. See docs/bw-build-quality.md for engine limits.
 - **Enforcement:** partial
 
 ### BW-TRANSFERS-GIVE-ONLY-INTENDED-REWARDS: Transfers hand over only what the design note promises

@@ -31,8 +31,10 @@ that a human playtester rejected.
 
 ## Proof and checks
 - **C1 Static checks are not proof.** A check that reads the map is a prediction. State the proof level honestly
-  for every claim: static, simulated, or seen in the game. Build runtime tests (trigger simulation with `tools/bw/trigsim.py`, the real ScmDraft open test) where possible, and say what
-  was not tested in-game.
+  for every claim: static, simulated, or seen in the game. Use the checks whose results reach the builder
+  (static checks on the final file, trigger simulation with `tools/bw/trigsim.py`, the real ScmDraft open test);
+  a runtime test map cannot log its results to a file, so it is optional and never evidence. Say what was not
+  tested in-game.
 - **C2 Tests must prove what the player can do** (clicks, real orders), not script selection; otherwise mark WATCH
   with a manual instruction.
 - **C3 Test setups must not change what is measured.** A test map or simulation keeps every property the measured
@@ -191,3 +193,16 @@ that a human playtester rejected.
 
 ## Design coherence lesson
 Technical checks can pass while a mission still feels incoherent: stacked resources or buildings, enemy air or cloaked units with no reachable counter, unexplained invulnerable targets, long silent waits after objective completion, and unexamined choices or non-obvious mechanics. Checks 77-79 (`check_colocated`, `check_enemy_answers`, `check_gates_and_pauses`), design brief lines (`SYSTEM_VALUE`, `RESCUE_BUDGET`, `CHOICE_INTEGRITY`, `MAIN_BASE_RESERVE`), and self-review Q15-Q18 enforce these before delivery.
+
+## Campaign variety and defeat lessons
+- **A defeat condition must never be true at mission start.** A countdown sits at 0 until it is set; setting it
+  at the end of the opening dialogue made an unguarded countdown-zero defeat fire during the opening, with the
+  reason swallowed by the transmission. Initialise in the first trigger or guard with a switch, and show the
+  reason with a reading wait before Defeat (check 66).
+- **Monotony is a defect, not a style.** Always starting bottom-left, repeating the same landmark motif and the
+  same main-building defeat made chapters interchangeable. Declare START_POSITION, MISSION_HOOK and
+  DEFEAT_CONDITION and vary all three (check 47); obvious conditions are not written as objectives.
+- **Briefing objectives are not a specification.** The game already labels the objective box; a repeated
+  heading plus place-name and hero-name lists overflow it. State the action, the target type and the count.
+- **Allies share vision, including allied enemies**, and **tech locks follow the tier order**: locking a
+  lower-tier unit while higher-tier tech is open reads as a bug unless justified and briefed (checks 35, 54).

@@ -633,7 +633,10 @@ class Map:
     def ally(s,p,status): return s.act(57,player=p,unit=status,flags=0x04)  # 0 enemy 1 ally 2 allied victory; save() adds the shared-vision script (_ally_vision)
     # briefing actions
     def b_portrait(s,unit,slot): return s.act(5,unit=unit,player=slot,flags=0x14)
-    def b_obj(s,t): return s.act(4,s=s.S(check_colours(t,True)),flags=0x04)
+    def b_obj(s,t):
+        # the briefing objective box already carries the game's own heading: never repeat 'Objectives:'
+        t=re.sub(r'^(?:[\x01-\x1f]*)(?:Objectives?|Ziele|Mission Objectives)\s*:\s*(?:[\x01-\x1f]*\n)?','',t,flags=re.I)
+        return s.act(4,s=s.S(check_colours(t,True)),flags=0x04)
     def b_trans(s,t,slot,snd,gap=None,scheme=False):
         """one briefing line: portrait talks + wav + text, then a single Wait(ms+pause) is added by B().
         gap = pause BEFORE this line (0 = interruption; >1000 only with scheme=True). Returns a list: use acts+=..."""

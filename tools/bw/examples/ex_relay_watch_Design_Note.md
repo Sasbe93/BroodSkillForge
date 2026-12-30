@@ -30,6 +30,9 @@ REWARD_WHY: Capture all three relay stations :: each relay's Missile Turret join
 
 ## Mission type
 MISSION_TYPE: hold :: time-limit :: 3
+START_POSITION: middle-left :: the start follows the story entry and approach direction of this example
+MISSION_HOOK: capture and hold three relay stations against the clock :: distinct objective shape and layout from the other examples
+DEFEAT_CONDITION: timer :: it matches the pressure and story of this example
 
 ## Target duration
 TARGET_DURATION: 21 :: Easy 21 / Hard 21 (the countdown is fixed; difficulty changes wave size) :: Capture all three relay stations=10; Hold out at all three relays until the uplink completes=20; Command Center must stand=20; find stranded Goliath crew western canyon=3

@@ -35,6 +35,9 @@ REWARD_WHY: Keep the colony's Academy standing :: four medics and four marines j
 
 ## Mission type
 MISSION_TYPE: reach :: none :: 1
+START_POSITION: bottom-left :: the start follows the story entry and approach direction of this example
+MISSION_HOOK: a strike team earns a colony through a pact :: distinct objective shape and layout from the other examples
+DEFEAT_CONDITION: hero-survival :: it matches the pressure and story of this example
 
 ## Target duration
 TARGET_DURATION: 30 :: Easy 25 / Hard 38 :: Reach Fort Wren with the strike team=4; Destroy the West Nest and the East Nest=6; Brood Hive in the north-east=8; Marshal Quill must not fall=24; strike team must not be wiped out=4; Keep colony's Academy standing until both nests fall=8

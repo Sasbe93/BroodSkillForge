@@ -28,6 +28,9 @@ SIDE_OBJECTIVE: Find the shrine keepers :: rescue :: units
 
 ## Mission type
 MISSION_TYPE: reach :: none :: 0
+START_POSITION: bottom-left :: the start follows the story entry and approach direction of this example
+MISSION_HOOK: a hero squad crosses the reef shrine to shrine :: distinct objective shape and layout from the other examples
+DEFEAT_CONDITION: hero-survival :: it matches the pressure and story of this example
 
 ## Target duration
 TARGET_DURATION: 12 :: Easy 10 / Hard 15 :: Crystal Shrine=5; Waygate with Praetor Aunvar=4; find shrine keepers southern ruins=3; Aunvar must not fall=12

@@ -1,4 +1,4 @@
-# Build verification, runtime tests, computer AI and sound muting
+# Build verification, optional runtime tests, computer AI and sound muting
 
 These standards apply to new StarCraft: Brood War maps. Copy the records from templates/Design_Note_template.md into
 the design note. tools/deliver.py runs tools/bw/check_build_quality.py for missions and ranked maps. With
@@ -32,10 +32,18 @@ Read the values you report from this saved file, not from the build script or an
 - ALTERNATIVE: <new id or file> :: <approved id or file> records a requested alternative. Both must be included or
   both map files must exist. Separate alternative map files are packed into the delivery ZIP.
 
-## Runtime test maps
+## Runtime test maps (optional)
 
-Every new build ships with a separate trigger-based test map that uses the same units, unit settings, technology and
-trigger logic as the delivered map. Keep test messages out of the played mission.
+A runtime test map is optional and is never required in a delivery ZIP, and never presented as runtime evidence.
+A Brood War map cannot write its PASS/FAIL results to a log file for the builder to read; the results only appear
+as on-screen text while the test map runs, so a human has to start it, watch every message and transcribe or
+screenshot them back. That is only worth shipping when the user explicitly wants to run and report it. The
+builder's evidence is what can actually be evaluated without manual transcription: the static checks on the
+final file and the trigger simulation. Report honestly what was not tested in game instead.
+
+If a test map is built at the user's request, it uses the same units, unit settings, technology and trigger
+logic as the delivered map, and its results must be read manually in game. Keep test messages out of the played
+mission.
 
 1. Save the final main map first.
 2. Build the test map and add tests with tools/bw/runtime_test.py.
@@ -59,10 +67,10 @@ shown. Add the test map's own switch logic first, and do not reuse the switches 
 - CURRENT_DECISION: <id> :: <current decision> for every objective, mechanic and changed unit that the build must satisfy.
 - SUPERSEDED_DECISION: <old id> :: <why it changed> when the design changes. Give the new decision a new id and remove
   or rewrite the old test.
-- RUNTIME_TEST: <relative test map>. Several lines are allowed. The delivery ZIP includes these maps.
+- RUNTIME_TEST: <relative test map> (optional). Several lines are allowed; declared maps are validated and the
+  delivery ZIP includes them. No line at all is the normal case and needs no justification.
 - RUNTIME_MANUAL: <id> :: <instructions and reason> only when standard triggers cannot measure that decision.
-- RUNTIME_TEST: declined :: <reason> only when the user declined testing or disabled auto-test maps during setup.
-  Report the map as untested in game.
+- RUNTIME_TEST: declined :: <reason> is still accepted for older design notes; it is never required.
 
 Hand-written tests use Display Text or a Leaderboard label of the form PASS [id]: description and
 FAIL [id]: description. The FAIL trigger needs an Elapsed Time or Countdown Timer condition.

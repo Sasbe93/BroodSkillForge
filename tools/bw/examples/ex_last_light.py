@@ -119,7 +119,7 @@ CAST = K.Cast(m, 'll', {
         profile='garrison lieutenant; clipped, fast, confident; jokes only when things are bad'),
 })
 KELL, ODU = 'Overseer Bram Kell', 'Lieutenant Mara Oduya'
-OBJ = "\x04Objectives:\x01\n- Survive until the evacuation fleet arrives (15 minutes).\n- The Command Center must stand."
+OBJ = "\x04Objectives:\x01\n- Survive until the evacuation fleet arrives (15 minutes)."
 CAST.brief(OBJ, [
     (KELL, "[emotion: grim; pace: slow] Kessel Station, this is Kell. (0.3) The fleet is *fifteen* minutes out."),
     (ODU, "[emotion: clipped] The brood knows it, Overseer. (beat) North valley, east pass, and they have been tunnelling under the sand."),

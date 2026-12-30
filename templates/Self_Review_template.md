@@ -19,7 +19,9 @@ Lines starting with '>' are hints and are ignored. Write "none" only with the re
 > for every objective: the fastest way with EVERY ability of the player's units and buildings; can the guards be walked around? give the detour length in tiles next to the direct path (tools/bw/check_objective_paths.py lists the bypassable packs)
 
 ## Q3 After victory and after defeat
-> what is still scheduled when the mission is won or lost: waves, dialogue, timers, triggers
+> what is still scheduled when the mission is won or lost: waves, dialogue, timers, triggers; the defeat
+> condition type and how it differs from the previous chapter, that no defeat can fire at mission start, and
+> the exact reason text the player reads before the defeat screen
 
 ## Q4 What differs between the difficulties
 > Brood War custom maps have no engine difficulty: name the trigger mechanism that makes one (switch, choice at the start) and what concretely changes (wave sizes, timers, units, resources), or say honestly that the map has one difficulty; no spawn of 0 units; the hardest setting is winnable
@@ -58,7 +60,10 @@ Lines starting with '>' are hints and are ignored. Write "none" only with the re
 > why the faction does what the mechanics demand, and the exact in-game line, objective text or scene where the player learns it
 
 ## Q16 Why targets survive, lock, or end the mission
-> why key structures must survive, why any target is invulnerable or locked, and the exact in-game place where the player learns each
+> why key structures must survive, why any target is invulnerable or locked (including a lower-tier lock while
+> higher-tier tech is open), and the exact in-game place where the player learns each; also the start sector,
+> mission hook and landmark motif compared with the previous chapter, flagging any repeated start corner,
+> motif or defeat condition
 
 ## Q17 First 60 seconds after each phase transition
 > for every phase transition or completed objective set: what the player sees and hears in the next 60 s (dialogue, timer window, objective update, camera, spawn or ending), proving there is no silent dead pause

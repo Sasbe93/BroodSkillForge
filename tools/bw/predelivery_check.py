@@ -10,7 +10,9 @@ Parses the FINAL .scx (not the build script) and exits 1 on any FAIL. Checks:
  6 every unit ID (placed and trigger-created) is a real BW unit (data/bw/bw_unit_ids.json)
  7 tech tree (check_tech.check_sections)
  8 dialogue: silence between two spoken lines <= 1 s (briefing + in-mission, incl. trigger-pass latency)
-36-41 story delivery and campaign map shape (check_story_delivery.py): briefing present (NO_BRIEFING_OK), voiced dialogue
+36-41 story delivery and campaign map shape (check_story_delivery.py): briefing present (NO_BRIEFING_OK) with short,
+   unheaded, counted briefing objectives (no repeated 'Objectives:' heading, no place/hero name lists, target
+   counts stated), voiced dialogue
    and no character lines as plain text (NO_VOICE_OK), no escaped colour-code residue (u0003, \\x03, <03>),
    check_map_design_bw.py and the cliff-shape rule (bw_cliff_outlines) for campaign maps too, and every objective reward
    (resources added, units given/created after an event) has a REWARD_WHY line with an in-world source.
@@ -49,7 +51,8 @@ Robustness: a crashing sub-check is a FAIL with its error and the remaining chec
 34 scmdraft_open: the map opens in ScmDraft 2 -- dd2_named_doodads: every DD2 doodad is a named tileset doodad (an unnamed cv5 slot aborts
    the whole load); plus a real ScmDraft 2 run under wine when the harness is installed (check_scmdraft_open.py,
    scmdraft_harness/README.md). SCMDRAFT_REAL=0 skips only the real run.
-35 ally_shared_vision: every player allied with a human shares vision both ways (FORC shared-vision flag, or Run AI
+35 ally_shared_vision: every player allied with a human, and every allied computer pair, shares vision both ways
+   (FORC shared-vision flag, or Run AI
    Script 'Turn ON Shared Vision for Player N' in the same trigger as Set Alliance Status, owner = receiver); vision
    off again when the alliance ends. Vision must start exactly when the alliance starts: every 'Turn ON Shared Vision'
    sits in a trigger that sets that alliance; if an alliance changes mid-mission, the design note says when it begins
@@ -74,7 +77,10 @@ Robustness: a crashing sub-check is a FAIL with its error and the remaining chec
 47 mission_type_variety (check_mission_type_variety.py): design note 'MISSION_TYPE: <objective type> :: <pressure> ::
    <target count>' matches the triggers (objectives text, countdown, escort) and differs from the previous 2 missions
    (not the same type + pressure, not the same type + target count) unless 'MISSION_TYPE_REPEAT_OK: <reason>';
-   WARN for neighbouring chapters with the same pattern in the campaign-outline table
+   WARN for neighbouring chapters with the same pattern in the campaign-outline table; campaign_variety: declared
+   START_POSITION (measured sector/clock), MISSION_HOOK and DEFEAT_CONDITION differ from the previous mission
+   (no repeated sector, temple+neutral-pylon motif, hook text or defeat type without a reasoned *_REPEAT_OK),
+   and no self-evident main-building line written as an objective
 48 computer_ai_started + ai_workers_mining (check_computer_ai.py): every computer player with a pre-placed base has a
    start location, runs its town AI from mission start (Always) in its own trigger, at a location centred on its town
    hall (Blizzard: 4x3 'Main Town' location on the hall; Area Town scripts for second bases), so its workers mine from
@@ -107,7 +113,8 @@ Robustness: a crashing sub-check is a FAIL with its error and the remaining chec
    chains, plus its attacking town AI). Exemption 'PRESSURE_SINGLE_OK: <reason>'
 54 tech_restriction (check_tech_restriction.py, data/bw/tech/bw_tech_tiers.json): design note 'TECH_LEVEL:
    <early|mid|late|full> :: <chapter> :: <what and why>'; FAIL when nothing is restricted and the level is not full,
-   early with top-tier or most middle-tier tech, mid with the whole top tier (generator: missionkit.tech_level)
+   early with top-tier or most middle-tier tech, mid with the whole top tier, or an inverted tech lock (middle
+   tier locked while top tier is open, without TECH_LOCK_OK plus a briefing mention) (generator: missionkit.tech_level)
    (check 48 also FAILs a Run AI Script id that Brood War does not have: ai_script_valid, data/bw/aiscripts.json;
    check 52 also covers destroy objectives against the player's flyers; check 24 covers rescued/given units)
 55-57 opening review (opening_review.py): enemy_near_start (no armed enemy within 8 tiles of the start base at
@@ -132,7 +139,9 @@ review ('Brine Errand'); thresholds are uncalibrated guesses, see docs/bw-missio
 63 doodad_variety (check_doodad_variety.py): region_sameness, region_dominant, wreckage_reason (WRECKAGE_WHY)
 64 points_of_interest (check_points_of_interest.py): empty_regions, empty_plateaus (EMPTY_AREA_OK)
 65 speaker_fit (check_speaker_fit.py): portrait unit, unit voice, TTS voice and the character's Gender/Unit agree
-66 base_defeat (check_base_defeat.py): base missions have a base-loss defeat or NO_BASE_DEFEAT, never a defeat at t=0
+66 base_defeat (check_base_defeat.py): base missions have a base-loss defeat or NO_BASE_DEFEAT, never a defeat at t=0;
+   countdown_defeat_guard (no unguarded countdown-zero or unit-absence defeat true before its value is
+   initialised) and defeat_reason_visible (reason shown with a reading wait before every Defeat)
 67 base_copy (check_base_copy.py): enemy bases are not copied from examples or earlier outputs (BASE_COPY_OK)
 68 review_claims (check_review_claims.py): the self-review's claims match the check data (pressure, difficulty, guards)
    (plus Q14 reward weight vs effort)

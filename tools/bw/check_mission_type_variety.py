@@ -17,7 +17,18 @@ Rules:
     and target count; exemption 'MISSION_TYPE_REPEAT_OK: <reason>' in the design note
 Previous missions use their own MISSION_TYPE line when they have one, otherwise what their triggers show.
 Outline lint (--outline, also run on the map's design note): in the campaign-outline table (a column named Goal,
-Objective or Pattern), neighbouring chapters with the same type and pressure, or the same type and count = WARN."""
+Objective or Pattern), neighbouring chapters with the same type and pressure, or the same type and count = WARN.
+Campaign variety (same check, second line 'campaign_variety'): the design note also declares
+  START_POSITION: <sector or clock position> :: <design reason>   (sector measured from the human start location:
+    top/middle/bottom x left/centre/right, or a clock position such as 11, 1 or 2 o'clock; not always bottom-left)
+  MISSION_HOOK: <what makes this mission distinct> :: <how it differs from the previous chapters>
+  DEFEAT_CONDITION: <base-loss|all-buildings|hero-survival|escortee|specific-structure|timer|none|other> :: <why it fits>
+FAIL: a missing or map-contradicting declaration; the same start sector, the same hook text, a repeated
+temple-plus-neutral-pylon motif or the same declared defeat type as the previous mission without a reasoned
+START_POSITION_REPEAT_OK / MOTIF_REPEAT_OK / DEFEAT_REPEAT_OK line; and a self-evident main-building line
+('The Command Center must stand') written out as an objective unless that building is the declared
+specific-structure defeat. Enemy bases, expansions and objectives are placed relative to the chosen start,
+never copied from a bottom-start template (judged in the self-review)."""
 import sys,os,re,struct,glob
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from check_ally_vision import sections,note_files
@@ -120,6 +131,120 @@ def outline(paths):
             prev=(ch,k)
         if W: break
     return W
+SECTORS={(0,0):'top-left',(1,0):'top-centre',(2,0):'top-right',(0,1):'middle-left',(1,1):'centre',
+         (2,1):'middle-right',(0,2):'bottom-left',(1,2):'bottom-centre',(2,2):'bottom-right'}
+CLOCK={12:'top-centre',1:'top-right',2:'middle-right',3:'middle-right',4:'bottom-right',5:'bottom-right',
+       6:'bottom-centre',7:'bottom-left',8:'middle-left',9:'middle-left',10:'top-left',11:'top-left'}
+DEFEAT_TYPES=('base-loss','all-buildings','hero-survival','escortee','specific-structure','timer','none','other')
+HALLS={106,130,131,132,133,154}
+def _chk(path):
+    return sections(bytes(__import__('eudplib.bindings._rust',fromlist=['mpqapi']).mpqapi.MPQ.open(path).extract_file('staredit\\scenario.chk')))
+def _strings(S):
+    st=S.get('STR ',b'\0\0'); n=struct.unpack_from('<H',st,0)[0] if len(st)>=2 else 0; out={}
+    for j in range(1,n+1):
+        o=struct.unpack_from('<H',st,2*j)[0]
+        if o and o<len(st):
+            e=st.find(b'\0',o); out[j]=st[o:e if e>=0 else len(st)].decode('utf8','replace')
+    return out
+def sector_of(x,y,W,H):
+    return SECTORS[(min(2,int(3*x/max(W,1))),min(2,int(3*y/max(H,1))))]
+def declared_sector(text):
+    t=(text or '').strip().lower().replace('_','-').replace('center','centre')
+    m=re.search(r'\b(1[0-2]|[1-9])\s*(?:o\'clock|oclock)\b',t)
+    if m: return CLOCK[int(m.group(1))]
+    t=re.sub(r'\s+','-',t)
+    for s in SECTORS.values():
+        if s in t: return s
+    if t in ('middle','centre','center'): return 'centre'
+    return None
+def map_facts(path):
+    """start sector, temple+pylon motif, defeat signatures and objective texts, read from the final map"""
+    S=_chk(path); ownr=S.get('OWNR',b''); hum={p for p in range(min(8,len(ownr))) if ownr[p]==6}
+    W,H=struct.unpack_from('<HH',S['DIM ']) if len(S.get('DIM ',b''))>=4 else (0,0)
+    U=S.get('UNIT',b''); units=[]
+    for k in range(len(U)//36):
+        _,x,y,uid=struct.unpack_from('<IHHH',U,k*36); units.append((uid,x//32,y//32,U[k*36+16]))
+    starts=[(x,y) for uid,x,y,o in units if uid==214 and o in hum] or \
+           [(x,y) for uid,x,y,o in units if uid in HALLS and o in hum] or \
+           [(x,y) for uid,x,y,o in units if o in hum and uid!=214]
+    sector=sector_of(starts[0][0],starts[0][1],W,H) if starts and W and H else None
+    motif=any(uid in (174,175) and o==11 for uid,x,y,o in units) and any(uid==156 and o==11 for uid,x,y,o in units)
+    STR=_strings(S); defeats=set(); texts=[]
+    for blob,briefing in ((S.get('TRIG',b''),False),(S.get('MBRF',b''),True)):
+        for t in range(0,len(blob)-len(blob)%2400,2400):
+            r=blob[t:t+2400]
+            c=[r[i*20:i*20+20] for i in range(16) if r[i*20+15]]
+            a=[r[320+i*32:352+i*32] for i in range(64) if r[320+i*32+26]]
+            own={q for q in range(28) if r[2372+q]}
+            for x in a:
+                if (briefing and x[26]==4) or (not briefing and x[26]==12):
+                    texts.append(STR.get(struct.unpack_from('<I',x,4)[0],''))
+            if briefing or not any(x[26]==2 for x in a) or not (own&hum or 17 in own): continue
+            for y in c:
+                qty=struct.unpack_from('<I',y,8)[0]; uid=struct.unpack_from('<H',y,12)[0]
+                if y[15]==1 and qty==0 and y[14] in (1,10): defeats.add('timer')
+                elif y[15] in (2,3) and qty==0 and y[14] in (1,10):
+                    defeats.add('all-buildings' if uid==231 else 'base-loss' if uid in HALLS or uid==229 else
+                                'specific-structure' if 106<=uid<=202 else 'hero-survival')
+                elif y[15]==15 and qty>=1:
+                    defeats.add('specific-structure' if 106<=uid<=202 else 'hero-survival')
+    return dict(sector=sector,motif=motif,defeats=defeats,texts=texts)
+def variety_notes(paths):
+    out={}
+    for f in paths:
+        try: text=open(f,encoding='utf8',errors='replace').read()
+        except OSError: continue
+        for key in ('START_POSITION','MISSION_HOOK','DEFEAT_CONDITION'):
+            m=re.search(rf'^{key}:\s*(.+?)\s*::\s*(.+)$',text,re.M)
+            if m and key not in out: out[key]=(m.group(1).strip(),m.group(2).strip())
+        for key in ('START_POSITION_REPEAT_OK','MOTIF_REPEAT_OK','DEFEAT_REPEAT_OK'):
+            m=re.search(rf'^{key}:\s*(\S.*)$',text,re.M)
+            if m and len(m.group(1).split())>=4: out[key]=m.group(1).strip()
+    return out
+def campaign_variety(path,prev):
+    """start position, distinct hook/motif and defeat-condition variety against the previous mission"""
+    F=[]; facts=map_facts(path); note=variety_notes(note_files(path))
+    sp=note.get('START_POSITION')
+    if not sp: F.append("design note lacks 'START_POSITION: <sector or clock position> :: <design reason>' (vary the start: top, middle and clock positions are valid, not only bottom-left)")
+    else:
+        decl=declared_sector(sp[0])
+        if not decl: F.append(f"START_POSITION '{sp[0]}' is no sector (top/middle/bottom x left/centre/right) or clock position (e.g. 11 o'clock)")
+        elif facts['sector'] and decl!=facts['sector']:
+            F.append(f"START_POSITION says {decl} but the human start location sits {facts['sector']}")
+        if len(sp[1].split())<4: F.append('START_POSITION needs a concrete design reason (approach direction, enemy placement, story entry)')
+    hook=note.get('MISSION_HOOK')
+    if not hook or len(hook[0].split())<3 or len(hook[1].split())<4:
+        F.append("design note lacks 'MISSION_HOOK: <what makes this mission distinct> :: <how it differs from the previous chapters>'")
+    dc=note.get('DEFEAT_CONDITION')
+    dtype=dc[0].strip().lower() if dc else None
+    if not dc: F.append("design note lacks 'DEFEAT_CONDITION: <type> :: <why it fits this mission>' (vary it: all buildings, heroes only, a specific structure, a timer)")
+    elif dtype not in DEFEAT_TYPES: F.append(f"DEFEAT_CONDITION type '{dc[0]}' is not one of {', '.join(DEFEAT_TYPES)}")
+    elif len(dc[1].split())<4: F.append('DEFEAT_CONDITION needs a concrete reason instead of the default main-building defeat')
+    elif dtype=='none' and facts['defeats']: F.append(f"DEFEAT_CONDITION says none but the map has defeat triggers ({', '.join(sorted(facts['defeats']))})")
+    elif dtype not in ('none','other') and facts['defeats'] and dtype not in facts['defeats'] and \
+            not (dtype=='escortee' and 'hero-survival' in facts['defeats']) and \
+            not (dtype=='base-loss' and 'all-buildings' in facts['defeats']):
+        F.append(f"DEFEAT_CONDITION says {dtype} but the defeat triggers show {', '.join(sorted(facts['defeats']))}")
+    elif dtype not in ('none','other') and not facts['defeats']:
+        F.append(f"DEFEAT_CONDITION says {dtype} but the map has no human defeat trigger")
+    if dtype!='specific-structure':
+        for t in facts['texts']:
+            for line in clean(t).split(' - '):
+                if re.search(r'\b(command center|nexus|hatchery|lair|hive|main base|home nest|the base)\b.{0,30}\bmust (stand|not fall|survive)\b',line.lower()):
+                    F.append(f"self-evident defeat written as an objective: {line.strip()[:80]!r} - omit what the player assumes, state only the non-obvious")
+    if prev and not prev[0].endswith('.md'):
+        pf=map_facts(prev[0]); pn=variety_notes(note_files(prev[0])); base=os.path.basename(prev[0])
+        if facts['sector'] and facts['sector']==pf['sector'] and 'START_POSITION_REPEAT_OK' not in note:
+            F.append(f"same start sector ({facts['sector']}) as {base}: vary the start position or justify it with 'START_POSITION_REPEAT_OK: <reason>'")
+        if facts['motif'] and pf['motif'] and 'MOTIF_REPEAT_OK' not in note:
+            F.append(f"temple with a neutral pylon repeats the landmark motif of {base}: give this chapter its own landmark or justify it with 'MOTIF_REPEAT_OK: <reason>'")
+        if hook and pn.get('MISSION_HOOK') and re.sub(r'\W+',' ',hook[0].lower()).strip()==re.sub(r'\W+',' ',pn['MISSION_HOOK'][0].lower()).strip():
+            F.append(f"MISSION_HOOK repeats the hook of {base} word for word: state what is distinct here")
+        ptype=pn.get('DEFEAT_CONDITION',(None,))[0]
+        if dtype and ptype and dtype==ptype.strip().lower() and 'DEFEAT_REPEAT_OK' not in note:
+            F.append(f"same defeat condition ({dtype}) as {base}: vary it per mission design or justify it with 'DEFEAT_REPEAT_OK: <reason>'")
+    info=f"start {facts['sector'] or '?'}, hook {'declared' if hook else 'missing'}, defeat {dtype or 'missing'}"
+    return [('FAIL' if F else 'OK  ')+f' campaign_variety: {info}'+''.join('\n     - '+f for f in F)]
 def run(path,prev=None):
     import check_start_setup as CS
     prev=CS.previous_missions(path) if prev is None else prev
@@ -141,6 +266,8 @@ def run(path,prev=None):
     out.append(('FAIL' if F else 'OK  ')+f" mission_type_variety: {me[0]}/{me[1]}/{me[2]}"+(f"; previous: {'; '.join(seen)}" if seen else '; no previous mission found')+(f'; repeat ok: {rep}' if rep and seen else '')+''.join('\n     - '+f for f in F))
     W=outline(nf)
     if W: out.append('WARN campaign_outline_variety:'+''.join('\n     - '+w for w in W[:8]))
+    try: out+=campaign_variety(path,prev)
+    except Exception as e: out.append(f'FAIL campaign_variety check crashed: {type(e).__name__}: {e}')
     return out
 if __name__=='__main__':
     a=sys.argv[1:]; rc=0

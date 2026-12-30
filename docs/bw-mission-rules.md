@@ -27,7 +27,8 @@ rules (optional per campaign) > classic standards (Blizzard defaults).
   point), humour that comments on the hero's choice, a personal stake the hero keeps, recurring relationships with
   friction. Options, not a checklist. [judgement]
 - **Briefings**: short gaps between speakers (the next line within about a second), objectives shown at the start.
-  [check: voice delivery notes; gaps judgement]
+  Briefing objectives never repeat the game's "Objectives:" heading, stay short, state target counts and list no
+  place or hero names (heroes collectively). [check: 36 briefing_objectives; voice delivery notes; gaps judgement]
 - **Each chapter unlocks more tech than the previous one**, and every enabled unit has its prerequisites (a Lurker
   needs Burrow). [check: 31 tech progression, check_tech, 24 core abilities, 54 tech_restriction]
 - **Important allied or enemy heroes get their own player slot and colour**, allied and scripted exactly like their
@@ -63,6 +64,13 @@ See the rule documents:
   half of its walk lies near the route. [check: 51 route_threat]
 - **A base mission can be lost by losing the base**: a defeat on 'Command at most 0 Buildings', armed once the first
   building stands, never at t=0; otherwise `NO_BASE_DEFEAT: <reason>`. [check: 66 base_defeat]
+- **No defeat is true at mission start, and every defeat shows its reason**: initialise a countdown in the first
+  trigger (before dialogue waits) or guard the defeat with a switch; show the reason and wait before Defeat.
+  [check: 66 countdown_defeat_guard, defeat_reason_visible]
+- **Start position, hook and defeat condition vary**: declare `START_POSITION`, `MISSION_HOOK` and
+  `DEFEAT_CONDITION`; not always bottom-left, no repeated landmark motif (temple plus neutral pylon) and no
+  formulaic main-building defeat in neighbouring chapters; obvious conditions are not written as objectives.
+  [check: 47 campaign_variety]
 - **Nothing after the victory**: no waves or story scheduled after the hard victory. [check: 60 post_victory]
 - **Side objectives vary**; at most one destroy side objective per mission and never in neighbouring missions.
   [check: 50 side_objective_variety]
@@ -79,7 +87,10 @@ See the rule documents:
   ai_workers_mining]
 - **Only real Brood War AI script ids.** [check: 48 ai_script_valid]
 - **An alliance is more than the flag**: vision both ways, allied victory, starting exactly when the story's alliance
-  starts (`ALLIANCE_STARTS`). [check: 35 ally_shared_vision]
+  starts (`ALLIANCE_STARTS`). Allied computer players of one faction share vision by default too; an exception is
+  documented per pair (`ALLY_NO_VISION_OK: P<a>-P<b> :: <reason>`). [check: 35 ally_shared_vision]
+- **Tech locks follow the tier order**: no locked middle-tier unit while top-tier tech is open (Carriers yes,
+  Shuttles no) without `TECH_LOCK_OK` plus a briefing mention. [check: 54 tech_restriction]
 - **Story moments are visible from their first line** (`SCENE_VIEW`). [check: 45 scene_location_visible]
 - **Reveals end with their scene**: remove every Map Revealer with 'Remove Unit' (or 'Kill Unit'), never '... At
   Location' (revealers are never inside a location, so that action does nothing). A reveal that stays needs a design
@@ -111,6 +122,9 @@ See the rule documents:
   [check: 67 base_copy]
 
 ## Testing and proof
+- **Runtime test maps are optional, never evidence**: Brood War cannot log their PASS/FAIL results to a file, so
+  they are only built when the user will run and report them; static checks and trigger simulation are the
+  builder's evidence. [check: check_build_quality]
 - **Challenge "not testable" first** (place terrain, fitting targets, set energy); every remaining WATCH needs a
   written reason. [judgement]
 - **Run the real tool once**: a check that claims "opens in X" must have been run against X with a known-bad and a

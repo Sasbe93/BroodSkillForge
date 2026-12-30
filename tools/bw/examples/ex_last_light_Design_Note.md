@@ -24,6 +24,9 @@ none (this mission has no optional objective)
 
 ## Mission type
 MISSION_TYPE: hold :: hold-timer :: 0
+START_POSITION: centre :: the start follows the story entry and approach direction of this example
+MISSION_HOOK: hold the station until the evacuation fleet arrives :: distinct objective shape and layout from the other examples
+DEFEAT_CONDITION: specific-structure :: it matches the pressure and story of this example
 
 ## Target duration
 TARGET_DURATION: 16 :: Easy 16 / Hard 16 (the timer is fixed; difficulty changes wave size) :: Survive until the evacuation fleet arrives=15; Command Center must stand=15

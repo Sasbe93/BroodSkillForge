@@ -13,7 +13,15 @@ a town hall or another building, or for the death of a human building ('the Comm
     note (e.g. 'the base is a staging camp; the mission is lost only when the hero dies').
   instant_defeat (FAIL): the idle trigger simulation (tools/bw/trigsim.py) ends in a defeat within the first INSTANT s:
     a base-loss defeat that is already true when the mission starts without buildings. Arm it with a switch that a
-    'Command at least 1 Buildings' trigger sets (missionkit / sclib pattern in docs/bw-mission-rules.md)."""
+    'Command at least 1 Buildings' trigger sets (missionkit / sclib pattern in docs/bw-mission-rules.md).
+  countdown_defeat_guard (FAIL): a defeat on 'countdown timer exactly/at most 0' whose countdown is not set in a
+    mission-start trigger (before any dialogue wait) and which carries no switch-set guard. The countdown sits at
+    its initial 0 until it is set, so an unguarded defeat fires during the opening. The same applies to a
+    unit-absence defeat ('Command/Bring exactly 0 <unit>') for a unit the player does not own at mission start.
+    Initialise the value in the very first trigger, or guard the defeat with a switch set once it is initialised.
+  defeat_reason_visible (FAIL): every human Defeat trigger shows its reason first (Display Text or Transmission
+    with text) and waits at least 1.5 s before the Defeat action, so the reason cannot be swallowed by a running
+    transmission or the defeat screen."""
 import sys,os,re,struct
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 import path_tool as P
@@ -37,6 +45,42 @@ def base_loss_defeats(v):
         if any(lost(y) or died(y) for y in c): out.append(i)
     return out
 
+def _is_start(conds):
+    return all(c[15]==22 or (c[15]==12 and c[14] in (0,10) and u32(c,8)<=2) or (c[15]==11 and c[14]==3) for c in conds)
+def defeat_problems(v):
+    """(countdown/absence guard problems, defeat-reason problems) for human defeat triggers"""
+    guard=[]; reason=[]
+    start_set=False; set_times=[]
+    for c,a,own in v.trigs:
+        for x in a:
+            if x[26]==4 or x[26]==7: break          # a wait/transmission before the set: not initialised at start
+            if x[26]==14 and u32(x,12)>0:
+                if _is_start(c): start_set=True
+                ets=[u32(y,8) for y in c if y[15]==12 and y[14] in (0,10)]
+                set_times.append(min(ets) if ets else None)
+    placed={}
+    for u in v.U: placed[(u['o'],u['id'])]=placed.get((u['o'],u['id']),0)+1
+    for i,(c,a,own) in enumerate(v.trigs):
+        if not any(x[26]==2 for x in a) or not (own&v.hum or 17 in own): continue
+        switch_guard=any(y[15]==11 and y[14]==2 for y in c)
+        et_guard=max([u32(y,8) for y in c if y[15]==12 and y[14] in (0,10)] or [0])
+        if any(y[15]==1 and y[14] in (1,10) and u32(y,8)==0 for y in c):
+            if not start_set and not switch_guard and not (et_guard>=60 and any(t is not None and t<et_guard for t in set_times)):
+                guard.append(f'trigger {i}: defeat on countdown 0, but the countdown is not set in a mission-start trigger and the defeat has no switch guard - it is true at t=0 and fires during the opening; set the countdown in the first trigger (before dialogue waits) or guard the defeat with a switch set once the timer runs')
+        for y in c:
+            if y[15] in (2,3) and y[14] in (1,10) and u32(y,8)==0 and u16(y,12) not in GROUPS:
+                players=set(v.grp(u32(y,4),own))&v.hum
+                if players and not any(placed.get((p,u16(y,12)),0) for p in players) and not switch_guard and et_guard<60:
+                    guard.append(f'trigger {i}: defeat on exactly 0 of unit {u16(y,12)}, which the player does not own at mission start and with no switch/elapsed-time guard - true at t=0; place the unit, or arm the defeat once it is given')
+        di=next(j for j,x in enumerate(a) if x[26]==2)
+        shown=[j for j,x in enumerate(a[:di]) if x[26] in (7,9) and P.strip(v.st(u32(x,4)))]
+        waited=any(x[26]==4 and u32(x,12)>=1500 for x in a[shown[-1]+1:di]) if shown else False
+        if shown and a[shown[-1]][26]==7 and u32(a[shown[-1]],12)>=1500: waited=True
+        if not shown:
+            reason.append(f'trigger {i}: Defeat with no reason shown first - add a Display Text naming why the mission is lost, then a wait, then Defeat')
+        elif not waited:
+            reason.append(f'trigger {i}: the defeat reason is shown but Defeat follows without a wait of at least 1.5 s - the player cannot read it')
+    return guard,reason
 def judge(is_base,defeats,instant_t,notes):
     out=[]
     why=[l for l in re.findall(r'NO_BASE_DEFEAT\s*:\s*(.+)',notes) if len(l.split())>=4]
@@ -58,7 +102,13 @@ def run(path):
         _,_f,tres=O.idle_run(path,60)
         inst=tres[1] if tres and tres[0]=='DEFEAT' else None
     except Exception: inst=None
-    return judge(base_mission(v),base_loss_defeats(v),inst,notes_text(path))
+    out=judge(base_mission(v),base_loss_defeats(v),inst,notes_text(path))
+    guard,reason=defeat_problems(v)
+    out.append(('FAIL' if guard else 'OK  ')+' countdown_defeat_guard: no defeat condition is true before its value is initialised'
+               +''.join('\n     - '+g for g in guard[:6]))
+    out.append(('FAIL' if reason else 'OK  ')+' defeat_reason_visible: every defeat shows its reason and waits before the defeat screen'
+               +''.join('\n     - '+r for r in reason[:6]))
+    return out
 
 if __name__=='__main__':
     rc=0
