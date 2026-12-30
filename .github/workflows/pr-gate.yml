@@ -47,3 +47,15 @@ jobs:
           python3 tools/feedback/selftest_feedback.py
           python3 tools/selftest_build_quality.py
           python3 tools/gen_tools_overview.py --check
+
+      - name: Run Brood War selftests
+        shell: bash
+        run: |
+          python3 tools/bw/example_mission.py --no-checks > /dev/null
+          python3 tools/bw/examples/ex_thorn_road.py --no-checks > /dev/null
+          failed=0
+          for test in tools/bw/selftest*.py; do
+            echo "== $test"
+            python3 "$test" || failed=1
+          done
+          exit "$failed"

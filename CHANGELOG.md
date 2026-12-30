@@ -5,6 +5,7 @@ All notable changes to BroodSkillForge. Versions follow `VERSION`; older history
 ## Unreleased
 
 ### Added
+- CI runs every Brood War selftest in tools/bw after building the example missions.
 - Reliable rescues, distinct heroes and clear signals (BW-RESCUE-RELIABLE-JOIN, BW-HERO-COLOUR-BEFORE-AND-AFTER-RESCUE, BW-SIGNALS-DISTINCT-FIXED-EXPLAINED; issue #17). Problem: a visible group could fail to join, heroes could look like normal units, and identical or moving signals confused the player. Fix: `tools/bw/check_rescue_signals.py` (check 84) blocks delivery when a scripted rescue misses part of a group or starts in the wrong place, a hero loses or shares its colour, or a signal is duplicated, unexplained or moved.
 - Terrain variant choice (BW-TERRAIN-VARIANT-USER-CHOICE; issue #18). Problem: terrain was generated without offering the user a choice. Fix: the user chooses classic editor placement or free design, and check 85 requires the choice as TERRAIN_VARIANT.
 - Restrained dialogue (BW-DIALOGUE-RESTRAINED-AND-IN-CHARACTER; issue #19). Problem: recurring characters reintroduced themselves, and figures narrated trivial events and exact numbers. Fix: check 83, `tools/bw/check_dialogue_restraint.py`, blocks exact durations and counts in character speech.
