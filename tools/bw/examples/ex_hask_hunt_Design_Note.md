@@ -30,7 +30,7 @@ SIDE_OBJECTIVE: Reach the overlook at Bone Ridge :: reach :: info
 
 ## Mission type
 MISSION_TYPE: destroy-targets :: time-limit :: 1
-START_POSITION: bottom-left :: the start follows the story entry and approach direction of this example
+START_POSITION: bottom-left :: the hunt starts at the southern staging area while the traitor holds the northern command post
 MISSION_HOOK: the hunted general escapes on a countdown :: distinct objective shape and layout from the other examples
 DEFEAT_CONDITION: timer :: it matches the pressure and story of this example
 

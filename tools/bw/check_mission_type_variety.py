@@ -179,7 +179,8 @@ def map_facts(path):
             for x in a:
                 if (briefing and x[26]==4) or (not briefing and x[26]==12):
                     texts.append(STR.get(struct.unpack_from('<I',x,4)[0],''))
-            if briefing or not any(x[26]==2 for x in a) or not (own&hum or 17 in own): continue
+            human_forces={18+S.get('FORC',b'')[p] for p in hum if p<len(S.get('FORC',b''))}
+            if briefing or not any(x[26]==2 for x in a) or not (own&hum or 17 in own or own&human_forces): continue
             for y in c:
                 qty=struct.unpack_from('<I',y,8)[0]; uid=struct.unpack_from('<H',y,12)[0]
                 if y[15]==1 and qty==0 and y[14] in (1,10): defeats.add('timer')
@@ -190,8 +191,11 @@ def map_facts(path):
                     defeats.add('specific-structure' if 106<=uid<=202 else 'hero-survival')
     return dict(sector=sector,motif=motif,defeats=defeats,texts=texts)
 def variety_notes(paths):
+    """Declarations from this map's own design note only. Sidecars such as build_info.json do not count."""
     out={}
     for f in paths:
+        if not str(f).lower().endswith('.md'):
+            continue
         try: text=open(f,encoding='utf8',errors='replace').read()
         except OSError: continue
         for key in ('START_POSITION','MISSION_HOOK','DEFEAT_CONDITION'):
@@ -232,8 +236,14 @@ def campaign_variety(path,prev):
             for line in clean(t).split(' - '):
                 if re.search(r'\b(command center|nexus|hatchery|lair|hive|main base|home nest|the base)\b.{0,30}\bmust (stand|not fall|survive)\b',line.lower()):
                     F.append(f"self-evident defeat written as an objective: {line.strip()[:80]!r} - omit what the player assumes, state only the non-obvious")
-    if prev and not prev[0].endswith('.md'):
-        pf=map_facts(prev[0]); pn=variety_notes(note_files(prev[0])); base=os.path.basename(prev[0])
+    if prev:
+        base=os.path.basename(prev[0])
+        pn=variety_notes(note_files(prev[0])) if not prev[0].endswith('.md') else variety_notes([prev[0]])
+        if prev[0].endswith('.md'):
+            pf={'sector': declared_sector(pn['START_POSITION'][0]) if pn.get('START_POSITION') else None,
+                'motif': False}
+        else:
+            pf=map_facts(prev[0])
         if facts['sector'] and facts['sector']==pf['sector'] and 'START_POSITION_REPEAT_OK' not in note:
             F.append(f"same start sector ({facts['sector']}) as {base}: vary the start position or justify it with 'START_POSITION_REPEAT_OK: <reason>'")
         if facts['motif'] and pf['motif'] and 'MOTIF_REPEAT_OK' not in note:

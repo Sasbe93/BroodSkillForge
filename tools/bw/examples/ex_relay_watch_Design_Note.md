@@ -30,7 +30,7 @@ REWARD_WHY: Capture all three relay stations :: each relay's Missile Turret join
 
 ## Mission type
 MISSION_TYPE: hold :: time-limit :: 3
-START_POSITION: middle-left :: the start follows the story entry and approach direction of this example
+START_POSITION: middle-left :: the relays lie across the map, and the western approach reaches all three stations
 MISSION_HOOK: capture and hold three relay stations against the clock :: distinct objective shape and layout from the other examples
 DEFEAT_CONDITION: timer :: it matches the pressure and story of this example
 

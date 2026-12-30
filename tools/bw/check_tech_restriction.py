@@ -22,10 +22,10 @@ FAIL:
   3 early: a top-tier unit or building is available, or more than half of the middle tier
   4 mid: the whole top tier is available (nothing held back)
   5 full: the third field (the reason) is empty
-  6 inverted tech lock: a middle-tier unit/building is locked while top-tier tech of the same race is available
+  6 inverted tech lock: a middle-tier unit/building is locked while top-tier tech of the same race is available, or an early-tier entry is locked while higher-tier tech of the same production chain is available
     (Carriers buildable, Shuttles locked). Tech follows the tier progression by default; a deliberate inversion
     needs 'TECH_LOCK_OK: <unit or building> :: <concrete mission-design reason>' in the design note AND the lock
-    communicated to the player in the briefing or objectives text (the unit/building named there), so it does
+    communicated to the player in the briefing or objectives text (the unit/building named together with its lock), so it does
     not read as a bug.
 WARN: early with weapon/armor upgrades above level 1; mission M1/M2 (file name) declared late or full."""
 import sys,os,re
@@ -96,21 +96,86 @@ def player_texts(M):
                 x=r[320+i*32:352+i*32]
                 if x[26] in types: out.append(M.v.st(_st.unpack_from('<I',x,4)[0]))
     return re.sub(r'[\x00-\x1f]',' ','\n'.join(out)).lower()
-def inverted_locks(race,units,notes,texts):
-    """middle-tier locks while top-tier tech is open, without a justified, communicated exception"""
-    if not (TOP[race]&units): return []
-    ex=tech_lock_exemptions(notes); out=[]
-    for u in sorted(MID[race]-units):
-        name=MM.uname(u); short=name.replace(race+' ','')
-        reason=ex.get(name.lower()) or ex.get(short.lower())
+LOCK_WORDS = ('lock', 'unavailable', 'cannot', "can't", 'can not', 'disabled', 'not available', 'no ')
+
+def lock_communicated(texts, short, name):
+    """The briefing communicates the lock only when the unit is named together with a lock word."""
+    blob = texts or ''
+    for sentence in re.split(r'[.!\n]', blob):
+        if short.lower() not in sentence and name.lower() not in sentence:
+            continue
+        if any(w in sentence for w in LOCK_WORDS):
+            return True
+    return False
+
+def early_roster(race):
+    roster = {u for u, d in MM.UNITS.items() if d['race'] == race and d['how'] not in ('auto',) and not str(d['how']).startswith('tech:')}
+    return roster - TOP[race] - MID[race]
+
+def _dependencies(h):
+    """Transitive production and requirement dependencies, excluding generic construction workers."""
+    seen = set()
+    todo = [h]
+    while todo:
+        d = MM.UNITS.get(todo.pop())
+        if not d:
+            continue
+        nxt = list(d.get('requires') or []) + [p for p in d.get('produced_by') or [] if p not in (7, 41, 64)]
+        for n in nxt:
+            if n != h and n not in seen:
+                seen.add(n)
+                todo.append(n)
+    return seen
+
+def same_production_chain(race, low, high):
+    """An early-tier entry belongs to the chain of a higher-tier entry when one depends on the other
+    or both units are produced by the same production building (for Zerg, the same branch building)."""
+    if low in _dependencies(high):
+        return True
+    d = MM.UNITS[low]
+    hd = MM.UNITS[high]
+    if high in (d.get('produced_by') or []) and d.get('how') == 'train':
+        return True  # e.g. Interceptors produced by Carriers
+    if d['kind'] == 'unit' and hd['kind'] == 'unit' and set(d['produced_by']) & set(hd['produced_by']):
+        if race != 'Zerg':
+            return True
+        return bool(set(d['requires']) & (_dependencies(high) | set(hd['requires'])))
+    return False
+
+def inverted_locks(race, units, notes, texts):
+    """Lower-tier locks while higher-tier tech of the same race is open, without a justified, communicated exception."""
+    higher_open = bool(TOP[race] & units) or bool(MID[race] & units)
+    if not higher_open:
+        return []
+    ex = tech_lock_exemptions(notes)
+    out = []
+    candidates = []
+    if TOP[race] & units:
+        candidates += [(u, 'middle') for u in sorted(MID[race] - units)]
+    if (TOP[race] & units) or (MID[race] & units):
+        higher = sorted((TOP[race] | MID[race]) & units)
+        equivalents = {131: [132, 133], 132: [133], 141: [137]}
+        candidates += [(u, 'early') for u in sorted(early_roster(race) - units)
+                       if not any(e in units for e in equivalents.get(u, []))
+                       and any(same_production_chain(race, u, h) for h in higher)]
+    for u, tier in candidates:
+        name = MM.uname(u)
+        short = name.replace(race + ' ', '')
+        reason = ex.get(name.lower()) or ex.get(short.lower())
+        if tier == 'early':
+            open_names = [h for h in sorted((TOP[race] | MID[race]) & units) if same_production_chain(race, u, h)]
+        else:
+            open_names = sorted(TOP[race] & units)
+        shown = ', '.join(MM.uname(t).replace(race + ' ', '') for t in open_names[:4])
         if not reason:
-            out.append(f"inverted tech lock: {name} (middle tier) is locked while top-tier {race} tech is available "
-                       f"({', '.join(MM.uname(t).replace(race+' ','') for t in sorted(TOP[race]&units)[:4])}) - unlock it, "
+            out.append(f"inverted tech lock: {name} ({tier} tier) is locked while higher-tier {race} tech is available "
+                       f"({shown}) - unlock it, "
                        f"or justify the lock with 'TECH_LOCK_OK: {short} :: <mission-design reason>' and tell the player in the briefing")
-        elif short.lower() not in texts and name.lower() not in texts:
-            out.append(f"inverted tech lock: {name} is locked with a TECH_LOCK_OK reason, but the briefing/objectives never mention {short} - "
+        elif not lock_communicated(texts, short, name):
+            out.append(f"inverted tech lock: {name} is locked with a TECH_LOCK_OK reason, but the briefing/objectives do not say that {short} is locked or unavailable - "
                        "communicate the lock to the player so it does not read as a bug")
     return out
+
 def run(path,M=None):
     M=M or MM.Model(path)
     lv=parse_level(M.notes)

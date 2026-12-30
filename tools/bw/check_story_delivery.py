@@ -95,7 +95,15 @@ def briefing_objective_problems(texts):
             if len(line) > 120:
                 problems.append(f'briefing objective line is {len(line)} characters (>120): {line[:60]!r}... shorten it, details belong in the in-game objectives and pings')
             segments = [s for s in re.split(r',|\band\b', line) if re.search(r'\b[A-Z][a-z]+\b', s)]
-            if re.search(r'(?i)\b(destroy|kill|eliminate|capture|seize)\b.*\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\s+and\s+(?:the\s+)?[A-Z][a-z]+', line):
+            generic_types = {'Nexus', 'Nexuses', 'Hatchery', 'Hatcheries', 'Lair', 'Lairs', 'Hive', 'Hives',
+                             'Pylon', 'Pylons', 'Gateway', 'Gateways', 'Stargates', 'Barracks', 'Factory', 'Factories',
+                             'Zerglings', 'Hydralisks', 'Mutalisks', 'Ultralisks', 'Marines', 'Zealots', 'Dragoons',
+                             'Carriers', 'Overlord', 'Overlords', 'Terran', 'Terrans', 'Zerg', 'Protoss',
+                             'Command', 'Center', 'Centers', 'Spore', 'Sunken', 'Colonies', 'Colony', 'Crawlers'}
+            def _generic(match):
+                return 'unit' if match.group(0) in generic_types else match.group(0)
+            name_scan = re.sub(r'\b[A-Z][a-z]+\b', _generic, line)
+            if re.search(r'(?i:\b(?:destroy|kill|eliminate|capture|seize)\b).*\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\s+and\s+(?:the\s+)?[A-Z][a-z]+', name_scan):
                 problems.append(f'briefing objective lists named targets instead of their count and type: {line[:80]!r} - say how many, not their place names')
             if line.count(',') >= 1 and len(segments) >= 3:
                 problems.append(f'briefing objective enumerates names instead of naming the action and target type: {line[:80]!r} - drop the place/hero name list, keep the count')
@@ -103,7 +111,7 @@ def briefing_objective_problems(texts):
             if m:
                 words = [w.lower() for w in re.findall(r"[A-Za-z']+", line)]
                 target = m.group(2).lower().split()[-1]
-                if target.endswith('s') and not target.endswith('ss') and target not in ('heroes',) and \
+                if target.endswith('s') and not target.endswith(('ss', 'us')) and target not in ('heroes',) and \
                         not any(w in NUMBER_WORDS for w in words) and not re.search(r'\d', line):
                     problems.append(f'briefing objective does not say how many targets: {line[:80]!r} - state the count (e.g. "Destroy the 3 hatcheries") without listing place names')
     return problems

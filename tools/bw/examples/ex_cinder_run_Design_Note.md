@@ -32,7 +32,7 @@ REWARD_WHY: Ash Crag :: +150 minerals :: the ore cut by a Terran drill on the no
 
 ## Mission type
 MISSION_TYPE: rescue :: none :: 1
-START_POSITION: bottom-left :: the start follows the story entry and approach direction of this example
+START_POSITION: bottom-left :: the captive queen is held in the northern pens, so the rescue starts from the southern home nest
 MISSION_HOOK: recover the captive queen and bring her home :: distinct objective shape and layout from the other examples
 DEFEAT_CONDITION: hero-survival :: it matches the pressure and story of this example
 

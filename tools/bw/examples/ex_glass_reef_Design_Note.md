@@ -28,7 +28,7 @@ SIDE_OBJECTIVE: Find the shrine keepers :: rescue :: units
 
 ## Mission type
 MISSION_TYPE: reach :: none :: 0
-START_POSITION: bottom-left :: the start follows the story entry and approach direction of this example
+START_POSITION: bottom-left :: the hero squad begins at the southern reef and moves shrine to shrine toward the north
 MISSION_HOOK: a hero squad crosses the reef shrine to shrine :: distinct objective shape and layout from the other examples
 DEFEAT_CONDITION: hero-survival :: it matches the pressure and story of this example
 

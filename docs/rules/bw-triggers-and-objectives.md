@@ -58,7 +58,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### BW-ALLIES-SHARE-VISION: Allies share vision both ways
 
-- **Rule:** Every player allied with a human shares vision both ways, and allied computer players of the same faction share vision with each other by default: allies fighting for the same side see what their allies see. Not sharing vision needs a concrete mission-design reason in the design note (`ALLY_NO_VISION_OK: P<n> :: <reason>`, or the pair form `ALLY_NO_VISION_OK: P<a>-P<b> :: <reason>` for one computer pair).
+- **Rule:** Every player allied with a human shares vision both ways, and allied computer players of the same faction share vision with each other by default: allies fighting for the same side see what their allies see. Not sharing vision needs a concrete mission-design reason in the design note (`ALLY_NO_VISION_OK: P<n> :: <reason>` for an ally of a human player; an allied computer pair needs the pair form `ALLY_NO_VISION_OK: P<a>-P<b> :: <reason>`).
 - **Why:** An ally fought in permanent darkness on the minimap, and allied enemy players did not share vision with each other.
 - **Verify:** Checks: `check_ally_vision`, `predelivery:35`. Ally-vision check over human and computer pairs, force flags and alliance triggers.
 - **Enforcement:** automated

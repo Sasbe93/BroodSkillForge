@@ -60,9 +60,61 @@ def defeat_problems(v):
                 set_times.append(min(ets) if ets else None)
     placed={}
     for u in v.U: placed[(u['o'],u['id'])]=placed.get((u['o'],u['id']),0)+1
+    # Countdown guards become valid only after the countdown is set, or through a chained guarded switch.
+    countdown_switches=set()
+    # Unit-absence guards are armed by a trigger that waits until the unit exists or the opening has finished.
+    unit_switches=set()
+    for c,a,own in v.trigs:
+        countdown_done=False
+        unit_done=False
+        for x in a:
+            if x[26]==14 and u32(x,12)>0:
+                countdown_done=True
+            if x[26] in (11,44,48):  # Create Unit (with properties), Give Units
+                unit_done=True
+            if x[26]==13 and x[27]==4:  # Set Switch set
+                sw=u32(x,20)
+                if countdown_done:
+                    countdown_switches.add(sw)
+                if unit_done or not _is_start(c):
+                    unit_switches.add(sw)
+    changed=True
+    while changed:
+        changed=False
+        for c,a,own in v.trigs:
+            requires={y[16] for y in c if y[15]==11 and y[14]==2}
+            for x in a:
+                if x[26]==13 and x[27]==4:
+                    sw=u32(x,20)
+                    if requires & countdown_switches and sw not in countdown_switches:
+                        countdown_switches.add(sw); changed=True
+    for c,a,own in v.trigs:
+        unit_done=False; countdown_done=False
+        requires={y[16] for y in c if y[15]==11 and y[14]==2}
+        for x in a:
+            if x[26]==14 and u32(x,12)>0: countdown_done=True
+            if x[26] in (11,44,48): unit_done=True
+            if x[26]==13 and x[27]==4 and _is_start(c):
+                # Any early setter arms the guard too soon, even if another trigger sets it correctly.
+                sw=u32(x,20)
+                guarded_by=requires-{sw}
+                if not countdown_done and not (guarded_by & countdown_switches):
+                    countdown_switches.discard(sw)
+                if not unit_done:
+                    unit_switches.discard(sw)
+    def defeat_owner(own):
+        if own & v.hum or 17 in own:
+            return True
+        forces=getattr(v,'forces',[])
+        for f in range(4):
+            if 18+f in own and any(p < len(forces) and forces[p]==f for p in v.hum):
+                return True
+        return False
     for i,(c,a,own) in enumerate(v.trigs):
-        if not any(x[26]==2 for x in a) or not (own&v.hum or 17 in own): continue
-        switch_guard=any(y[15]==11 and y[14]==2 for y in c)
+        if not any(x[26]==2 for x in a) or not defeat_owner(own): continue
+        guard_switches={y[16] for y in c if y[15]==11 and y[14]==2}
+        switch_guard=bool(guard_switches & countdown_switches)
+        absence_guard=bool(guard_switches & (unit_switches | countdown_switches))
         et_guard=max([u32(y,8) for y in c if y[15]==12 and y[14] in (0,10)] or [0])
         if any(y[15]==1 and y[14] in (1,10) and u32(y,8)==0 for y in c):
             if not start_set and not switch_guard and not (et_guard>=60 and any(t is not None and t<et_guard for t in set_times)):
@@ -70,7 +122,7 @@ def defeat_problems(v):
         for y in c:
             if y[15] in (2,3) and y[14] in (1,10) and u32(y,8)==0 and u16(y,12) not in GROUPS:
                 players=set(v.grp(u32(y,4),own))&v.hum
-                if players and not any(placed.get((p,u16(y,12)),0) for p in players) and not switch_guard and et_guard<60:
+                if players and not any(placed.get((p,u16(y,12)),0) for p in players) and not absence_guard and et_guard<60:
                     guard.append(f'trigger {i}: defeat on exactly 0 of unit {u16(y,12)}, which the player does not own at mission start and with no switch/elapsed-time guard - true at t=0; place the unit, or arm the defeat once it is given')
         di=next(j for j,x in enumerate(a) if x[26]==2)
         shown=[j for j,x in enumerate(a[:di]) if x[26] in (7,9) and P.strip(v.st(u32(x,4)))]

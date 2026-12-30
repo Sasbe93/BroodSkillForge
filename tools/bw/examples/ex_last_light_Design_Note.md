@@ -24,7 +24,7 @@ none (this mission has no optional objective)
 
 ## Mission type
 MISSION_TYPE: hold :: hold-timer :: 0
-START_POSITION: centre :: the start follows the story entry and approach direction of this example
+START_POSITION: centre :: the station sits in the middle of the map and the evacuation must be held from there
 MISSION_HOOK: hold the station until the evacuation fleet arrives :: distinct objective shape and layout from the other examples
 DEFEAT_CONDITION: specific-structure :: it matches the pressure and story of this example
 

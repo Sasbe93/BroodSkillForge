@@ -35,7 +35,7 @@ REWARD_WHY: Keep the colony's Academy standing :: four medics and four marines j
 
 ## Mission type
 MISSION_TYPE: reach :: none :: 1
-START_POSITION: bottom-left :: the start follows the story entry and approach direction of this example
+START_POSITION: bottom-left :: the strike team enters from the southern approach toward the colony that offers the pact
 MISSION_HOOK: a strike team earns a colony through a pact :: distinct objective shape and layout from the other examples
 DEFEAT_CONDITION: hero-survival :: it matches the pressure and story of this example
 

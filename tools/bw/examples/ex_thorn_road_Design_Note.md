@@ -29,7 +29,7 @@ SIDE_OBJECTIVE: Destroy the Terran listening post :: destroy :: info
 
 ## Mission type
 MISSION_TYPE: escort :: none :: 1
-START_POSITION: bottom-left :: the start follows the story entry and approach direction of this example
+START_POSITION: bottom-left :: the escort forms at the southern road entrance and travels toward the warp conduit
 MISSION_HOOK: escort the archivist along the ambushed road :: distinct objective shape and layout from the other examples
 DEFEAT_CONDITION: escortee :: it matches the pressure and story of this example
 

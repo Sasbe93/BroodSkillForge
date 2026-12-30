@@ -127,6 +127,16 @@ try:
     case('briefing: map file reports the heading and the missing count',
          has(SD.run(bad_brief), 'briefing objectives') == 1)
 
+
+    case('briefing: lowercase words after and are not a name list',
+         bprobs('- Destroy the hydralisks and use a flanking route.') == [])
+    case('briefing: counted unit types joined by and pass',
+         bprobs('Destroy 3 Hatcheries and Pylons.') == [])
+    case('briefing: singular Nexus does not require a count',
+         bprobs('- Destroy the enemy Nexus before the timer runs out.') == [])
+    case('briefing: two named places still fail',
+         any('named targets' in p for p in bprobs('- Destroy the West Nest and the East Nest.')))
+
     # ---- campaign variety (check 47): start position, hook/motif, defeat condition
     good = make(note())
     out = MV.run(good, prev=[])
@@ -217,7 +227,7 @@ try:
                        tech=K.tech_level('Protoss', 'late', drop={69}))
     out = TR.run(silent_lock)
     case('tech: justified but unannounced lock fails',
-         any('never mention Shuttle' in l for l in out), out)
+         any('do not say that Shuttle is locked' in l for l in out), out)
 
     # ---- allied computer vision (check 35)
     # builder would add the shared-vision flag itself; ally_no_vision stops it, the note stays silent
@@ -247,6 +257,121 @@ try:
                        ally_no_vision={1})
     case('vision: documented computer-pair exception passes',
          has(AV.run(pair_exempt), 'ally_shared_vision', 'OK') == 1)
+
+    # ---- review follow-up: force-owned defeats, switch protection, predecessor notes, sidecars
+    import types
+    M = sclib.Map
+    C, A = M.cond, M.act
+    always = C(22)
+    zero = C(1, qty=0, cmp=10)
+    defeat_reason = [A(9, s=1), A(4, time=2000), A(2)]
+    late_timer = A(14, time=600, mod=7)
+    def mock_view(trigs, forces=(0, 1, 1, 3, 3, 3, 3, 3)):
+        v = types.SimpleNamespace(trigs=[(list(c), list(a), set(o)) for o, c, a in trigs],
+                                  hum={0}, U=[], forces=list(forces))
+        v.grp = lambda p, own: [p]
+        v.st = lambda i: 'The mission is lost.' if i == 1 else ''
+        return v
+    def guards(trigs, forces=(0, 1, 1, 3, 3, 3, 3, 3)):
+        g, r = BD.defeat_problems(mock_view(trigs, forces))
+        return len(g), len(r)
+    late = ([0], [always], [A(4, time=20000), late_timer])
+    for owner in (0, 13, 17, 18, 19, 20, 21):
+        if owner == 13:
+            continue
+        forces = [owner - 18 if owner >= 18 else 0, 3, 3, 3, 3, 3, 3, 3]
+        got = guards([late, ([owner], [zero], [A(2)])], forces)
+        case(f'defeat: unguarded countdown defeat for owner {owner} containing the human fails', got == (1, 1), got)
+    for owner in (19, 20, 21, 1):
+        got = guards([late, ([owner], [zero], [A(2)])], (0, 3, 2, 3, 3, 3, 3, 3) if owner == 1 else
+                     (0, owner - 18, owner - 18, 0, 0, 0, 0, 0))
+        case(f'defeat: defeat trigger for owner {owner} without the human is not flagged', got == (0, 0), got)
+    sw = lambda n: C(11, cmp=2, res=n)
+    setsw = lambda n: A(13, num=n, mod=4, flags=4)
+    countdown_armed = ([0], [always], [A(4, time=20000), late_timer, setsw(9)])
+    got = guards([countdown_armed, ([0], [zero, sw(9)], defeat_reason)])
+    case('defeat: switch set after the countdown protects the defeat', got == (0, 0), got)
+    got = guards([late, ([0], [always], [setsw(9)]), ([0], [zero, sw(9)], defeat_reason)])
+    case('defeat: switch set at mission start does not protect the defeat', got == (1, 0), got)
+    got = guards([([0], [always], [setsw(9), A(4, time=20000), late_timer]), ([0], [zero, sw(9)], defeat_reason)])
+    case('defeat: switch set before the countdown does not protect the defeat', got == (1, 0), got)
+    got = guards([late, ([0], [zero, sw(9)], defeat_reason)])
+    case('defeat: switch that no trigger sets does not protect the defeat', got == (1, 0), got)
+    got = guards([countdown_armed, ([0], [sw(9)], [setsw(10)]), ([0], [zero, sw(10)], defeat_reason)])
+    case('defeat: chained switch after an armed switch protects the defeat', got == (0, 0), got)
+    absent = C(2, player=0, qty=0, unit=65, cmp=10)
+    got = guards([([0], [C(2, player=0, qty=1, unit=65, cmp=0)], [setsw(11)]), ([0], [absent, sw(11)], defeat_reason)])
+    case('defeat: switch armed when a unit appears protects a unit-absence defeat', got == (0, 0), got)
+    got = guards([([0], [always], [setsw(11)]), ([0], [absent, sw(11)], defeat_reason)])
+    case('defeat: switch set at start does not protect a unit-absence defeat', got == (1, 0), got)
+
+    d = os.path.join(TMP, 'markdown_predecessor')
+    cur = make(note(), name='M2_Fixture', folder=d)
+    md = os.path.join(d, 'previous.md')
+    with open(md, 'w') as f:
+        f.write(note())
+    out = MV.campaign_variety(cur, [md])
+    text = chr(10).join(out)
+    case('variety: markdown predecessor with repeated start, hook and defeat fails',
+         len(out) == 1 and out[0].startswith('FAIL') and len([l for l in out[0].splitlines() if '- ' in l[:7]]) == 3
+         and all(k in text for k in ('same start sector', 'MISSION_HOOK repeats', 'same defeat condition')), out)
+    with open(md, 'w') as f:
+        f.write(note(sector='top-left', hook='defend the northern ridge', defeat='timer'))
+    out = MV.campaign_variety(cur, [md])
+    case('variety: markdown predecessor with different start, hook and defeat passes', len(out) == 1 and out[0].startswith('OK'), out)
+
+    d = os.path.join(TMP, 'sidecar_only')
+    cur = make(None, name='M2_Fixture', folder=d)
+    with open(os.path.join(d, 'build_info.json'), 'w') as f:
+        f.write(note())
+    out = MV.campaign_variety(cur, [])
+    text = chr(10).join(out)
+    case('variety: shared sidecar cannot declare the start, hook or defeat',
+         len(out) == 1 and out[0].startswith('FAIL') and all(('lacks' in text and k in text) for k in ('START_POSITION', 'MISSION_HOOK', 'DEFEAT_CONDITION')), out)
+    with open(os.path.join(d, 'Design_Note_M2_Fixture.md'), 'w') as f:
+        f.write(note())
+    with open(os.path.join(d, 'build_info.json'), 'w') as f:
+        f.write(note(sector='top-right'))
+    out = MV.campaign_variety(cur, [])
+    case('variety: own design note passes despite a conflicting sidecar', len(out) == 1 and out[0].startswith('OK'), out)
+
+    d1 = os.path.join(TMP, 'sidecar_repeat1')
+    d2 = os.path.join(TMP, 'sidecar_repeat2')
+    prevmap = make(note(), name='M1_Fixture', folder=d1)
+    cur = make(note(), name='M2_Fixture', folder=d2)
+    with open(os.path.join(d2, 'build_info.json'), 'w') as f:
+        f.write('START_POSITION_REPEAT_OK: the story returns to the same base' + chr(10))
+    out = MV.campaign_variety(cur, [prevmap])
+    case('variety: sidecar cannot grant a repeat exemption',
+         sum(1 for l in out if l.startswith('FAIL') and 'same start sector' in l) == 1, out)
+
+    late_units = set(TR.TOP['Protoss']) | set(TR.MID['Protoss']) | TR.early_roster('Protoss')
+    shuttle = 69
+    zealot = next(u for u in TR.early_roster('Protoss') if TR.MM.uname(u) == 'Protoss Zealot')
+    # A middle-tier Zerg Lurker requires the lower-tier Hydralisk.
+    lurker = next(u for u in TR.MID['Zerg'] if TR.MM.uname(u) == 'Zerg Lurker')
+    hydra = next(u for u in TR.early_roster('Zerg') if TR.MM.uname(u) == 'Zerg Hydralisk')
+    out = TR.inverted_locks('Zerg', {lurker} | (TR.early_roster('Zerg') - {hydra}), '', '')
+    case('tech: early-tier Hydralisk locked while its middle-tier Lurker is open fails',
+         len(out) == 1 and 'Hydralisk' in out[0], out)
+    mid_only = (set(TR.MID['Protoss']) | TR.early_roster('Protoss')) - {zealot}
+    out = TR.inverted_locks('Protoss', mid_only, '', '')
+    case('tech: Zealot locked with only unrelated middle-tier production open passes', out == [], out)
+    templar = next(u for u in TR.TOP['Protoss'] if TR.MM.uname(u) == 'Protoss High Templar')
+    out = TR.inverted_locks('Protoss', mid_only | {templar} | set(TR.TOP['Protoss']), '', '')
+    case('tech: early-tier Zealot locked while higher-tier Gateway units are open fails',
+         len(out) == 1 and 'Zealot' in out[0], out)
+    out = TR.inverted_locks('Protoss', mid_only | {zealot}, '', '')
+    case('tech: all lower tiers available passes', out == [], out)
+    exemption = 'TECH_LOCK_OK: Shuttle :: this mission has no transport mechanic'
+    out = TR.inverted_locks('Protoss', late_units - {shuttle}, exemption, 'escort the enemy shuttle')
+    case('tech: merely naming the locked unit in the briefing fails',
+         len(out) == 1 and 'do not say that Shuttle' in out[0], out)
+    out = TR.inverted_locks('Protoss', late_units - {shuttle}, exemption, 'shuttles cannot be warped in during this mission')
+    case('tech: briefing that states the lock passes', out == [], out)
+    case('briefing: named places still fail when a count is stated',
+         sum('named targets' in p for p in bprobs('- Destroy the 2 bases at West Nest and East Nest.')) == 1)
+
 finally:
     shutil.rmtree(TMP, ignore_errors=True)
 
