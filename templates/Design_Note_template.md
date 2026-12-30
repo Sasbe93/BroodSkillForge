@@ -32,6 +32,10 @@ place, reach or hold a place, escort, gain an ally, a secret, a choice. At most 
 never in two neighbouring missions. The reward follows from the objective (see Rewards below), none is fine.
 Checked by side_objective_variety (exception: SIDE_OBJECTIVE_REPEAT_OK: <reason>):
 SIDE_OBJECTIVE: <name> :: <rescue|capture|protect|reach|hold|escort|ally|secret|collect|choice|destroy|other> :: <units|tech|base|ally|info|none|resources>
+RESCUE_WHY: <name> :: <who is stranded> :: <why they matter> :: <what changes because they were rescued>   (only for a rescue side objective)
+(Do not repeat the same side-objective type in consecutive chapters and do not use rescue in most chapters;
+SIDE_OBJECTIVE_REPEAT_OK: <concrete reason> only when the campaign design explicitly justifies it. Say how this
+type differs from the previous chapters and why it follows from this place, faction and story beat.)
 
 ## Rewards
 One line per reward. The reward is what the objective yields in the story, with a source the player sees (freed
@@ -58,6 +62,10 @@ and more than 3 of a newly unlocked unit only with a reason:
 START_SETUP: <no-base|build-up|small-base|established> :: <story reason>
 START_DEFENSE_WHY: <what> :: <reason>          (only if more than 2 towers at start)
 START_GIFT_WHY: <unit or building> :: <reason>  (only for a ready new building or more than 3 of a new unit)
+Every starting unit is usable from minute one in its expected role (check 88): no dead weight locked behind
+research, a missing merge partner, building, energy or upgrade. Delayed usefulness only as documented design,
+told to the player, and never counted as combat strength in POWER_BUDGET:
+STARTING_UNIT_OK: <unit> :: <reason and how the player is told>   (only for deliberate delayed usefulness)
 
 ## Rescue groups and signals
 For each rescuable group, state how and where it joins and list every unit and building the transfer hands over; name intended
@@ -157,8 +165,10 @@ breaking an enemy base.)
 - Pathing blockers: none (campaign maps never use them).
 - Points of interest: something to find in most areas (caches, side objectives, guarded expansions, lore scenes), also on
   plateaus; at most 40 % of the walkable 32x32 areas empty (check 64): EMPTY_AREA_OK: <area> :: <reason>
-- Doodads: each area has its own mix (no single doodad over half of an area; check 63). Wrecks and bones only with a
-  story reason: WRECKAGE_WHY: <what battle or crash left them, and where the player sees that in the story>
+- Doodads: each area has its own mix (no single doodad over half of an area; check 63), placed by place design
+  (landmark, habitat, route dressing, ruin/battlefield storytelling), never scattered for a density quota.
+  Intentional dense dressing is declared: DOODAD_CLUSTER_WHY: <x,y> :: <forest|ruin|wreck site|habitat|landmark|route dressing> :: <reason>
+  Wrecks and bones only with a story reason: WRECKAGE_WHY: <what battle or crash left them, and where the player sees that in the story>
 - Enemy bases are built for this map, never copied from an example or an earlier output (check 67):
   BASE_COPY_OK: <map> :: <reason>
 
@@ -168,16 +178,23 @@ PHASES: base, explore, combat, defense, boss
 
 ## Intended Playstyle
 ## Characters
+Character bible per recurring character (check 32); a character without these is a name, not a person.
+CHAPTER_STAKE: <character> :: <what they personally stand to lose or gain beyond the military objective> :: <beat where that stake changes: decision, loss or disagreement>
 ### <Name>
 - Gender: <female|male|none>
 - Unit: <portrait unit and why it fits: no SCV/worker for a named officer, a woman through a female-voiced unit (check 65)>
 - Trait:
-- Goal:
-- Weakness:
+- Goal: <what they want>
+- Weakness: <fear or flaw>
 - Voice:
+- Fingerprint: <vocabulary, sentence shape, what they never say>
+- Relationship: <to at least one other character, and its friction>
+- Change: <how they change across chapters; earlier events visibly affect later dialogue>
 - Tone:
 - Moments:
 - First appearance (mission; later missions do not reintroduce this character):
+(Vary who speaks: not the same two voices in every scene of a larger cast; SPEAKER_CAST_OK: <reason> only for
+a deliberately two-voice chapter. The self-review records the blind-speaker test.)
 
 ## New content
 ### <id> <Name> (unit/hero/building, role)

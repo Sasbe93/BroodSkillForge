@@ -84,6 +84,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Manual.
 - **Enforcement:** manual
 
+### BW-CHARACTERS-DISTINCT-WITH-STAKES: Characters are distinguishable and something personal is at stake
+
+- **Rule:** Every recurring character has a character bible in the campaign outline or design note: want (Goal), fear or flaw (Weakness), a relationship to at least one other character, a speech fingerprint (vocabulary, sentence shape, what they never say), and how they change across chapters. A character without these is a name, not a person. Vary who speaks: not the same two or three voices in every briefing and scene; secondary characters get the lines where they have something at stake, and main characters are sometimes silent, wrong, or in conflict instead of agreeing in rotation. Each chapter states what a named character personally stands to lose or gain beyond the military objective (`CHAPTER_STAKE:`), and at least one dialogue beat shows that stake changing (a decision, a loss, a disagreement), not only objective exposition. Earlier chapters visibly affect later dialogue (grudges, debts, changed trust), so the campaign reads as one story about people. The self-review records the blind-speaker test: cover the speaker names in a scene; if the lines could be swapped without anyone noticing, rewrite.
+- **Why:** Playtest feedback: every dialogue felt the same, the same small set of speakers talked in every scene, characters were indistinguishable, and the story felt meaningless because nothing personal was at stake for anyone. Short, restrained, race-true lines still fail when all speakers sound interchangeable.
+- **Verify:** Checks: `check_characters`. Check 32 fails a missing bible field, a missing or misattributed CHAPTER_STAKE, and the same two voices carrying every line of a 3+-character cast (SPEAKER_CAST_OK only for a deliberate two-voice chapter). Blind-speaker test, conflict and continuity are judgement, recorded in the self-review.
+- **Enforcement:** partial
+
 ### BW-DO-NOT-SPOIL-OPTIONAL-CONTENT: Optional content and secrets are not explained
 
 - **Rule:** Dialogue does not spoil optional content (a prison ship, rewards); spawned specials and secrets need no explanatory comment, the player discovers their use. Rewards are described vaguely, never with exact amounts.

@@ -6,6 +6,7 @@ Errors caught by checks or reported by players can flow back into BroodSkillForg
 
 Submitting agents must send **only genuinely considered feedback**. Before creating or submitting a report, check every item below:
 
+- **General rule first** — State the general rule before the case: the defect class, its scope, and correct behaviour (`--general-rule`). The concrete observed case is only an example, never the whole issue; title and body must not be limited to it. Check neighbouring variants before filing (other races/factions, unit/building types, mission types, the same pattern in other systems) and name them (`--neighbouring-variants`), so the fix and its check cover the class, not the instance. If an existing open issue is too specific, generalize it instead of filing a second narrow issue. Checks and selftests derived from feedback assert the general property across variants.
 - **Concrete evidence** — State what was observed, where it happened, and the reproducible symptom or check output. Vague impressions ("felt weird", "too hard") without concrete context are not actionable.
 - **Reasoned design rationale** — Explain *why* this is a real technical defect or generalizable design lesson rather than a matter of taste or a single player's personal preference.
 - **One map's quirk is not a universal rule** — Never extrapolate a single map's special setup into a rigid rule for every map.
@@ -14,13 +15,14 @@ Submitting agents must send **only genuinely considered feedback**. Before creat
 
 ### Pre-submission self-check (required before `submit.py`)
 
-1. Do I have concrete, reproducible evidence (check output, exact gameplay moment, or verified defect)?
-2. Is this a real defect or generalizable lesson — not just personal taste or one map's isolated quirk?
-3. Does the proposed lesson preserve mission variety (scoped to its mission type/context, no "Schema F", allows justified Design Note exceptions)?
-4. Does it strengthen quality without weakening checks, lowering thresholds, or trivializing gameplay challenge?
-5. Is the text completely sanitized (no map names, story spoilers, paths, usernames, emails, or game files)?
-6. Did I check OPEN issues first so I do not file a duplicate? (`submit.py` checks automatically: exact signature matches comment on the existing issue instead of filing; similar candidates pause for `--comment-on <N>` or `--distinct "<reason>"`.)
-7. If you already solved the problem, state the root cause and the exact solution in the issue. Set `--solved yes` when creating the report; `report.py`, `submit.py`, and `triage_check.py` refuse a report marked solved whose `root_cause` or `fix_applied` is empty.
+1. Did I state the general rule first (defect class, scope, correct behaviour) with the observed case only as an example, and check and name the neighbouring variants?
+2. Do I have concrete, reproducible evidence (check output, exact gameplay moment, or verified defect)?
+3. Is this a real defect or generalizable lesson — not just personal taste or one map's isolated quirk?
+4. Does the proposed lesson preserve mission variety (scoped to its mission type/context, no "Schema F", allows justified Design Note exceptions)?
+5. Does it strengthen quality without weakening checks, lowering thresholds, or trivializing gameplay challenge?
+6. Is the text completely sanitized (no map names, story spoilers, paths, usernames, emails, or game files)?
+7. Did I check OPEN issues first so I do not file a duplicate? (`submit.py` checks automatically: exact signature matches comment on the existing issue instead of filing; similar candidates pause for `--comment-on <N>` or `--distinct "<reason>"`.)
+8. If you already solved the problem, state the root cause and the exact solution in the issue. Set `--solved yes` when creating the report; `report.py`, `submit.py`, and `triage_check.py` refuse a report marked solved whose `root_cause` or `fix_applied` is empty.
 
 ## How the loop works
 
@@ -83,6 +85,8 @@ Machine-readable schema: [`docs/feedback-report.schema.json`](feedback-report.sc
 | `root_cause` | Sanitized root cause |
 | `fix_applied` | Sanitized fix summary |
 | `pattern` | Generic, context-scoped reusable pattern sentence |
+| `general_rule` | The general rule stated first: defect class, scope, correct behaviour; the observed case is only an example |
+| `neighbouring_variants` | Neighbouring variants checked before filing (other races/factions, unit/building types, mission types, same pattern elsewhere) |
 | `evidence` | Concrete observation, check output, or reproducible symptom |
 | `rationale` | Why this is a real defect/lesson rather than personal taste |
 | `scope` | Mission types/context where this applies (preserves mission variety) |

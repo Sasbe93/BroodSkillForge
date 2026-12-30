@@ -5,7 +5,7 @@ refuses the map when the file is missing, a question is unanswered, an answer is
 25 words, generic, the same as another answer, or copied from another map's self-review. It also refuses an answer
 that admits content was added to reach a metric ("that carried the action count over the band"): such content is
 forbidden, remove it or give it a reason the player feels (docs/quality-bar.md, Anti-gaming).
-Brood War maps answer Q1-Q18; `tools/bw/check_review_claims.py` compares the answers with the check data and fails
+Brood War maps answer Q1-Q21; `tools/bw/check_review_claims.py` compares the answers with the check data and fails
 claims the data contradicts ("every revealer is removed" while one stays).
 
 Answer as the player who plays the map for the first time, not as the builder. Every answer names concrete
@@ -70,3 +70,18 @@ Lines starting with '>' are hints and are ignored. Write "none" only with the re
 
 ## Q18 How non-obvious mechanics are signalled
 > every non-obvious interaction (beacon hold, zone-stay, escorting, conditional reward or cap) and the concrete in-game effect, timer, objective line or spoken hint that teaches it
+
+## Q19 Editor-view doodad distribution
+> the whole map (or quadrants) in an editor-style view: where doodads cluster, what place each cluster dresses
+> (landmark, habitat, route, ruin, battlefield), and which areas are deliberately bare; counts alone are no answer
+
+## Q20 Blind-speaker test, stakes and speaker distribution
+> cover the speaker names in one scene: could the lines be swapped between characters without anyone noticing?
+> who speaks in each briefing/scene and who stays silent, wrong or in conflict; the CHAPTER_STAKE and the beat
+> where it changes; how earlier chapters visibly affect this dialogue (grudges, debts, changed trust)
+
+## Q21 Starting force usable from minute one, side-objective variety
+> every starting unit/building and what it can do at second 0 in its expected role (research, merge partner,
+> building, energy, upgrade prerequisites met or STARTING_UNIT_OK with how the player is told); that no
+> not-yet-usable unit is counted as combat strength; this chapter's side-objective type against the previous
+> chapters (no repeat in consecutive chapters, rescue not in most chapters, RESCUE_WHY where rescue is used)

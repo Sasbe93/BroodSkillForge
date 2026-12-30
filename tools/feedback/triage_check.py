@@ -193,14 +193,22 @@ def evaluate_report(report: dict) -> dict:
     root_cause = str(report.get("root_cause") or "").strip()
     fix_applied = str(report.get("fix_applied") or "").strip()
     pattern = str(report.get("pattern") or "").strip()
+    general_rule = str(report.get("general_rule") or "").strip()
+    variants = str(report.get("neighbouring_variants") or "").strip()
     evidence = str(report.get("evidence") or "").strip()
     rationale = str(report.get("rationale") or "").strip()
     scope = str(report.get("scope") or "").strip()
 
-    combined = "\n".join(p for p in (msg, root_cause, fix_applied, pattern, evidence, rationale, scope) if p)
+    combined = "\n".join(p for p in (msg, root_cause, fix_applied, pattern, general_rule, variants, evidence, rationale, scope) if p)
     hard_flags = _scan_text(combined)
 
     quality_warnings: list[str] = []
+    if not _is_filled(general_rule):
+        quality_warnings.append("missing-general-rule: state the general rule first (defect class, scope, correct behaviour); the observed case is only an example")
+    elif general_rule.lower() == msg.lower() or len(general_rule.split()) < 8:
+        quality_warnings.append("general-rule-too-specific: the general rule merely repeats the observed case; name the defect class and its scope, not one unit/building/trigger")
+    if not _is_filled(variants):
+        quality_warnings.append("missing-neighbouring-variants: check neighbouring variants (other races/factions, unit/building types, mission types, same pattern in other systems) and name them")
     if not _is_filled(evidence):
         quality_warnings.append("missing-evidence: no concrete evidence/reproduction details provided")
     if not _is_filled(rationale):
@@ -252,6 +260,8 @@ def evaluate_issue_text(title: str, body: str, is_quality: bool = False) -> dict
         "solved": _parse_section(body, "Already solved?"),
         "fix_applied": _parse_section(body, "Fix applied") or _parse_section(body, "Solution applied"),
         "pattern": _parse_section(body, "Generic design lesson") or _parse_section(body, "Generic pattern sentence"),
+        "general_rule": _parse_section(body, "General rule"),
+        "neighbouring_variants": _parse_section(body, "Neighbouring variants checked"),
         "evidence": _parse_section(body, "Evidence"),
         "rationale": _parse_section(body, "Design rationale"),
         "scope": _parse_section(body, "Mission scope"),
@@ -287,7 +297,7 @@ def evaluate_comment_text(text: str) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Check a feedback report JSON for quality and poisoning signals.")
     ap.add_argument("report", help="Path to feedback report JSON")
-    ap.add_argument("--strict", action="store_true", help="Exit non-zero on quality warnings too (missing evidence/rationale/scope)")
+    ap.add_argument("--strict", action="store_true", help="Exit non-zero on quality warnings too (missing general rule/variants/evidence/rationale/scope)")
     ap.add_argument("--json", action="store_true", dest="as_json", help="Print machine-readable JSON result")
     args = ap.parse_args(argv)
 

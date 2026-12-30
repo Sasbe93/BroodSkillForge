@@ -348,6 +348,12 @@ def build_occurrence_comment(report: dict) -> str:
             "### Generic design lesson",
             clean.get("pattern") or "_To be summarized._",
             "",
+            "### General rule",
+            clean.get("general_rule") or "_Not stated: the observed case must not be the whole issue._",
+            "",
+            "### Neighbouring variants checked",
+            clean.get("neighbouring_variants") or "_Not checked._",
+            "",
             "### Evidence",
             clean.get("evidence") or "_None provided._",
             "",
@@ -387,6 +393,12 @@ def build_occurrence_comment(report: dict) -> str:
         "### Generic pattern sentence",
         clean.get("pattern") or "_To be summarized._",
         "",
+        "### General rule",
+        clean.get("general_rule") or "_Not stated: the observed case must not be the whole issue._",
+        "",
+        "### Neighbouring variants checked",
+        clean.get("neighbouring_variants") or "_Not checked._",
+        "",
         "### Evidence",
         clean.get("evidence") or "_None provided._",
         "",
@@ -414,7 +426,7 @@ def build_issue(report: dict, distinct_reason: str = "") -> tuple[str, str, list
 
     if rtype == "playtest-feedback":
         cat = (clean.get("category") or "other").strip().lower()
-        short = (clean.get("pattern") or clean.get("normalized_message") or cat).replace("\n", " ").strip()
+        short = (clean.get("general_rule") or clean.get("pattern") or clean.get("normalized_message") or cat).replace("\n", " ").strip()
         if len(short) > 72:
             short = short[:69].rstrip() + "..."
         title = f"[quality-feedback] {cat}: {short} ({sig})"
@@ -449,6 +461,12 @@ def build_issue(report: dict, distinct_reason: str = "") -> tuple[str, str, list
             "### Generic design lesson",
             clean.get("pattern") or "_To be summarized._",
             "",
+            "### General rule",
+            clean.get("general_rule") or "_Not stated: the observed case must not be the whole issue._",
+            "",
+            "### Neighbouring variants checked",
+            clean.get("neighbouring_variants") or "_Not checked._",
+            "",
             "### Evidence",
             clean.get("evidence") or "_None provided._",
             "",
@@ -479,7 +497,7 @@ def build_issue(report: dict, distinct_reason: str = "") -> tuple[str, str, list
         return title, body, labels, "quality-feedback.yml"
 
     cid = clean.get("check_id") or "player-report"
-    short = (clean.get("pattern") or clean.get("normalized_message") or cid).replace("\n", " ").strip()
+    short = (clean.get("general_rule") or clean.get("pattern") or clean.get("normalized_message") or cid).replace("\n", " ").strip()
     if len(short) > 72:
         short = short[:69].rstrip() + "..."
     title = f"[forge-lesson] {cid}: {short} ({sig})"
@@ -513,6 +531,12 @@ def build_issue(report: dict, distinct_reason: str = "") -> tuple[str, str, list
         "",
         "### Generic pattern sentence",
         clean.get("pattern") or "_To be summarized._",
+        "",
+        "### General rule",
+        clean.get("general_rule") or "_Not stated: the observed case must not be the whole issue._",
+        "",
+        "### Neighbouring variants checked",
+        clean.get("neighbouring_variants") or "_Not checked._",
         "",
         "### Evidence",
         clean.get("evidence") or "_None provided._",
@@ -626,7 +650,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="Print title, labels, body, and URL without calling gh")
     ap.add_argument("--url-only", action="store_true", help="Print a prefilled GitHub issue URL instead of calling gh")
     ap.add_argument("--repo", default="", help="Override GitHub owner/repo slug")
-    ap.add_argument("--strict", action="store_true", help="Refuse submission when evidence, rationale, or scope are missing")
+    ap.add_argument("--strict", action="store_true", help="Refuse submission when general rule, neighbouring variants, evidence, rationale, or scope are missing")
     ap.add_argument("--allow-flagged", action="store_true", help="Maintainer testing only: do not block locally on suspicious flags")
     ap.add_argument("--comment-on", type=int, default=0, metavar="N", help="Comment on existing open issue #N instead of filing a new issue")
     ap.add_argument("--distinct", default="", metavar="REASON", help="One-line reason why this report is distinct from similar open issues")
@@ -634,6 +658,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--solved", default=None, choices=("yes", "no"), help="Already solved? 'yes' marks the report solved and requires a root cause and fix/solution")
     ap.add_argument("--root-cause", default=None, help="Override/fill the report's root cause before submitting")
     ap.add_argument("--fix", default=None, help="Override/fill the report's fix/solution applied before submitting")
+    ap.add_argument("--general-rule", default=None, help="Override/fill the general rule (defect class and scope; the case is only an example)")
+    ap.add_argument("--neighbouring-variants", default=None, help="Override/fill the neighbouring variants checked")
     args = ap.parse_args(argv)
 
     if args.comment_on and args.distinct:
@@ -655,6 +681,10 @@ def main(argv: list[str] | None = None) -> int:
         report["root_cause"] = sanitize_text(args.root_cause, max_len=600)
     if args.fix is not None:
         report["fix_applied"] = sanitize_text(args.fix, max_len=600)
+    if args.general_rule is not None:
+        report["general_rule"] = sanitize_text(args.general_rule, max_len=600)
+    if args.neighbouring_variants is not None:
+        report["neighbouring_variants"] = sanitize_text(args.neighbouring_variants, max_len=600)
     solved_missing = solved_missing_fields(report)
     if solved_missing:
         print(solved_refusal_message(solved_missing), file=sys.stderr)
@@ -679,7 +709,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  FLAG: {fl}", file=sys.stderr)
         return 3
     if args.strict and triage["quality_warnings"]:
-        print("submission blocked (--strict): fill --evidence, --rationale, and --scope before submitting.", file=sys.stderr)
+        print("submission blocked (--strict): fill --general-rule, --neighbouring-variants, --evidence, --rationale, and --scope before submitting.", file=sys.stderr)
         return 3
 
     distinct_reason = ""

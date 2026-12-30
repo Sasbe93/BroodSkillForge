@@ -8,7 +8,8 @@ Tick every line before you build a map. Each line points to the rule docs in `do
       VARIETY filled with concrete values of this map.
 - [ ] The enemy is clearly stronger than the player and owns more than one base or outpost (GEN-ENEMY-HAS-OUTPOSTS).
 - [ ] The first fight comes before the main objective can be done (GEN-FIRST-CONTACT-BEFORE-COMPLETION).
-- [ ] Characters have traits, goals and flaws; a recurring antagonist where the campaign has one.
+- [ ] Characters have a bible (want, fear/flaw, relationship, speech fingerprint, change across chapters), each chapter a CHAPTER_STAKE, and speakers vary (GEN-MEMORABLE-CHARACTERS, BW-CHARACTERS-DISTINCT-WITH-STAKES); a recurring antagonist where the campaign has one.
+- [ ] Every starting unit is usable from minute one in its expected role, prerequisites met or delayed usefulness documented and told to the player (BW-STARTING-UNITS-USABLE); side-objective type differs from the previous chapter and rescue is not the default (BW-SIDE-OBJECTIVES-VARY).
 - [ ] Terrain plan: several height levels with ramps, varied organic edges, landmarks, no large empty areas, a tileset
       that differs from the previous mission.
 - [ ] Every objective, timer, hazard and special building is introduced in the story before the player meets it.

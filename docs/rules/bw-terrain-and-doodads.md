@@ -30,9 +30,9 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### BW-DOODAD-MIX-PER-AREA: Each area has its own doodad mix; wrecks only with a reason
 
-- **Rule:** Give every region of the map its own look: a different doodad mix and density per area, no single mix everywhere. Wreckage and ruins need a story reason (a `WRECKAGE_WHY:` line) and never dominate a map; no tile-patch doodads that sit on visible rectangles.
-- **Why:** One doodad mix covered the whole map and wrecks were 41 % of all doodads, so every area looked the same.
-- **Verify:** Checks: `check_doodad_variety`. Look at the top-down preview region by region.
+- **Rule:** Give every region of the map its own look: a different doodad mix and density per area, no single mix everywhere. Wreckage and ruins need a story reason (a `WRECKAGE_WHY:` line) and never dominate a map; no tile-patch doodads that sit on visible rectangles. Doodads are placed by place design (landmark, ecology/habitat, route dressing, ruin or battlefield storytelling), never scattered to satisfy a density quota, and a density or coverage metric must not reward or require uniform scattering. A large dense cluster on otherwise empty ground is filler unless the map's own design note declares it as intentional dense dressing (`DOODAD_CLUSTER_WHY: <x,y> :: <forest|ruin|wreck site|habitat|landmark|route dressing> :: <reason>`). Before delivery, review an editor-style view of the whole map (or quadrants) and judge doodad distribution explicitly, not only counts; record that judgement in the self-review.
+- **Why:** One doodad mix covered the whole map and wrecks were 41 % of all doodads, so every area looked the same; another mission had two large dense clusters scattered across empty ground that read as filler in the editor view because nobody reviewed the whole map before delivery.
+- **Verify:** Checks: `check_doodad_variety`. Region mix, dominant doodad, wreckage reason and cluster_filler (check 63); look at the top-down preview region by region and record the editor-view doodad judgement in the self-review.
 - **Enforcement:** automated
 
 ### BW-SOMETHING-TO-FIND: Most areas hold something to find; no empty plateaus

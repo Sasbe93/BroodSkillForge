@@ -23,6 +23,7 @@ A Protoss host holds the relays with pickets and expands from its base in the ea
 
 ## Side objectives
 SIDE_OBJECTIVE: Find the stranded Goliath crew :: rescue :: units
+RESCUE_WHY: Find the stranded Goliath crew :: the stranded Goliath crew :: they hold the relay codes :: their codes restore the uplink
 
 ## Rewards
 REWARD_WHY: Capture all three relay stations :: each relay's Missile Turret joins the player :: the turret standing at the centre of each relay, visible from the start
@@ -87,11 +88,15 @@ PHASES: base, expand, combat, hold
 - Voices: edge-tts; radio filter for the Terrans, echo for the templar; VO markup v1 on every line.
 
 ## Characters
+CHAPTER_STAKE: Major Ines Calder :: she loses the stranded crew if she keeps the schedule :: she waits past the deadline for Varga
 ### Major Ines Calder
 - Trait: brisk, practical
 - Goal: get the call out
 - Weakness: overcommits
 - Voice: clipped, mid
+- Fingerprint: clipped orders and deadlines, never explains twice
+- Relationship: relies on Varga, distrusts Ashai
+- Change: waits for the crew instead of the schedule
 - Tone: firm
 - Moments: "clear the pickets", "now we hold them"
 - Gender: female
@@ -102,6 +107,9 @@ PHASES: base, expand, combat, hold
 - Goal: keep his uplink alive
 - Weakness: panics about equipment
 - Voice: fast, light
+- Fingerprint: machine metaphors and asides, never calls a fault minor
+- Relationship: teases Calder, respects Ashai
+- Change: risks the relay to save the crew
 - Tone: anxious, then elated
 - Moments: starts the clock, cheers every relay, "everyone heard us"
 - Gender: male
@@ -112,6 +120,9 @@ PHASES: base, expand, combat, hold
 - Goal: silence the Terrans
 - Weakness: contempt
 - Voice: deep, slow
+- Fingerprint: measured vows, never raises his voice
+- Relationship: watches Calder, owes Varga a debt
+- Change: breaks his silence to warn them
 - Tone: contemptuous
 - Moments: "you will not speak across this world", taunts at ten minutes
 - Gender: male

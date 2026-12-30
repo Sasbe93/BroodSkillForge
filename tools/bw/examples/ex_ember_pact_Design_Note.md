@@ -103,11 +103,15 @@ PHASES: hero, base, combat, assault
 - Voices: edge-tts; echo for the Protoss, a light filter for the marshal; VO markup v1 on every line.
 
 ## Characters
+CHAPTER_STAKE: Marshal Quill :: he loses his colony if the pact fails :: he lets Protoss troops hold his own gate
 ### Executor Nhal
 - Trait: measured, proud
 - Goal: secure the world for the Protoss
 - Weakness: slow to trust humans
 - Voice: low, formal
+- Fingerprint: formal vows and titles, never uses contractions
+- Relationship: needs Quill and distrusts human promises
+- Change: accepts a human order in the finale
 - Tone: resolute
 - Moments: "we go to the humans first", "we fight together", "now the hive itself"
 - Gender: male
@@ -118,6 +122,9 @@ PHASES: hero, base, combat, assault
 - Goal: keep his people alive
 - Weakness: exhausted
 - Voice: rough, dry
+- Fingerprint: dry understatement and colony slang, never grandstands
+- Relationship: owes Nhal for the warning, protects Seris
+- Change: lets the Protoss hold his gate
 - Tone: wry, then grateful
 - Moments: "didn't think I'd be glad to see you", offers the medics
 - Gender: male
@@ -128,6 +135,9 @@ PHASES: hero, base, combat, assault
 - Goal: wake the old outpost
 - Weakness: impulsive
 - Voice: light, quick
+- Fingerprint: quick questions and sensed images, never states certainty
+- Relationship: idolises Nhal, teases Quill
+- Change: speaks first when the outpost wakes
 - Tone: awed
 - Moments: senses the outpost, "it answers us"
 - Gender: female

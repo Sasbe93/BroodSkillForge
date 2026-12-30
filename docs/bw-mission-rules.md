@@ -72,8 +72,15 @@ See the rule documents:
   formulaic main-building defeat in neighbouring chapters; obvious conditions are not written as objectives.
   [check: 47 campaign_variety]
 - **Nothing after the victory**: no waves or story scheduled after the hard victory. [check: 60 post_victory]
-- **Side objectives vary**; at most one destroy side objective per mission and never in neighbouring missions.
+- **Side objectives vary**; at most one destroy side objective per mission, no side-objective type repeated in
+  consecutive chapters, rescue not in most chapters and never the default (RESCUE_WHY per rescue).
   [check: 50 side_objective_variety]
+- **Every starting unit is usable from minute one** in its expected role; no dead weight locked behind research,
+  a missing merge partner, building, energy or upgrade, and no not-yet-usable unit counted as combat strength.
+  [check: 88 starting_units_usable]
+- **Characters are distinguishable with personal stakes**: character bible (want, fear/flaw, relationship, speech
+  fingerprint, change), CHAPTER_STAKE per chapter, varied speakers, blind-speaker test in the self-review.
+  [check: 32 characters]
 - **Destroy targets survive morphing**: conditions cover the whole morph chain. [check: 49 destroy_target_morph_chain]
 - **Rewards make sense in the story** (`REWARD_WHY`). [check: 59 check_gaming income_ok_masks_quest; fit judgement]
 - **Do not drive the player's army**: timed triggers never order the player's units outside a cutscene.
@@ -111,8 +118,10 @@ See the rule documents:
 - **Real full-size ramps on every elevation tileset, Ice included** (Blizzard evidence: `EXPTerran01`, `EXPZerg02`,
   `EXPZerg Bonus`, `EXPProtoss04`). Ice ramps/cliffs use ring-context matching (`rampctx`). [check: 26 seams, bw_ramp_size]
 - **No three equal, straight, parallel lava or cliff bands with one gap each**; vary ground and doodads. [judgement]
-- **Each area has its own doodad mix**: no area dressed like every other, no single doodad over half of an area.
-  [check: 63 region_sameness, region_dominant; whether it looks good: judgement]
+- **Each area has its own doodad mix**: no area dressed like every other, no single doodad over half of an area,
+  and no large dense doodad cluster scattered on empty ground as density filler (DOODAD_CLUSTER_WHY declares
+  intentional dense dressing); review the editor-style whole-map view before delivery.
+  [check: 63 region_sameness, region_dominant, cluster_filler; whether it looks good: judgement]
 - **Wrecks and bones only with a story reason** (`WRECKAGE_WHY`): more than 15 % or 20 wreck doodads read as a
   battlefield. [check: 63 wreckage_reason]
 - **Points of interest across the map**: caches, side objectives, guarded expansions, lore scenes; at most 40 % of the

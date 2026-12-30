@@ -86,11 +86,15 @@ PHASES: defend, combat
 - Voices: edge-tts with radio filters; VO markup v1 on every line.
 
 ## Characters
+CHAPTER_STAKE: Overseer Bram Kell :: he loses the station crew if the relays stay dark :: he hands the last decision to Oduya
 ### Overseer Bram Kell
 - Trait: stubborn, thrifty
 - Goal: get every miner off the shelf
 - Weakness: cannot leave anything behind
 - Voice: gruff, slow baritone
+- Fingerprint: counts costs aloud, never jokes about losses
+- Relationship: commands Oduya and hides his doubt from her
+- Change: hands her the last relay decision
 - Tone: grim
 - Moments: "nobody gets left in this sand", counts the minutes
 - Gender: male
@@ -101,6 +105,9 @@ PHASES: defend, combat
 - Goal: keep her garrison alive
 - Weakness: hides fear behind speed
 - Voice: clipped, fast
+- Fingerprint: asks what things mean, never uses ranks when angry
+- Relationship: challenges Kell, trusts the relay crews
+- Change: gives the order Kell could not
 - Tone: dry
 - Moments: names the three approaches, calls the fleet in
 - Gender: female

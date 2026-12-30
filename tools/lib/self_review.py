@@ -3,7 +3,7 @@
 is missing or unanswered, an answer is a placeholder, too short, generic (no concrete map reference), or copied
 (the same answer twice, the template's hint text, or another map's self-review), and when it admits that content was
 added to reach a metric ('carried the action count over the band', 'to reach the threshold'). Brood War maps answer
-Q1-Q18 (QUESTIONS + QUESTIONS_BW); tools/bw/check_review_claims.py compares the answers with the check data.
+Q1-Q21 (QUESTIONS + QUESTIONS_BW); tools/bw/check_review_claims.py compares the answers with the check data.
 
 A concrete reference is at least one of: a coordinate '(x, y)' or 'x,y', a time ('90 s', '4:30', 't=120'), a quoted
 or back-quoted name, or a word that is a location, trigger, function, quest or unit name of this map (the vocabulary
@@ -60,6 +60,12 @@ QUESTIONS_BW = [      # review (Brine Errand): Brood War questions after Q8
      'for every phase transition or completed objective set: what the player sees and hears in the next 60 s (dialogue, timer window, objective update, camera, spawn or ending), proving there is no silent dead pause'),
     ('Q18', 'How non-obvious mechanics are signalled',
      'every non-obvious interaction (beacon hold, zone-stay, escorting, conditional reward or cap) and the concrete in-game effect, timer, objective line or spoken hint that teaches it'),
+    ('Q19', 'Editor-view doodad distribution',
+     'the whole map (or quadrants) in an editor-style view: where doodads cluster, what place each cluster dresses, which areas are deliberately bare; counts alone are no answer'),
+    ('Q20', 'Blind-speaker test, stakes and speaker distribution',
+     'cover the speaker names in one scene: could lines be swapped unnoticed; who speaks or stays silent, wrong or in conflict; the CHAPTER_STAKE beat; continuity from earlier chapters'),
+    ('Q21', 'Starting force usable from minute one, side-objective variety',
+     'every starting unit/building and what it can do at second 0; no not-yet-usable unit counted as combat strength; side-objective type against previous chapters'),
 ]
 # admissions that content was added to reach a metric (Cursor's Brine Errand self-review, Q7: 'I added the later
 # ultralisk mixes because a slow walk home still needed pressure ..., and that also carried the action count over the band')

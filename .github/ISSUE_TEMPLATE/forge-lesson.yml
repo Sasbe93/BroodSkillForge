@@ -98,6 +98,22 @@ body:
       required: true
 
   - type: textarea
+    id: general_rule
+    attributes:
+      label: General rule
+      description: State the general rule first - the defect class, its scope, and correct behaviour. The concrete observed case is only an example, never the whole issue; title and body must not be limited to the example.
+    validations:
+      required: true
+
+  - type: textarea
+    id: neighbouring_variants
+    attributes:
+      label: Neighbouring variants checked
+      description: Other races/factions, unit/building types, mission types, and the same pattern in other systems that you checked, so the fix and its check cover the class, not the instance.
+    validations:
+      required: true
+
+  - type: textarea
     id: evidence
     attributes:
       label: Evidence

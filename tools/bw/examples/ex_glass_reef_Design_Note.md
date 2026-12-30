@@ -25,6 +25,7 @@ REWARD_WHY: Find the shrine keepers :: the two high templar keepers join the squ
 
 ## Side objectives
 SIDE_OBJECTIVE: Find the shrine keepers :: rescue :: units
+RESCUE_WHY: Find the shrine keepers :: the stranded shrine keepers :: only they can open the Waygate :: their rite opens the way home
 
 ## Mission type
 MISSION_TYPE: reach :: none :: 0
@@ -80,11 +81,15 @@ PHASES: explore, combat
 - Voices: edge-tts with a light echo (psionic speech); VO markup v1 on every line.
 
 ## Characters
+CHAPTER_STAKE: Praetor Aunvar :: he loses his zealots and his honour if the reef stays shut :: he accepts the keepers help he swore to refuse
 ### Praetor Aunvar
 - Trait: proud, stubborn
 - Goal: bring every one of his zealots home
 - Weakness: too proud to ask the old keepers for help
 - Voice: slow, heavy baritone, short vows
+- Fingerprint: short vows and honour terms, never asks for help directly
+- Relationship: commands Selun, owes Ishra an old debt
+- Change: accepts the keepers stiffly, then gratefully
 - Tone: serious
 - Moments: "shrine first, then home", accepts the keepers stiffly
 - Gender: male
@@ -95,6 +100,9 @@ PHASES: explore, combat
 - Goal: prove she can read the reef
 - Weakness: second-guesses herself
 - Voice: quick, bright
+- Fingerprint: bright questions, repeats readings aloud, never hides doubt
+- Relationship: fears disappointing Aunvar, trusts Ishra
+- Change: reads the reef alone under fire
 - Tone: warm
 - Moments: senses the keepers, warns of the ambush
 - Gender: female
@@ -105,6 +113,9 @@ PHASES: explore, combat
 - Goal: see the Waygate opened again
 - Weakness: trusts no young templar
 - Voice: quiet, slow, amused
+- Fingerprint: dry patience and shrine terms, never hurries a sentence
+- Relationship: tests Aunvar, shelters Selun
+- Change: opens the Waygate for the young templar
 - Tone: cynical
 - Moments: "you took your time"
 - Gender: female

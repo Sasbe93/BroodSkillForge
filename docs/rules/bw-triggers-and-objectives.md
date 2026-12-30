@@ -114,9 +114,9 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### BW-SIDE-OBJECTIVES-VARY: Side objectives and mission types vary
 
-- **Rule:** Choose side objectives from a varied list (rescue, capture, protect, reach or hold, escort, ally, secret, or none); at most one destroy side objective per mission and never in neighbouring missions. Neighbouring missions do not share a mission type pattern.
-- **Why:** Several missions in a row used "destroy a hatchery for resources".
-- **Verify:** Checks: `check_side_objective_variety`, `check_mission_type_variety`. Side-objective and mission-type variety checks.
+- **Rule:** Choose side objectives from a varied list (rescue, capture, protect, reach or hold, escort, ally, secret, collect, choice, destroy, or none), following from the place, faction and story beat of that chapter; at most one destroy side objective per mission. Do not repeat the same side-objective type in consecutive chapters, and do not use rescue in most chapters of a campaign, unless the campaign design explicitly justifies it (`SIDE_OBJECTIVE_REPEAT_OK:` with a concrete reason). Rescue is one type among many, not the default. A rescue needs a specific reason in that chapter (`RESCUE_WHY: <name> :: <who is stranded> :: <why they matter> :: <what changes>`), not just bonus units. The design note names the type and how it differs from the previous chapters. Neighbouring missions do not share a mission type pattern.
+- **Why:** Several missions in a row used "destroy a hatchery for resources"; later every mission seemed to contain something to rescue, and missions felt monotonous and interchangeable.
+- **Verify:** Checks: `check_side_objective_variety`, `check_mission_type_variety`. Check 50 fails a repeated type in consecutive chapters, rescue in most known chapters, and a rescue without RESCUE_WHY; the self-review flags repeated objective types across the campaign.
 - **Enforcement:** automated
 
 ### BW-ALLIANCE-STARTS-WITH-THE-STORY: An alliance brings everything an ally has, at the right moment
@@ -145,6 +145,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Rule:** Units the player gains use the player's tech settings and keep their abilities; a rescued caster with every spell disabled is useless. Allied and rescuable non-hero units and buildings stay neutral until a trigger hands them over; only hero units use the rescuable colour.
 - **Why:** A rescued High Templar had no spells.
 - **Verify:** Checks: `predelivery:24`. Core-ability check.
+- **Enforcement:** partial
+
+### BW-STARTING-UNITS-USABLE: Every starting unit is usable from minute one
+
+- **Rule:** Every unit in the player's starting force is meaningfully usable from minute one, in the role the player would expect from seeing it. A starting unit must not be dead weight because its only function is locked behind research, a missing partner or merge unit, a missing building, missing energy, a locked upgrade, or any other prerequisite the player does not yet have - a caster with no researched spell, a transport that cannot load, a detector that cannot detect yet, a siege or artillery unit that cannot deploy, a worker that cannot harvest, a hero whose abilities are all locked, or a unit whose attack does not work against the enemies it is placed against. The same holds for a starting production building that cannot produce anything. Either the unit starts usable, starts with its prerequisite met, or is not in the starting force. Delayed usefulness is allowed only as documented mission design: the design note justifies it (`STARTING_UNIT_OK: <unit> :: <reason>`) and the player is told. Power-budget accounting must not count a not-yet-usable unit as combat strength.
+- **Why:** Starting forces repeatedly included a single normal caster who could do nothing useful until an ability was researched or a second unit was trained to merge with; until then the unit was dead weight in the starting army. The defect is general, not one unit's.
+- **Verify:** Checks: `check_starting_units`. Check 88 fails dead weight (no weapon, no researched or by-default ability, no merge partner, no other function; a producer that can produce nothing) and warns when a core role is locked at minute one. Energy, targeting against the placed enemies and the power-budget exclusion are reviewed in the self-review.
 - **Enforcement:** partial
 
 ### BW-CHOICE-SIGNALS-ARE-CLEAR: Choices and difficulty beacons are consistent

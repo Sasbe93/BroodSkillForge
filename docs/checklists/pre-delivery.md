@@ -10,8 +10,8 @@ Tick every line before you hand a map over. The gate checks some lines itself; t
       simulation, and I wrote down which.
 - [ ] Every voice line plays real speech (the voice-audio check passed) and no line is cut off by a cinematic.
 - [ ] Quests finish before cinematics, never during one; quest text reveals no reward and no boss mechanic.
-- [ ] I looked at the top-down preview: no square patches, no straight shorelines, no empty quarter, no repeated
-      doodad clusters, edges look like landscape.
+- [ ] I looked at the top-down preview and an editor-style view of the whole map (or quadrants): no square patches, no straight shorelines, no empty quarter, no large dense doodad cluster on empty ground without DOODAD_CLUSTER_WHY, edges look like landscape; the self-review records the doodad-distribution judgement (check 63 cluster_filler).
+- [ ] Blind-speaker test recorded, CHAPTER_STAKE beat present, speaker distribution reviewed (check 32); every starting unit usable at second 0 or STARTING_UNIT_OK (check 88); side-objective type not repeated from the previous chapter, rescue not in most chapters (check 50).
 - [ ] I rendered the final map with `python3 tools/bw/render_terrain.py MAP --key-locations` and visually reviewed
       every crop listed in the index: readable chokepoints and ramps, base layout, resource placement, doodad clutter,
       tileset transitions, and visible, sensible objective sites (BW-KEY-LOCATION-VISUAL-REVIEW, `docs/bw-terrain-render.md`).

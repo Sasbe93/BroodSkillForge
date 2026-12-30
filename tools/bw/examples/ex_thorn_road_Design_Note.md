@@ -108,11 +108,15 @@ PHASES: base, escort, combat
 - Voices: edge-tts; the captain through a radio filter; VO markup v1 on every line.
 
 ## Characters
+CHAPTER_STAKE: Archivist Telar :: he loses the archive if the road falls :: he burns a record to mislead the hunters
 ### Archivist Telar
 - Trait: precise, fussy
 - Goal: deliver every record intact
 - Weakness: slow, anxious under fire
 - Voice: light, quick, a little prim
+- Fingerprint: catalogue terms and dates, never speculates aloud
+- Relationship: serves Vael, pities Hale
+- Change: burns a record to save the road
 - Tone: fussy but brave
 - Moments: counts the two minutes, "older than their whole species", "every record, intact"
 - Gender: male
@@ -123,6 +127,9 @@ PHASES: base, escort, combat
 - Goal: bring the caravan through
 - Weakness: trusts the road too much
 - Voice: low, steady
+- Fingerprint: verdicts and absolutes, never negotiates
+- Relationship: commands Telar, hunts Hale
+- Change: spares the listening post crew once
 - Tone: protective
 - Moments: "ready the escort", points out the listening post
 - Gender: male
@@ -133,6 +140,9 @@ PHASES: base, escort, combat
 - Goal: take the codex for the Dominion
 - Weakness: relies on his listening post
 - Voice: fast, over a radio
+- Fingerprint: field slang and short warnings, never begs
+- Relationship: fears Vael, trusts his post crew
+- Change: surrenders the post to save them
 - Tone: smug, then annoyed
 - Moments: "let them come", "we are blind on the ridge"
 - Gender: male

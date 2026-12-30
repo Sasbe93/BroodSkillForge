@@ -98,6 +98,16 @@
       "type": "string",
       "maxLength": 400
     },
+    "general_rule": {
+      "type": "string",
+      "maxLength": 600,
+      "description": "The general rule stated first: defect class, scope, and correct behaviour. The observed case is only an example, never the whole issue."
+    },
+    "neighbouring_variants": {
+      "type": "string",
+      "maxLength": 600,
+      "description": "Neighbouring variants checked before filing: other races/factions, unit/building types, mission types, and the same pattern in other systems."
+    },
     "evidence": {
       "type": "string",
       "maxLength": 600,

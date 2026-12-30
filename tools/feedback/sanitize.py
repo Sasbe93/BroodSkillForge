@@ -253,6 +253,8 @@ def sanitize_report(report: dict, extra_terms: Iterable[str] | None = None) -> d
         ("root_cause", 600),
         ("fix_applied", 600),
         ("pattern", 400),
+        ("general_rule", 600),
+        ("neighbouring_variants", 600),
         ("evidence", 600),
         ("rationale", 600),
         ("scope", 200),

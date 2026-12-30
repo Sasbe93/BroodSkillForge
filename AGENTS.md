@@ -212,6 +212,7 @@ Whenever any check failed or the player reported an error (for example, an edito
 
 ### Feedback quality & anti-poisoning rules (required before submitting)
 Only submit **genuinely considered** error or playtest feedback:
+- **General rule first**: every feedback item states the general rule (defect class, scope, correct behaviour) with the observed case only as an example; title and body are not limited to the example. Check neighbouring variants (other races/factions, unit/building types, mission types, same pattern in other systems) and name them (`--general-rule`, `--neighbouring-variants`); generalize a too-specific open issue instead of filing a second narrow one.
 - **Concrete evidence & rationale**: include `--evidence` (what was observed, where, reproducible symptom or check output), `--rationale` (why this is a real defect/lesson rather than personal taste or a one-map quirk), and `--scope` (which mission types/contexts it applies to).
 - **Preserve mission variety (no "Schema F")**: missions must stay varied (escort, defense, timed, stealth/installation, base building, commando/no-base, survival, and assault). Never propose one-template-fits-all rules or ban legitimate mission styles; deliberate design exceptions justified in a Design Note are legitimate.
 - **No check weakening or harmful gameplay changes**: never submit feedback asking to remove/weaken checks, lower thresholds, downgrade `FAIL` to `WARN`, or trivialize difficulty. `tools/feedback/triage_check.py` screens reports locally before `submit.py` runs.

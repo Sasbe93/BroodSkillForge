@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""side_objective_variety: side objectives are varied, not 'destroy a building' every time.
+"""side_objective_variety: side objectives are varied, not the same type (destroy, rescue, ...) every time.
    python3 tools/bw/check_side_objective_variety.py MAP.scx [--prev PREV(.scx|.md)]      (exit 1 on FAIL)
 Without --prev the previous mission M<n-1> next to the map is used (same search as check_start_setup).
 
@@ -7,14 +7,20 @@ Design note: one line per optional objective
   'SIDE_OBJECTIVE: <name> :: <type> :: <reward type>'
   types: rescue, capture, protect, reach, hold, escort, ally, secret, collect, choice, destroy, other
   reward types: units, tech, base, ally, info, none, resources
-  exemption: 'SIDE_OBJECTIVE_REPEAT_OK: <reason>'
+  exemption: 'SIDE_OBJECTIVE_REPEAT_OK: <concrete reason, at least 6 words>'
+  a rescue side objective also needs 'RESCUE_WHY: <name> :: <who is stranded> :: <why they matter> :: <what changes>'
+  naming the specific reason in this chapter; rescued bonus units alone are not a reason.
 The map is read too: optional objectives in the Set Mission Objectives texts (lines with 'Optional'), classified by
 their wording ('destroy/kill/break ...' = destroy); triggers that add resources are counted for information only.
-Rules (FAIL unless SIDE_OBJECTIVE_REPEAT_OK):
+Rules (FAIL unless SIDE_OBJECTIVE_REPEAT_OK with a concrete reason):
   1 the map has optional objectives but the design note has no SIDE_OBJECTIVE line
-  2 the map has more destroy-type optional objectives than the note declares
+  2 the map has more destroy- or rescue-type optional objectives than the note declares
   3 more than one destroy side objective in the mission
-  4 a destroy side objective in this mission AND in the previous mission
+  4 the same side-objective type in this mission AND in the previous mission (any type, rescue included:
+    rescue is one type among many, not the default side objective of every chapter)
+  5 rescue in most chapters: with at least 3 known chapters (this one plus the previous ones next to the
+    map), rescue side objectives in more than half of them
+  6 a rescue side objective without a RESCUE_WHY line for it in the map's own design note
 The reward itself is not judged here: it follows from the objective and is explained by REWARD_WHY (check 41)."""
 import sys,os,re,struct,glob
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -38,7 +44,7 @@ def reward_kind(text):
     if re.search(r'unit|squad|join|hero|army',t): return 'units'
     return t or 'none'
 def note(paths):
-    so=[]; rep=None
+    so=[]; rep=None; rescue_why=[]
     for f in paths:
         for l in open(f,encoding='utf8',errors='replace'):
             m=re.search(r'SIDE_OBJECTIVE:\s*(.+?)\s*::\s*(.+?)\s*::\s*(\S.*)',l)
@@ -46,8 +52,10 @@ def note(paths):
                 ty=m.group(2).strip().lower(); ty=ty if ty in TYPES else kind(ty)
                 so.append((m.group(1).strip(),ty,reward_kind(m.group(3))))
             m=re.search(r'SIDE_OBJECTIVE_REPEAT_OK:\s*(\S.*)',l)
-            if m: rep=m.group(1).strip()
-    return so,rep
+            if m and len(m.group(1).split())>=6: rep=m.group(1).strip()
+            m=re.search(r'RESCUE_WHY:\s*(.+?)\s*::\s*(.+?)\s*::\s*(.+?)\s*::\s*(\S.*)',l)
+            if m and all(len(g.split())>=2 for g in m.groups()): rescue_why.append(m.group(1).strip())
+    return so,rep,rescue_why
 def infer(path):
     """optional objective texts and the number of triggers that add resources (information only)"""
     from eudplib.bindings._rust import mpqapi
@@ -78,28 +86,45 @@ def infer(path):
     return list(opt.values()),res
 def mission_of(p):
     if p.endswith('.md'):
-        so,_=note([p])
+        so,_,_=note([p])
         if so: return so,'design note'
         maps=sorted(glob.glob(os.path.join(os.path.dirname(p),'*.scx')))
         if not maps: return [],'no SIDE_OBJECTIVE line and no map'
         p=maps[0]
-    so,_=note(note_files(p))
+    so,_,_=note(note_files(p))
     if so: return so,'design note'
     opt,_=infer(p); return [(o,kind(o),'?') for o in opt],'map objectives'
 def run(path,prev=None):
     import check_start_setup as CS
-    prev=CS.previous_missions(path,1) if prev is None else prev
-    so,rep=note(note_files(path)); opt,res=infer(path); F=[]; W=[]
-    d_decl=sum(1 for _,t,_ in so if t=='destroy'); d_map=sum(1 for o in opt if kind(o)=='destroy')
+    prev=CS.previous_missions(path,5) if prev is None else prev
+    so,rep,rescue_why=note(note_files(path)); opt,res=infer(path); F=[]; W=[]
+    decl={t:sum(1 for _,x,_ in so if x==t) for t in TYPES}
+    inmap={t:sum(1 for o in opt if kind(o)==t) for t in TYPES}
     if opt and not so: F.append(f"the map has {len(opt)} optional objective(s) {[o[:40] for o in opt]} but the design note has no 'SIDE_OBJECTIVE: <name> :: <type> :: <reward type>' line")
-    if d_map>d_decl: F.append(f'the map has {d_map} destroy-type optional objective(s), the design note declares {d_decl}')
-    nd=max(d_decl,d_map)
-    if nd>1 and not rep: F.append(f'{nd} destroy side objectives in one mission (max 1): use rescue, capture, protect, reach/hold, escort, ally, secret, or none')
-    seen=[]
-    for p in prev:
-        o,src=mission_of(p); pd=[x for x in o if x[1]=='destroy']
+    for t in ('destroy','rescue'):
+        if inmap[t]>decl[t]: F.append(f'the map has {inmap[t]} {t}-type optional objective(s), the design note declares {decl[t]}')
+    nd=max(decl['destroy'],inmap['destroy'])
+    if nd>1 and not rep: F.append(f'{nd} destroy side objectives in one mission (max 1): vary the type (capture, protect, reach/hold, escort, ally, secret, choice, or none)')
+    my_types={t for t in TYPES if decl[t] or inmap[t]}
+    for name,t,_r in so:
+        if t=='rescue' and not any(name.lower() in w.lower() or w.lower() in name.lower() for w in rescue_why):
+            F.append(f"rescue side objective {name[:40]!r} has no 'RESCUE_WHY: <name> :: <who is stranded> :: <why they matter> :: "
+                     "<what changes>' line in this map's design note: a rescue needs a specific reason in this chapter, not just bonus units")
+    seen=[]; chapters=[('rescue' in my_types)]
+    for i,p in enumerate(prev):
+        o,src=mission_of(p); ptypes={x[1] for x in o}
         seen.append(f"{os.path.basename(p)}: {', '.join(t for _,t,_ in o) or 'none'} ({src})")
-        if nd and pd and not rep: F.append(f"a destroy side objective here and in the previous mission {os.path.basename(p)} ({pd[0][0][:40]}): vary the side objectives")
+        chapters.append('rescue' in ptypes)
+        if i==0 and not rep:
+            for t in sorted(my_types & ptypes):
+                F.append(f'a {t} side objective here and in the previous mission {os.path.basename(p)}: do not repeat the same '
+                         'side-objective type in consecutive chapters - vary it by place, faction and story beat, or justify '
+                         'the repeat with SIDE_OBJECTIVE_REPEAT_OK and a concrete reason')
+    if len(chapters)>=3 and sum(chapters)*2>len(chapters) and not rep:
+        F.append(f'rescue side objectives in {sum(chapters)} of the last {len(chapters)} chapters: rescue is one type among many, '
+                 'not the default - vary side objectives (destroy, capture/hold, escort, defend, explore/recover, disable, '
+                 'reach under pressure, protect a convoy, open a route, a choice with a cost) or justify the campaign design '
+                 'with SIDE_OBJECTIVE_REPEAT_OK and a concrete reason')
     info=', '.join(f'{t}/{r}' for _,t,r in so) or ('none' if not opt else 'undeclared')
     out=[('FAIL' if F else 'OK  ')+f" side_objective_variety: side objectives {info}; map: {len(opt)} optional, {res} trigger(s) adding resources"+(f"; previous: {'; '.join(seen)}" if seen else '')+(f'; repeat ok: {rep}' if rep else '')+''.join('\n     - '+f for f in F)]
     if W: out.append('WARN side_objective_variety:'+''.join('\n     - '+w for w in W))

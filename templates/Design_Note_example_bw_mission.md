@@ -24,6 +24,7 @@ REWARD_WHY: Reach the survey squad :: the squad, its supply depot and its bunker
 
 ## Side objectives
 SIDE_OBJECTIVE: Reach the survey squad :: rescue :: units
+RESCUE_WHY: Reach the survey squad :: the stranded survey squad :: they mapped the only safe lane :: their charts open the shortcut
 
 ## Mission type
 MISSION_TYPE: destroy-targets :: none :: 1
@@ -97,11 +98,15 @@ PHASES: base, explore, combat
 - Voices: edge-tts with radio filters (Varn en-GB alto, Okafor en-US baritone); VO markup v1 on every line.
 
 ## Characters
+CHAPTER_STAKE: Captain Ilse Varn :: she loses her command if the convoy falls :: she disobeys the retreat order and owns it
 ### Captain Ilse Varn
 - Trait: precise, tired, protective of her people
 - Goal: end the raids on the road
 - Weakness: carries every loss personally
 - Voice: low, even alto over a field radio
+- Fingerprint: short orders, names the cost, never jokes about the dead
+- Relationship: distrusts Okafor since the convoy ambush
+- Change: learns to delegate by the finale
 - Tone: serious
 - Moments: briefing order, welcomes the squad back, the hatchery falls
 - Gender: female
@@ -112,6 +117,9 @@ PHASES: base, explore, combat
 - Goal: get his squad home
 - Weakness: hides worry behind jokes
 - Voice: rough baritone, a smile in it
+- Fingerprint: proverbs and questions, never uses ranks
+- Relationship: owes Varn his life and resents it
+- Change: stops volunteering for every rescue
 - Tone: funny
 - Moments: "nobody panic", hands over the depot and bunker
 - Gender: male

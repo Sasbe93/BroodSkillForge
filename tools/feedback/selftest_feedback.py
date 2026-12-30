@@ -357,6 +357,8 @@ def test_triage_and_poisoning_guard() -> None:
         evidence="Observed in playtest: worker starts at 0s, defense structure finishes at 115s, wave arrived at 90s.",
         rationale="Unsurvivable opening wave before basic defenses exist is a pacing defect, not personal taste.",
         scope="Base-building defense missions (timed/stealth exceptions allowed via Design Note).",
+        general_rule="In any mission where the player must build defences, the first heavy wave must arrive after basic defences can exist.",
+        neighbouring_variants="Checked timed, stealth, escort and hold missions and all three races for the same opening-pressure pattern.",
         report_type="playtest-feedback",
         category="pacing",
     )
@@ -465,7 +467,7 @@ def test_triage_and_poisoning_guard() -> None:
             capture_output=True, text=True,
         )
         need(rc_good.returncode == 0, f"submit.py --strict failed on clean report: {rc_good.stderr}")
-        for section in ("### Evidence", "### Design rationale", "### Mission scope"):
+        for section in ("### General rule", "### Neighbouring variants checked", "### Evidence", "### Design rationale", "### Mission scope"):
             need(section in rc_good.stdout, f"submit.py output missing {section!r}")
 
         # CLI report.py add accepts --evidence, --rationale, --scope.

@@ -95,11 +95,15 @@ PHASES: base, explore, combat, return
 - Voices: edge-tts, the hive mind deep with echo, Corvo through a radio filter; VO markup v1 on every line.
 
 ## Characters
+CHAPTER_STAKE: Brood Queen Ixa :: she loses her brood if the road stays closed :: she takes the outpost instead of chasing revenge
 ### Overmind Voice Sessh
 - Trait: cold, patient
 - Goal: keep the brood whole
 - Weakness: sees units as numbers
 - Voice: deep, slow, layered
+- Fingerprint: speaks in brood metaphors and verdicts, never asks questions
+- Relationship: commands Ixa and tolerates her fury as a tool
+- Change: learns the brood can refuse an order
 - Tone: cold
 - Moments: "a small brood dies on that road", points at the broken outpost
 - Gender: none
@@ -110,6 +114,9 @@ PHASES: base, explore, combat, return
 - Goal: revenge on the compound
 - Weakness: hates needing help
 - Voice: hoarse, sharp
+- Fingerprint: short snarled claims, names what she will eat, never pleads
+- Relationship: serves Sessh but resents being spent
+- Change: chooses the outpost over revenge once
 - Tone: savage
 - Moments: "out, finally", takes the outpost, "remember this road"
 - Gender: female
@@ -120,6 +127,9 @@ PHASES: base, explore, combat, return
 - Goal: keep his specimen
 - Weakness: panics
 - Voice: fast, thin, over a radio
+- Fingerprint: fast justifications and specimen terms, never admits fault plainly
+- Relationship: begs Sessh and fears Ixa
+- Change: trades his specimen for his life
 - Tone: anxious
 - Moments: doubles the guard, "the specimen is loose"
 - Gender: male

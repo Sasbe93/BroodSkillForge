@@ -131,6 +131,8 @@ def make_report(
     root_cause: str = "",
     fix_applied: str = "",
     pattern: str = "",
+    general_rule: str = "",
+    neighbouring_variants: str = "",
     credit: str = "",
     consent_state: str | None = None,
     extra_terms: Iterable[str] | None = None,
@@ -181,6 +183,8 @@ def make_report(
         "root_cause": sanitize_text(root_cause, extra_terms=extra_terms, max_len=600),
         "fix_applied": sanitize_text(fix_applied, extra_terms=extra_terms, max_len=600),
         "pattern": sanitize_text(pattern, extra_terms=extra_terms, max_len=400),
+        "general_rule": sanitize_text(general_rule, extra_terms=extra_terms, max_len=600),
+        "neighbouring_variants": sanitize_text(neighbouring_variants, extra_terms=extra_terms, max_len=600),
         "evidence": sanitize_text(evidence, extra_terms=extra_terms, max_len=600),
         "rationale": sanitize_text(rationale, extra_terms=extra_terms, max_len=600),
         "scope": sanitize_text(scope, extra_terms=extra_terms, max_len=200),
@@ -242,6 +246,10 @@ def format_report(report: dict) -> str:
             f"Fix applied: {clean.get('fix_applied', '') or '(not yet filled)'}",
             f"Generic pattern sentence: {clean.get('pattern', '') or '(not yet filled)'}",
         ]
+    lines += [
+        f"General rule: {clean.get('general_rule', '') or '(not yet filled)'}",
+        f"Neighbouring variants checked: {clean.get('neighbouring_variants', '') or '(not yet filled)'}",
+    ]
     lines.append(f"Already solved: {'yes' if is_solved(clean.get('solved')) else 'no'}")
     if rtype == "playtest-feedback":
         lines += [
@@ -297,6 +305,8 @@ def main(argv: list[str] | None = None) -> int:
     p_add.add_argument("--root-cause", default="", help="Short root cause description")
     p_add.add_argument("--fix", default="", help="Fix applied")
     p_add.add_argument("--pattern", default="", help="Generic pattern sentence / generic design lesson")
+    p_add.add_argument("--general-rule", default="", help="General rule first: defect class, scope, correct behaviour (the observed case is only an example)")
+    p_add.add_argument("--neighbouring-variants", default="", help="Neighbouring variants checked: other races/factions, unit/building types, mission types, same pattern elsewhere")
     p_add.add_argument("--evidence", default="", help="Concrete observation, check output, or reproducible symptom")
     p_add.add_argument("--rationale", default="", help="Why this is a real defect/lesson rather than personal taste")
     p_add.add_argument("--scope", default="", help="Mission types/context where this applies (avoid Schema F)")
@@ -329,6 +339,8 @@ def main(argv: list[str] | None = None) -> int:
                 root_cause=args.root_cause,
                 fix_applied=args.fix,
                 pattern=args.pattern,
+                general_rule=args.general_rule,
+                neighbouring_variants=args.neighbouring_variants,
                 credit=args.credit,
                 extra_terms=terms,
                 consent_file=args.consent_file,

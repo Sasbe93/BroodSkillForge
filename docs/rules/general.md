@@ -30,9 +30,9 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### GEN-MEMORABLE-CHARACTERS: Memorable characters with traits, goals and flaws
 
-- **Rule:** Every campaign needs characters with unique traits, a goal, a flaw or inner conflict, and moments that reveal who they are (dialogue, banter, choices, conflict between characters). Mix temperaments across the cast. Audible tics or running gags only for humorous characters or a humorous campaign; otherwise subtle habits. Characters can also stand out through spite, arrogance, loyalty, fear, ambition.
-- **Why:** Early campaigns had interchangeable speakers who only stated objectives; the reviewer could not tell them apart.
-- **Verify:** Checks: `check_characters`. Design note "## Characters" section with trait/goal/weakness per character; checked for presence, quality is manual.
+- **Rule:** Every campaign needs characters with unique traits, a goal, a flaw or inner conflict, and moments that reveal who they are (dialogue, banter, choices, conflict between characters). Each recurring character has a character bible: want, fear or flaw, a relationship to at least one other character, a speech fingerprint (vocabulary, sentence shape, what they never say), and how they change across chapters. Mix temperaments across the cast and vary who speaks; each chapter states a personal stake for a named character beyond the military objective, shown changing in a dialogue beat. Audible tics or running gags only for humorous characters or a humorous campaign; otherwise subtle habits. Characters can also stand out through spite, arrogance, loyalty, fear, ambition. The self-review records the blind-speaker test (cover the names; swapped lines must be noticeable).
+- **Why:** Early campaigns had interchangeable speakers who only stated objectives; the reviewer could not tell them apart. Later feedback said the same again in stronger form: same voices in every scene, no characterization, nothing personal at stake, a meaningless story.
+- **Verify:** Checks: `check_characters`. Design note "## Characters" bible fields and CHAPTER_STAKE; checked for presence and speaker distribution, quality is manual.
 - **Enforcement:** partial
 
 ### GEN-NO-LARGE-EMPTY-AREAS: No large empty areas
@@ -114,9 +114,9 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### GEN-RESCUE-NOT-DEFAULT: Rescue and prisoner quests are not a default
 
-- **Rule:** Prisoner and rescue objectives are mission design, used only when the story truly needs them.
-- **Why:** Rescue quests appeared in mission after mission and became predictable.
-- **Verify:** Checks: `check_side_objective_variety`. Side-objective variety across the campaign.
+- **Rule:** Prisoner and rescue objectives are mission design, used only when the story truly needs them. Rescue is one side-objective type among many, not a default: do not repeat the same side-objective type in consecutive chapters and do not use rescue in most chapters of a campaign unless the campaign design explicitly justifies it. A rescue has a specific reason in its chapter - who is stranded, why they matter, and what changes because they were rescued - not just bonus units.
+- **Why:** Rescue quests appeared in mission after mission and became predictable; every mission containing something to rescue made chapters feel monotonous and interchangeable.
+- **Verify:** Checks: `check_side_objective_variety`. Side-objective variety across the campaign, including rescue frequency and RESCUE_WHY.
 - **Enforcement:** partial
 
 ### GEN-CLEAR-OBJECTIVES: Objectives are unambiguous and changes are announced
@@ -458,3 +458,10 @@ Check these before briefing an idea that touches them, and link the doc instead 
 - **Why:** An alternative that replaced the approved version took away content the user had already accepted.
 - **Verify:** Checks: `check_build_quality`. Fails when an ALTERNATIVE line loses either version; declaring every requested alternative is manual.
 - **Enforcement:** partial
+
+### GEN-FEEDBACK-STATES-GENERAL-RULE: Feedback states the general rule, the case is only an example
+
+- **Rule:** Every feedback item and issue states the general rule first: the class of defect, the scope it applies to (units, buildings, triggers, objectives, dialogue, terrain, tech, and so on), and what correct behaviour looks like in general. The concrete observed case is only an example illustrating the rule, never the whole issue; title and body must not be limited to the example. Before filing, check neighbouring variants - other races or factions, other unit and building types, other mission types, and the same pattern in other systems - and name them in the issue so the fix and its check cover the class, not the instance. Checks and selftests derived from feedback assert the general property with known-bad and known-good cases across variants, not only the reported example. If an existing open issue is too specific, generalize it (comment or edit) instead of filing a second narrow issue for the next variant.
+- **Why:** Feedback written too case-specifically (one unit, one building, one trigger, one mission situation) produced a fix for the single case and left the same defect possible everywhere else; a starting caster that cannot act is one instance of every starting unit having to be usable from minute one.
+- **Verify:** Manual, screened by the feedback pipeline: reports carry `general_rule` and `neighbouring_variants` fields (`tools/feedback/report.py add --general-rule ... --neighbouring-variants ...`), `tools/feedback/triage_check.py` warns on a missing, case-repeating or too-short general rule and on missing variants (blocking under `--strict`), and the issue templates require both sections. Whether the stated rule is truly general is judgement.
+- **Enforcement:** manual

@@ -91,11 +91,15 @@ PHASES: base, combat, twist, chase
 - Voices: edge-tts; the cerebrate deep with echo, the Terrans through a radio filter; VO markup v1 on every line.
 
 ## Characters
+CHAPTER_STAKE: Lieutenant Deke Morrow :: he loses his men covering a retreat he did not order :: he stops relaying Hask orders
 ### Cerebrate Ulzhar
 - Trait: patient, cold
 - Goal: avenge the first brood
 - Weakness: slow to act
 - Voice: deep, slow, layered
+- Fingerprint: slow brood verdicts, never names a single zergling
+- Relationship: hunts Hask, uses Morrow as a lure
+- Change: spares the bolt hole to keep the trail
 - Tone: cold
 - Moments: "climb his hill", sees the bolt hole, "catch him"
 - Gender: none
@@ -106,6 +110,9 @@ PHASES: base, combat, twist, chase
 - Goal: survive and report
 - Weakness: a coward under the bravado
 - Voice: cold baritone over a radio
+- Fingerprint: bluster and rank, never admits fear until cornered
+- Relationship: abandons Morrow, fears Ulzhar by name
+- Change: begs where he once ordered
 - Tone: arrogant, then furious
 - Moments: "nobody climbs my hill", "call the dropship"
 - Gender: male
@@ -116,6 +123,9 @@ PHASES: base, combat, twist, chase
 - Goal: get his general out
 - Weakness: talks too much
 - Voice: fast, light
+- Fingerprint: plain field reports, never repeats an order he doubts
+- Relationship: serves Hask, warns the brood by accident
+- Change: stops covering for Hask
 - Tone: panicked
 - Moments: "they are on the hill"
 - Gender: male

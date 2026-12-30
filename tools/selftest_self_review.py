@@ -26,6 +26,9 @@ GOOD = {
  'Q16': 'The Command Center at (26, 73) must survive because losing it removes the uplink receiver (stated in Objectives at 0:05); no enemy building is invulnerable except the sealed cave gate doodad warned by Oduya.',
  'Q17': 'When "North Relay" flips at 240 s, Oduya immediately transmits a 6 s radio update, centres the camera on (70, 22), starts the 1200 s uplink timer window, and spawns a probe attack from "East Pass" at 255 s.',
  'Q18': 'Capturing each relay requires keeping 3 own troops inside the beacon for 10 s; a flashing ping, displayed countdown notice, and beacon highlight mark the pad at (70, 22) with no hidden cap.',
+ 'Q19': 'Editor view: rock clusters dress the cliff feet at (40, 60) and the cave mouth at (90, 76), wreckage only at the crashed Dropship (22, 86); the south-west quadrant stays bare plateau because the landing zone needs buildable ground.',
+ 'Q20': 'Blind-speaker test on the 240 s relay scene: Kell counts costs and never jokes, Oduya asks questions and never uses ranks, swapping their lines is obvious; Kell risks his command if a relay falls and disobeys the retreat order at 600 s.',
+ 'Q21': 'At second 0 the 6 Marines, 2 Medics with Healing and 4 SCVs at (26, 73) all work in their roles, nothing locked is counted in the power budget; this chapter side objective is capture, after rescue and reach in the previous chapters.',
 }
 TITLES = {q: t for q, t, h in SR.QUESTIONS + SR.QUESTIONS_BW}
 ok = True
@@ -57,7 +60,7 @@ expect('too short', dict(GOOD, Q4='All difficulties are fine.'), 'too short')
 expect('generic answer', dict(GOOD, Q5='Every scripted mechanic was checked carefully and works as intended for every instance in the whole mission, nothing was found that could break, all good and tested thoroughly by me.'), 'generic')
 expect('copied answer', dict(GOOD, Q8=GOOD['Q7']), 'copies the answer')
 expect('template hint as answer', dict(GOOD, Q1=SR.QUESTIONS[0][2] + ' ' + SR.QUESTIONS[0][2]), 'template hint')
-expect("copied from another map's self-review", GOOD, 'copies 18 answers', others=True)
+expect("copied from another map's self-review", GOOD, 'copies 21 answers', others=True)
 expect('BW question missing (Q11 wave sources)', {k: v for k, v in GOOD.items() if k != 'Q11'}, 'lacks Q11')
 expect('BW question missing (Q14 reward weight)', {k: v for k, v in GOOD.items() if k != 'Q14'}, 'lacks Q14')
 expect('BW question missing (Q17 phase transition)', {k: v for k, v in GOOD.items() if k != 'Q17'}, 'lacks Q17')
