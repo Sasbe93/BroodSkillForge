@@ -320,7 +320,7 @@ def select(sections, cv5=None, era=0):
             typ, flags, did, dw, dh = groups.get(t >> 4, (0, 4, 0, 0, 0))
             walk[y][x] = not bool(flags & 4)
             height[y][x] = 2 if flags & 0x400 else (1 if flags & 0x200 else 0)
-            ramp[y][x] = typ == 1 and bool(did) and dw >= 4 and dh >= 3 and did not in non_ramps
+            ramp[y][x] = typ == 1 and dw >= 4 and dh >= 3 and did not in non_ramps
 
         for group in components(ramp):
             changes = 0
@@ -340,7 +340,7 @@ def select(sections, cv5=None, era=0):
         if dd:
             for o in range(0, len(cv5) - 51, 52):
                 typ, _, _, _, _, _, did, dw, dh = struct.unpack_from("<9H", cv5, o)
-                if typ == 1 and did and did not in catalog:
+                if typ == 1 and did not in catalog:
                     catalog[did] = (dw, dh)
         for i in range(0, len(dd), 8):
             did, px, py, owner, flags = struct.unpack_from("<HHHBB", dd, i)

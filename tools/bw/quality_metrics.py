@@ -43,7 +43,7 @@ B_WAV, B_TRANS = 2, 8
 
 def terrain(S, W, H):
     """-> (flat terrain types covering >= 0.5% of the map, tiles that belong to a tile doodad, tile doodad ids, tileset).
-    Flat type = CV5 group whose four edges are the same type; tile doodad = CV5 group of type 1 with a doodad id."""
+    Flat type = CV5 group whose four edges are the same type; tile doodad = CV5 group of type 1 (doodad id 0 included)."""
     era = struct.unpack('<H', S['ERA '][:2])[0] & 7
     cv5 = open(resback.TS + resback.ERA[era] + '.cv5', 'rb').read()
     mt = np.array(struct.unpack(f'<{W * H}H', (S.get('MTXM') or S['TILE'])[:2 * W * H]))
@@ -51,7 +51,7 @@ def terrain(S, W, H):
     for g, n in zip(*np.unique(mt >> 4, return_counts=True)):
         if g * 52 + 18 > len(cv5): continue
         hd = struct.unpack_from('<9H', cv5, int(g) * 52)
-        if hd[0] == 1 and hd[6]: dtiles += int(n); dids.add(hd[6])
+        if hd[0] == 1: dtiles += int(n); dids.add(hd[6])
         elif hd[0] != 1 and hd[2] == hd[3] == hd[4] == hd[5]: cnt[hd[2]] += int(n)
     return sum(1 for v in cnt.values() if v >= 0.005 * W * H), dtiles, dids, resback.ERA[era]
 

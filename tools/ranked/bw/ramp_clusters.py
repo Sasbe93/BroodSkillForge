@@ -13,7 +13,7 @@ def clusters(path):
     for g in np.unique(mt>>4):
         if g*52+18>len(cv5): continue
         typ,f,ov,scr,sn,u,did,dw,dh=struct.unpack_from('<9H',cv5,int(g)*52)
-        if typ==1 and did and dw>=4 and dh>=3: big|=(mt>>4)==g
+        if typ==1 and dw>=4 and dh>=3: big|=(mt>>4)==g
     ch=np.zeros((H,W),bool)
     for dy,dx in((0,1),(1,0)):
         a=w[:H-dy,:W-dx]&w[dy:,dx:]&(h[:H-dy,:W-dx]!=h[dy:,dx:]); ch[:H-dy,:W-dx]|=a; ch[dy:,dx:]|=a

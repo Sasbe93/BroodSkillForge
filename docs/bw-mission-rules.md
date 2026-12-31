@@ -116,7 +116,7 @@ See the rule documents:
 - **Mineral lines follow Blizzard formations**, hall gaps as Blizzard's. [check: 43 mineral_line_shape, 21 hall gap]
 - **The map opens in ScmDraft 2** (named doodad slots only). [check: 34 scmdraft_open]
 - **Real full-size ramps on every elevation tileset, Ice included** (Blizzard evidence: `EXPTerran01`, `EXPZerg02`,
-  `EXPZerg Bonus`, `EXPProtoss04`). Ice ramps/cliffs use ring-context matching (`rampctx`). [check: 26 seams, bw_ramp_size]
+  `EXPZerg Bonus`, `EXPProtoss04`). Ice ramps/cliffs use ring-context matching (`rampctx`). Doodad id 0 is a valid doodad, including the Ice 8x5 ramp (BW-ZERO-IDS-ARE-VALID). [check: 26 seams, bw_ramp_size]
 - **No three equal, straight, parallel lava or cliff bands with one gap each**; vary ground and doodads. [judgement]
 - **Each area has its own doodad mix**: no area dressed like every other, no single doodad over half of an area,
   and no large dense doodad cluster scattered on empty ground as density filler (DOODAD_CLUSTER_WHY declares

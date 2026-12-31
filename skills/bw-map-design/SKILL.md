@@ -19,3 +19,8 @@ Guides: `docs/bw-map-design.md`, `docs/bw-terrain-setup.md`, `docs/bw-campaign-d
 
 ## Check yourself
 `python3 tools/bw/predelivery_check.py MAP` (terrain, seam, mineral, placement and doodad checks), `tools/bw/placecheck.py`, top-down preview. For the actual terrain at full resolution, use the optional renderer in `docs/bw-terrain-render.md`. Rule IDs and checks: `docs/rules/traceability.md`. Failure cases: `examples/good-vs-bad/`.
+
+## Doodad identifiers
+
+A CV5 group of type 1 is a doodad even when its doodad id is 0. On Ice, doodad 0 is a full-size 8x5 ramp.
+Read doodads by CV5 type and catalogue membership, never by the truthiness of the id (BW-ZERO-IDS-ARE-VALID).

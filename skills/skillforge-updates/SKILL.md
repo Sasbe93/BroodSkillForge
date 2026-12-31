@@ -11,6 +11,12 @@ Run every command from the repository root. If this skill and the current reposi
 
 **Examples are for learning, never for copying.** Take the principle only.
 
+## Reading identifiers
+
+When writing or changing parsers, never use truthiness to decide whether an identifier exists when 0 is valid
+(BW-ZERO-IDS-ARE-VALID). Brood War CV5 doodads are identified by group type 1, and doodad 0 exists in every tileset;
+include both zero and nonzero identifiers in fixtures.
+
 ## Repository conventions
 
 | | BroodSkillForge |

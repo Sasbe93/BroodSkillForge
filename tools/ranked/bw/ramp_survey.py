@@ -15,7 +15,7 @@ def ramps(path):
                     for t in (mt[a],mt[b]):
                         g=t>>4
                         typ,f,ov,scr,sn,u,did,dw,dh=struct.unpack_from('<9H',cv5,g*52)
-                        if typ==1 and did: c[(resback.ERA[era],did,dw,dh)]+=1
+                        if typ==1: c[(resback.ERA[era],did,dw,dh)]+=1
     return c
 if __name__=='__main__':
     T=collections.Counter()

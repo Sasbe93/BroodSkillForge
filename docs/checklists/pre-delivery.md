@@ -2,6 +2,7 @@
 
 Tick every line before you hand a map over. The gate checks some lines itself; the rest is your judgement.
 
+- [ ] If a tool reports that a placed ramp or doodad is missing, verify the doodad id against the tileset: id 0 is valid (BW-ZERO-IDS-ARE-VALID).
 - [ ] `python3 tools/deliver.py output/<map>.scx` ends with 0 problems. Deliver only the ZIP it writes, and never edit a check to pass.
 - [ ] `python3 tools/check_rule_traceability.py` passes (the gate runs it too).
 - [ ] I played the opening in my head from the opening review: nothing is done before the first fight, nobody stands

@@ -49,6 +49,13 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `bw_ramp_size`. Ramp-size check; compare with reference maps of the same tileset.
 - **Enforcement:** partial
 
+### BW-ZERO-IDS-ARE-VALID: Never use truthiness to test an identifier when zero is valid
+
+- **Rule:** In campaign and ranked maps, tools distinguish a missing identifier from a valid identifier with the value zero. Use the format's own existence marker or membership in the catalogue, and compare optional values explicitly with `None`; use 0 only as a sentinel when the game format defines it as one. Every CV5 tile group of type 1 is a doodad, including doodad id 0, which is an 8x5 ramp on Ice. Ramps are still judged by their size, elevation change and the tileset's list of cliff decorations.
+- **Why:** The ramp-size check skipped every doodad with id 0, so an Ice map whose only ramp was doodad 0 failed with "no ramps at all". The same test hid that doodad from ranked analysis, terrain previews and doodad metrics.
+- **Verify:** Checks: `bw_ramp_size`. Ramp detection counts zero and nonzero doodad ids alike; the CI regression test `tools/bw/selftest_zero_doodad_ids.py` checks generated maps on every tileset and scans the repository tools for doodad-id truthiness tests. Other identifier types are checked in code review.
+- **Enforcement:** partial
+
 ### BW-EACH-MISSION-LOOKS-NEW: Every mission map looks clearly different from the previous one
 
 - **Rule:** The whole map (terrain layout, tileset, overall look), not only the start layout, is clearly different from the previous mission. Never build a new mission on a reused or near-identical terrain base; the start position varies between missions instead of always sitting at the bottom (GEN-VARY-START-POSITION), and each chapter has a distinct hook, layout idea and objective structure instead of a repeated landmark motif.
