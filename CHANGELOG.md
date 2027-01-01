@@ -4,6 +4,8 @@ All notable changes to BroodSkillForge. Versions follow `VERSION`; older history
 
 ## Unreleased
 
+- Agent capability limits stated to the user (issue #36). Problem: an agent without reference, generation, viewing or research capability could silently ship a lower-quality substitute, making a forge feature look worse than the forge requires. Fix: `docs/quality-bar.md` requires naming the missing capability, the quality limit and the alternative used, stating it is an agent/environment limitation and not a forge defect, for every feature.
+
 ### Removed
 - Removed runtime test maps for Brood War: results cannot be collected (maintainer decision). Problem: a runtime test map, whether mandatory or optional, cannot write PASS/FAIL results to a file, so its results cannot be collected by the builder. Fix: the runtime test map rule, the RUNTIME_TEST and RUNTIME_MANUAL design-note fields, their handling in `check_build_quality`, packing of declared test maps, and the related selftests are removed. Static checks and trigger simulation stay the delivery evidence.
 

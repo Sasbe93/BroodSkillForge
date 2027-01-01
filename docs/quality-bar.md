@@ -117,3 +117,7 @@ The rules in `docs/rules/` come from the owner's play-tests. In short, this is w
 - **How he tests:** he plays every map himself on his own machine, on several difficulties, and opens it in the map
   editor to look at it. He sends back screenshots, replays or logs. Static checks are not proof that a map works in
   game: always say what was only checked statically. Praise is never the default; report problems first.
+
+## Agent capability limits are stated, never hidden
+
+If you cannot deliver a feature at the quality this forge requires because your own environment lacks a needed capability — reference lookup or application, image/video generation, model viewing or rendering, web research, a tool, or a licence — tell the user plainly before or with the delivery: what is missing, what quality limit that imposes, what alternative you used, and that this is a limitation of you or your environment, not a defect of the forge. Never silently ship a lower-quality substitute (for example code-drawn preview or loading art instead of reference-based generated art, or invented unit/building anatomy instead of researched references) and never let the user believe the forge produced that quality. This applies to every feature: preview and loading images, icons, portraits, models, music, voice, terrain references, research and testing. Offer the route that would reach full quality (for example user-supplied references or enabling the missing tool) when one exists.
