@@ -4,6 +4,14 @@ All notable changes to BroodSkillForge. Versions follow `VERSION`; older history
 
 ## Unreleased
 
+- Classic editor placement and ramp failures (BW-CLASSIC-EDITOR-PLACEMENT, BW-RAMPS-MATCH-THE-TILESET, issue #40). Problem: classic maps could contain forced resource placements on invalid terrain, and auto_ramps silently returned no ramps on tilesets without full-size ramp doodads. Fix: predelivery check 89 rejects invalid classic placements; auto_ramps now raises a tileset-specific error or warns about missing ramps.
+
+- Enemy production audit (BW-PRODUCTION-SOURCE-MATCH, issue #38). Problem: designs could claim pressure units that the listed enemy buildings could not produce or support. Fix: WAVE_SOURCE records the producer, units and tech or a visible trigger source, and predelivery check 90 verifies sketches and saved maps for all three races.
+
+- Clarify ambiguous requests (GEN-CLARIFY-REFERENT-SCOPE, issue #39). Problem: an ambiguous referent or scope could be guessed, applying work to the wrong map, variant or set of items. Fix: workflow and decision documents require one focused question before acting, and delivery checks recorded CLARIFIED_SCOPE entries.
+
+- Optional sketch offer (GEN-SKETCH-OFFER, issue #37). Problem: users were not consistently offered a layout sketch before building. Fix: every new map starts with an offer of a sketch, a direct build or delegation; the choice and any chosen sketch are recorded and checked, while a missing sketch itself never blocks delivery.
+
 - Agent capability limits stated to the user (issue #36). Problem: an agent without reference, generation, viewing or research capability could silently ship a lower-quality substitute, making a forge feature look worse than the forge requires. Fix: `docs/quality-bar.md` requires naming the missing capability, the quality limit and the alternative used, stating it is an agent/environment limitation and not a forge defect, for every feature.
 
 ### Removed

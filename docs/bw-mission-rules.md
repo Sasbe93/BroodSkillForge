@@ -1,5 +1,8 @@
 # Brood War mission rules (index)
 
+## Decisions before building
+See [general rules](rules/general.md): GEN-CLARIFY-REFERENT-SCOPE (clarify ambiguous referents and scope) and GEN-SKETCH-OFFER (offer an optional sketch). [check: planning_choices]
+
 These rules come from playtests and map reviews. `docs/bw-campaign-design.md` explains most of them in detail; this
 file lists every rule in short form with how it is enforced, including the ones that were missing from the guides.
 
@@ -13,6 +16,10 @@ Tags:
 
 Rule levels (precedence from top): fixed rules > mission design (a per-mission deviation with a reason) > campaign
 rules (optional per campaign) > classic standards (Blizzard defaults).
+
+## Placement and production (issues 38 and 40)
+- [bw-terrain-and-doodads.md](rules/bw-terrain-and-doodads.md): BW-CLASSIC-EDITOR-PLACEMENT. [check: 89 check_classic_placement]
+- [bw-enemies-ai-and-difficulty.md](rules/bw-enemies-ai-and-difficulty.md): BW-PRODUCTION-SOURCE-MATCH. [check: 90 check_production_sources]
 
 ## Planning and story
 - **A random mission starts with a chapter outline** of the whole campaign (premise, factions, heroes, every chapter

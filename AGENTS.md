@@ -69,6 +69,9 @@ When the user writes `#broodskillforgeinfo`, answer with the capability overview
    creates that player's units and never runs its triggers in a Use Map Settings game. Create Unit cannot create units
    for P9-P12. Mineral fields mix Type 1/2/3 (176/177/178) with the same amounts (`Map.save` mixes them; check 75).
 
+## Before acting on any request (mandatory)
+**Before any action, clarify an ambiguous request (GEN-CLARIFY-REFERENT-SCOPE):** if it is unclear which variant, map, mission, sketch, build, file or scope the user means, ask one focused question naming the plausible options, plus "your choice" where delegation is appropriate, and wait; record the answer as CLARIFIED_SCOPE. Decide ordinary design details yourself. **Before building a new map or mission, offer a sketch (GEN-SKETCH-OFFER):** sketch first for approval, build directly, or "your choice". Record SKETCH_CHOICE; proceed without a sketch when the user declines or chooses direct build, and decide from layout risk without asking again when the user delegates. See docs/decision-logic.md, section 2.
+
 ## Idea feasibility briefing (every area)
 Whenever the user proposes an idea or approach (for example a new mission mechanic, a changed unit setting, or any terrain, trigger, briefing, sound, UI, campaign or tooling idea), **before building** tell the user plainly what the target game and its editor can and cannot do for it: hard limits, what works, what works only partly and with which trade-offs, and realistic alternatives. Then let the user choose. Rule and known-limits pointers: `GEN-IDEA-FEASIBILITY-BRIEFING` in `docs/rules/general.md`.
 

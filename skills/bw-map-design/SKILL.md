@@ -4,6 +4,10 @@ description: Use when designing the layout and terrain of a StarCraft Brood War 
 ---
 # Brood War map design
 
+**Classic editor placement (BW-CLASSIC-EDITOR-PLACEMENT):** build resources with mineral_plan, paint_back and res_base, and other objects with Grid/Town placement; never force fixed coordinates onto invalid terrain. Run check 89 on the saved map. If auto_ramps raises an error, follow its tileset guidance and verify the resulting ramps (BW-RAMPS-MATCH-THE-TILESET).
+
+**Before any action, clarify an ambiguous request (GEN-CLARIFY-REFERENT-SCOPE):** if it is unclear which variant, map, mission, sketch, build, file or scope the user means, ask one focused question naming the plausible options, plus "your choice" where delegation is appropriate, and wait; record the answer as CLARIFIED_SCOPE. Decide ordinary design details yourself. **Before building a new map or mission, offer a sketch (GEN-SKETCH-OFFER):** sketch first for approval, build directly, or "your choice". Record SKETCH_CHOICE; proceed without a sketch when the user declines or chooses direct build, and decide from layout risk without asking again when the user delegates.
+
 Guides: `docs/bw-map-design.md`, `docs/bw-terrain-setup.md`, `docs/bw-campaign-design.md` (campaign terrain). Rules: `docs/rules/bw-terrain-and-doodads.md`, `bw-bases-and-resources.md`. UMS / fun maps: `docs/funmap-patterns.md` (optional patterns).
 
 > **Examples are for learning, never for copying.** Do not copy layout, terrain, story, names, numbers or triggers from any example mission, note or case (good or bad). Take only the principle. Accidentally reusing a few general ideas is fine.

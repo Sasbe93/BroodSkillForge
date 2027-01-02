@@ -33,7 +33,10 @@ Decide design details yourself and defend sound designs (`GEN-DECIDE-AND-DEFEND`
 |---|---|
 | The request is clear, only options differ (model, effect, setting, name) | Proceed and decide. Report the decision and why. No option menus. |
 | The user questions a design that follows the rules | Explain why it is right first; change it only if the user still wants that. |
-| The request is ambiguous about WHICH mission, map or file is meant | Ask (or verify) before changing anything. |
+| The request is ambiguous about the intent, referent or scope: which variant, map, mission, sketch, build, file or earlier option is meant; one item or several; repair or feedback | Stop before acting. Ask one focused question naming the plausible options and "your choice" where delegation is appropriate. Wait for the answer, then record CLARIFIED_SCOPE (GEN-CLARIFY-REFERENT-SCOPE). |
+| A new map or mission is about to be built and the user has not chosen whether to see a sketch | Offer sketch first for approval, build directly, or "your choice" (GEN-SKETCH-OFFER). Combine this with the clarification question if both are needed. |
+| The user declines a sketch or chooses direct build | Build without a sketch and record SKETCH_CHOICE: direct. |
+| The user delegates the sketch decision with "your choice" | A simple layout with one clear route and low risk: build directly. Several branches, elevation levels, crossings, gates or competing routes: make a sketch. Record the reason and do not ask again. |
 | An extra idea would improve the map but was not requested | Do not build it. Put it in the report as a proposal. |
 | New or changed units, heroes, buildings or abilities | Ask how they get tested before building (README, "Ask the user how new content gets tested"). |
 | A required tool or data set is missing (see `DEPENDENCIES.md`) | Install it yourself (`DEPENDENCIES.md`, `external/README.md`, `docs/bw-terrain-setup.md`); stop and ask the user only if it is truly impossible without them (for example Blizzard tileset files with no public source). No silent downgrade, no flat placeholder map. |

@@ -4,6 +4,10 @@ description: Use when planning, building, fixing or delivering StarCraft Brood W
 ---
 # Brood War campaign maps
 
+**Enemy pressure (BW-PRODUCTION-SOURCE-MATCH):** in every sketch and design note, give each enemy base, outpost and wave source its actual Terran, Zerg or Protoss producer, unit types and tech, or an explained visible trigger source. Check planned sources with python3 tools/bw/check_production_sources.py on the note, and the saved map with check 90.
+
+**Before any action, clarify an ambiguous request (GEN-CLARIFY-REFERENT-SCOPE):** if it is unclear which variant, map, mission, sketch, build, file or scope the user means, ask one focused question naming the plausible options, plus "your choice" where delegation is appropriate, and wait; record the answer as CLARIFIED_SCOPE. Decide ordinary design details yourself. **Before building a new map or mission, offer a sketch (GEN-SKETCH-OFFER):** sketch first for approval, build directly, or "your choice". Record SKETCH_CHOICE; proceed without a sketch when the user declines or chooses direct build, and decide from layout risk without asking again when the user delegates.
+
 Entry point and mandatory order: `AGENTS.md` ("Mandatory" and "Campaign mission"). This skill only orients you.
 
 > **Examples are for learning, never for copying.** Do not copy layout, terrain, story, names, numbers or triggers from any example mission, note or case (good or bad). Take only the principle. Accidentally reusing a few general ideas is fine.

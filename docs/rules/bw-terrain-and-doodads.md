@@ -44,7 +44,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### BW-RAMPS-MATCH-THE-TILESET: Ramps and cliffs follow the real tileset, not a tool refusal
 
-- **Rule:** Plateaus have ramps in the sizes and shapes the real tileset uses. When a tool refuses a ramp or cliff on a tileset (for example Ice), verify against the official maps of that tileset before concluding that the tileset has none.
+- **Rule:** When missionkit.auto_ramps cannot find or place the requested ramps, it stops with tileset-specific guidance instead of silently returning no ramps; it warns when only some requested ramps were placed. Fix the cause before continuing: place suitable smaller tileset ramps side by side as a composite ramp where the tileset provides them, reshape the plateau, or use appropriate tileset data. Plateaus have ramps in the sizes and shapes the real tileset uses. When a tool refuses a ramp or cliff on a tileset (for example Ice), verify against the official maps of that tileset before concluding that the tileset has none.
 - **Why:** A tool rejected every Ice ramp and an agent wrongly concluded that Ice has no ramps, although the official Ice maps use them.
 - **Verify:** Checks: `bw_ramp_size`. Ramp-size check; compare with reference maps of the same tileset.
 - **Enforcement:** partial
@@ -87,3 +87,10 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 ### Tileset generation and composite ramps
 - Quality-band doodad diversity (`distinct_doodad_types`) and ramp-size expectations (`>=8x5`) were calibrated on Remastered tileset data; classic 1.16 tilesets have smaller doodad catalogs (document classic-tileset gaps with `QUALITY_BAND_OK: <reason>`).
 - On tilesets whose ramp doodads are only small (e.g. Ashworld 6x6 ramps), a normal-size ramp is built as an adjacent composite pair. `place_ramp` reserves only the ramp footprint and ignores edges touching already-placed ramp cells, and `seams.py` skips the internal interface between adjacent ramp-sized doodads so composite pairs are not penalized as seams.
+
+### BW-CLASSIC-EDITOR-PLACEMENT: Classic maps use valid editor placement for every object
+
+- **Rule:** When the map's own design note declares TERRAIN_VARIANT classic or valid, every mineral field, geyser, building, unit and doodad passes editor placement validity. Never force resources onto cliffs, water, void or impassable tiles with manual coordinates. Create resource lines with mineral_plan, paint_back and res_base, and place other objects with Grid or Town placement. Buildings and resources stand aligned on buildable ground of one elevation without overlaps; ground units stand on walkable ground; doodads match the tileset and the terrain beneath them. Keep the town-hall ring and resource spacing, and make sure workers can walk from each nearby town hall to its resources and mine them. The free variant retains its existing placement rules.
+- **Why:** An interim minimap showed mineral fields on impassable terrain after resource lines were written at fixed coordinates.
+- **Verify:** Checks: `check_classic_placement`, `gate:editor_and_production`, `predelivery:89`. Check 89 reads the saved map.
+- **Enforcement:** automated

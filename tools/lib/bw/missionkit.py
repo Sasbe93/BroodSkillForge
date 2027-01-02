@@ -288,6 +288,24 @@ def ramp_ids(ts, minw=8, minh=5):
     cat, _ = doodad_catalog_all(ts)
     return [d for d, c in cat.items() if c['s'] in RAMP_SN[ts] and c['w'] >= minw and c['h'] >= minh]
 
+def ramp_unavailable(ts, detail):
+    name = TSNAMES[ts] if isinstance(ts, int) and 0 <= ts < len(TSNAMES) else str(ts)
+    cat, _ = doodad_catalog_all(ts)
+    small = [d for d, c in cat.items() if c['s'] in RAMP_SN.get(ts, set()) and c['w'] >= 4 and c['h'] >= 5
+             and not (c['w'] >= 8 and c['h'] >= 5)]
+    if ts == 2:
+        extra = ('This helper has no ramp doodads registered for Installation; use the installation floor transitions '
+                 'and verify every connection on the saved map.')
+    elif small:
+        extra = ('This tileset has smaller ramp doodads %s: place two of them side by side with place_ramp(), keeping '
+                 'both seam limits, to build a composite ramp of at least 8x5, or install tileset files with full-size ramps.'
+                 % ', '.join(str(d) for d in sorted(small)[:12]))
+    else:
+        extra = 'Install tileset files that contain ramps for this tileset, or choose another tileset with the user.'
+    return RuntimeError('auto_ramps: %s on tileset %s (%s). %s You can also reshape the plateau edge and try again. '
+                        'Check the saved map with tools/bw/bw_ramp_size.py; do not continue with a plateau that has no ramp.'
+                        % (detail, name, ts, extra))
+
 def place_ramp(m, dids, spot, radius=6, maxscore=8.0, peak=DOODAD_EDGE_PEAK-1.0, tries=400, top=None):
     """seam-aware ramp: candidates best-first by border match; the first one whose border passes the hard-seam limit and
     that really links the plateau top (`top`, set of tile indices) to low ground is placed. Returns (did,x,y,score,peak)."""
@@ -351,12 +369,15 @@ def auto_ramps(m, ti, cx, cy, r, angles, need=2, max_top=2500):
             nx, ny = x+dx, y+dy
             if 0 <= nx < m.W and 0 <= ny < m.H and ny*m.W+nx not in top and ti.walk(nx, ny): top.add(ny*m.W+nx); q.append((nx, ny))
     assert len(top) < max_top, 'plateau top is not isolated before ramps (it already connects to low ground)'
+    if need <= 0: return []
     ids = ramp_ids(m.ts); out = []; ctx = rampctx.load(m.ts); cids = []
     if ctx is not None:
         cat, _ = doodad_catalog_all(m.ts)
         cids = [d for d in ids if str(d) in ctx['ramps'] and rampctx.is_ramp(ctx, d)]
         if not cids:
             cids = [int(k) for k in ctx['ramps'] if rampctx.is_ramp(ctx, int(k)) and cat[int(k)]['w'] >= 8 and cat[int(k)]['h'] >= 5]
+    if not ids and not cids:
+        raise ramp_unavailable(m.ts, 'no full-size ramp (at least 8x5) available for automatic placement')
     for a in list(angles)+[a for a in range(0, 360, 10) if a not in angles]:
         if len(out) >= need: break
         ex = None
@@ -369,6 +390,13 @@ def auto_ramps(m, ti, cx, cy, r, angles, need=2, max_top=2500):
         if not got and ctx is not None:
             got = rampctx.place_ramp_ctx(m, (ex-4, ey-3), top, dids=cids or None, radius=8)
         if got: out.append((ex, ey, got))
+    if not out:
+        raise ramp_unavailable(m.ts, 'no ramp could be placed from the plateau at (%s,%s)' % (cx, cy))
+    if len(out) < need:
+        import warnings
+        warnings.warn('auto_ramps: placed only %d of %d requested ramps on tileset %s from the plateau at (%s,%s); '
+                      'add the missing ramps and check the saved map with tools/bw/bw_ramp_size.py'
+                      % (len(out), need, TSNAMES[m.ts], cx, cy), stacklevel=2)
     return out
 
 # ---------- doodad dressing ----------

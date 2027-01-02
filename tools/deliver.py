@@ -162,6 +162,8 @@ def _gate(mp, ranked=False, note=None):
     black_tiles(mp, rep)
     if ranked:
         rep['mode'] = 'ranked'
+        planning_choices(mp, note, rep, ranked=True)
+        editor_and_production(mp, note, rep)
         provenance(mp, rep)
         
         tool = 'tools/bw/check_ranked_bw.py'
@@ -182,6 +184,8 @@ def _gate(mp, ranked=False, note=None):
         rep['note'] = os.path.basename(nf); text = open(nf, encoding='utf8', errors='replace').read()
         for p in note_problems(game, text): rep['problems'].append('design note lacks ' + p)
         design_brief(text, rep)
+        planning_choices(mp, note, rep)
+        editor_and_production(mp, note, rep)
         for p in english_problems(nf)[:5]: rep['problems'].append(p)
     for vs in glob.glob(os.path.join(os.path.dirname(os.path.abspath(mp)), 'Voice_Script*.md')):
         for p in english_problems(vs)[:3]: rep['problems'].append(p)
@@ -260,6 +264,51 @@ def example_maps():
         names.add('Ex_' + '_'.join(w.capitalize() for w in os.path.basename(f)[3:-3].split('_')))
     return names
 
+
+
+def editor_and_production(mp, note, rep):   # gate:editor_and_production
+    """Apply classic placement and production audits to an explicitly supplied design note."""
+    if not note:
+        return
+    fails = []
+    try:
+        sys.path.insert(0, os.path.join(ROOT, 'tools', 'bw'))
+        import check_classic_placement as CP
+        import check_production_sources as PS
+        from scximport import chk_sections
+        with open(note, encoding='utf-8-sig', errors='replace') as f:
+            text = f.read()
+        S = None
+        if CP.is_classic(text):
+            S = chk_sections(mp)[0]
+            fails += [x for x in CP.report(CP.analyse(S)) if x.startswith('FAIL')]
+        if PS.required(text) or any(len(l.split('::')) > 3 for l in CP.entries(text, 'WAVE_SOURCE')):
+            S = S if S is not None else chk_sections(mp)[0]
+            fails += [x for x in PS.report(PS.analyse(S, text)) if x.startswith('FAIL')]
+    except Exception as e:
+        fails.append('editor_and_production crashed: %s: %s' % (type(e).__name__, e))
+    rep['checks']['editor_and_production'] = {'status': 'FAIL' if fails else 'OK', 'fails': fails[:20]}
+    rep['problems'] += fails
+
+
+def planning_choices(mp, note, rep, ranked=False):   # gate:planning_choices
+    """Recorded sketch choice and clarifications; a sketch itself is never required."""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        import planning_choices as PC
+        nf = find_note(mp, note)
+        pr = []
+        if nf and ranked and not note:
+            base = os.path.splitext(os.path.basename(mp))[0].lower()
+            if os.path.basename(nf).lower() not in ('design_note_' + base + '.md', base + '_design_note.md'):
+                nf = None
+        if nf:
+            with open(nf, encoding='utf-8-sig', errors='replace') as f:
+                pr = PC.problems(f.read(), required=True)
+    except Exception as e:
+        pr = ['planning_choices crashed: %s: %s' % (type(e).__name__, e)]
+    rep['checks']['planning_choices'] = {'status': 'FAIL' if pr else 'OK', 'fails': pr[:10]}
+    rep['problems'] += pr
 
 
 def design_brief(text, rep):   # gate:design_brief

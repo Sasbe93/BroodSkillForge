@@ -156,6 +156,8 @@ Cold Reactor playtest rules:
 75 mineral_types (check_mineral_types.py): mineral fields mix Type 1/2/3 (FAIL: one type only on 7+ fields, or a type under 15 % on 12+ fields; WARN: a mineral line of 4+ fields with one type; MINERAL_TYPES_OK exempts)
 76 player_slots (check_player_slots.py): every player P1-P8 that owns units/triggers or is a Create/Give target has a start location and an open OWNR slot (else BW never creates its units nor runs its triggers); no Create Unit for P9-P12
 88 starting_units_usable (check_starting_units.py): every unit/building in the player's starting force is usable
+89 classic_placement (check_classic_placement.py): classic/valid editor variant requires valid resources, buildings, units and doodads
+90 production_sources (check_production_sources.py): enemy pressure units match their producers and tech, or an explained visible trigger source
    from minute one in its expected role; dead weight (no weapon, no researched/default ability, no merge partner,
    no other function; a producer that can produce nothing) FAILs, a locked core role WARNs (STARTING_UNIT_OK)
    quality_metrics: Map Revealers / Scanner Sweeps are no spawns, Wait-0 hyper triggers no actions, orders that
@@ -785,6 +787,10 @@ def run_safe(path):
     R+=_guard(R,'85-87 editor variant, Give Units captures and defence starting army',lambda: check_playtest_audit.run(path),[])
     import check_starting_units
     R+=_guard(R,'88 starting units usable from minute one',lambda: check_starting_units.run(path),[])
+    import check_classic_placement
+    R+=_guard(R,'89 classic editor placement',lambda: check_classic_placement.run(path),[])
+    import check_production_sources
+    R+=_guard(R,'90 production sources',lambda: check_production_sources.run(path),[])
     return R
 if __name__=='__main__':
     _args=list(sys.argv[1:]); _emit='--emit-reports' in _args

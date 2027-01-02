@@ -21,9 +21,23 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 - **Verify:** Checks: `check_check_gaming`. The gate refuses thin or placeholder exception reasons and lists every exception in its report.
 - **Enforcement:** automated
 
+### GEN-CLARIFY-REFERENT-SCOPE: Clarify ambiguous referents and scope before acting
+
+- **Rule:** Before acting, when the user's intent, referent or scope is ambiguous, ask one focused clarification question and wait. Do not guess which variant, map, mission, sketch, build, file or earlier option is meant, and do not widen or narrow the scope from one item to several or from several to one. Name the plausible referents or scopes as options and include "your choice" where delegation is appropriate. Proceed only after the user answers or explicitly delegates with "your choice", and record the result as CLARIFIED_SCOPE in the Design Note or work report: <ambiguous request> :: <chosen referent and scope> :: <user answer or your choice>. This includes A/B comparisons, sketch-first versus direct-build instructions, map, mission and file references, one-versus-all requests, repairs versus feedback, and replies to earlier option prompts or messages. If the referent and scope are clear, ordinary design details remain the agent's own decisions (GEN-DECIDE-AND-DEFEND); do not turn them into option menus.
+- **Why:** A guessed referent can change the wrong variant or map, undo a comparison or test setup, and waste a build; one focused question is cheaper.
+- **Verify:** Checks: `planning_choices`, `gate:planning_choices`. CLARIFIED_SCOPE records name the resolved referent and the user's answer; the question itself is checked in the workflow.
+- **Enforcement:** partial
+
+### GEN-SKETCH-OFFER: Offer an optional map sketch before building
+
+- **Rule:** Before building any new map or mission (campaign, no-base or hero, base-building, level-based, multiplayer, ranked or custom), ask the user whether to make a map sketch first, unless the user already stated the choice. Offer three options: sketch first for approval, build directly, or "your choice". If the user declines or chooses a direct build, proceed without a sketch. If the user says "your choice", decide from the layout risk, document that decision and do not ask again. Record the choice as SKETCH_CHOICE in the Design Note or, for a map without one, in the work report, combined with the clarification question when both are needed. A sketch is never mandatory and its absence never blocks building or delivery. Only a chosen sketch is shown for approval before building; when repairing an existing map, keep its recorded choice or record that it is an existing map. A chosen sketch has a legend distinguishing walls or no-pathing areas, elevation levels, impassable water, shallow or walkable water, gorges or ravines, and ramps. It marks the main route, route choices and shortcuts, larger chambers or places, and objective and gate positions. Keep these generic layout elements separate from mission-design extras such as bases, nests, relays, shrines and rescues; extras are optional and are not template requirements. Routes never cross impassable terrain except through a usable ramp, bridge or shallow crossing. When the sketch shows enemy pressure, name the producing buildings and tech of each enemy source or its visible trigger source (BW-PRODUCTION-SOURCE-MATCH).
+- **Why:** Some users want to approve a layout before a full build, while others want the map built at once.
+- **Verify:** Checks: `planning_choices`, `gate:planning_choices`. SKETCH_CHOICE and, only for a chosen sketch, the recorded sketch fields are checked; review the drawn sketch yourself.
+- **Enforcement:** partial
+
 ### GEN-DECIDE-AND-DEFEND: Decide design details yourself, defend sound designs
 
-- **Rule:** Choose settings, mechanics, models, effect units and other implementation details yourself and build them; do not hand the user a menu of options. When a well-founded design is questioned, explain why it is right before offering to change it. Ask only when the request itself is ambiguous (for example which mission is meant).
+- **Rule:** Choose settings, mechanics, models, effect units and other implementation details yourself and build them; do not hand the user a menu of options. When a well-founded design is questioned, explain why it is right before offering to change it. Ask only when the request itself is ambiguous (for example which mission is meant; see GEN-CLARIFY-REFERENT-SCOPE), and offer the optional sketch before a new map (GEN-SKETCH-OFFER).
 - **Why:** Asking the user to pick every option slowed work down; once an intended, correct design was changed only because the user had misread it.
 - **Verify:** Report shows decisions made and their reasons; no open "which do you prefer" lists.
 - **Enforcement:** manual

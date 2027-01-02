@@ -2,6 +2,9 @@
 
 Tick every line before you hand a map over. The gate checks some lines itself; the rest is your judgement.
 
+- [ ] The design note records SKETCH_CHOICE and any CLARIFIED_SCOPE; any chosen sketch was approved (GEN-SKETCH-OFFER, GEN-CLARIFY-REFERENT-SCOPE).
+- [ ] **BLOCKING:** Classic/valid editor map: check 89 passes for resources, buildings, units and doodads, including town-hall spacing and worker access (BW-CLASSIC-EDITOR-PLACEMENT).
+- [ ] **BLOCKING:** Every enemy pressure source has a matching producer and tech or an explained visible trigger source (check 90, BW-PRODUCTION-SOURCE-MATCH).
 - [ ] If a tool reports that a placed ramp or doodad is missing, verify the doodad id against the tileset: id 0 is valid (BW-ZERO-IDS-ARE-VALID).
 - [ ] `python3 tools/deliver.py output/<map>.scx` ends with 0 problems. Deliver only the ZIP it writes, and never edit a check to pass.
 - [ ] `python3 tools/check_rule_traceability.py` passes (the gate runs it too).

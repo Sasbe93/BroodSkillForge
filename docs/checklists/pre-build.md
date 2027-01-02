@@ -2,6 +2,10 @@
 
 Tick every line before you build a map. Each line points to the rule docs in `docs/rules/`.
 
+- [ ] Classic/valid editor map: resources use mineral_plan, paint_back and res_base; other objects use Grid/Town placement; the tileset provides usable ramps (BW-CLASSIC-EDITOR-PLACEMENT, BW-RAMPS-MATCH-THE-TILESET).
+- [ ] Every enemy base, outpost and sketched pressure source names producers and tech for its units, or an explained visible trigger source; check the sketch with python3 tools/bw/check_production_sources.py (BW-PRODUCTION-SOURCE-MATCH).
+- [ ] Ambiguous intent, referent or scope was clarified with one focused question before acting, and the answer is recorded as CLARIFIED_SCOPE (GEN-CLARIFY-REFERENT-SCOPE).
+- [ ] For a new map, the user was offered a sketch, a direct build or "your choice"; SKETCH_CHOICE records the result, and any chosen sketch was approved (GEN-SKETCH-OFFER).
 - [ ] I read `AGENTS.md`, `docs/quality-bar.md`, `docs/rules/general.md` and the StarCraft: Brood War rule files.
 - [ ] I build only what was asked; any extra idea goes into the report as a proposal (GEN-BUILD-ONLY-WHAT-WAS-ASKED).
 - [ ] The design note exists from `templates/Design_Note_template.md` with TARGET_DURATION, POWER_BUDGET, FIRST_CONTACT and

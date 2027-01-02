@@ -133,8 +133,11 @@ that is not the objective must not switch off all attacks.
 PRESSURE_SINGLE_OK: <reason>      (only when one source is the design)
 Every wave spawn location has a source the player can see: an enemy building or nest within 8 tiles, a cave/hole doodad
 within 6 tiles, the map edge within 4 tiles, or a transport created with the wave. A wave next to a nest stops or weakens
-when the nest dies (gate it on 'Command at least 1 <building>'). One line per spawn location (check 58):
-WAVE_SOURCE: <location> :: <building|cave|edge|transport> :: <what the player sees>
+when the nest dies (gate it on 'Command at least 1 <building>'). One line per spawn location and producer (checks 58 and 90):
+WAVE_SOURCE: <location> :: <building|cave|edge|transport> :: <what the player sees> :: P<n> :: <producer> -> <unit, unit> :: tech <building, building|none>
+> Use P3/P2 when P3 owns the scripted wave and P2 owns its buildings. Alternative trigger source, replacing the last two fields:
+> :: P<n> :: trigger -> <unit, unit> :: visible <what the player sees and why the units come from there>
+> Without enemy pressure: WAVE_SOURCE: none :: <reason>
 NEST_WAVES_OK: <location> :: <reason>      (only when waves next to a nest keep coming after it dies, e.g. a warp gate elsewhere)
 Pressure lasts until the mission can end: after the last scripted wave something still attacks until the victory
 (repeating waves, a wave tied to the objective, a timed victory soon after the last wave; check 62):
@@ -239,3 +242,13 @@ GATE_SIGNAL_OK: <trigger or unit> :: <reason an invulnerable unit needs no separ
 DEAD_PAUSE_OK: <trigger> :: <reason a >20 s wait after objective completion is intentional>   (check 79)
 Every *_OK line needs a concrete reason of its own (4+ words); placeholders FAIL (check 59). Delete unused lines.
 QUALITY_BAND_OK: <reason>     (only when the map is deliberately below the band, e.g. a short no-base hero mission on a small map)
+
+## Decisions before building
+SKETCH_CHOICE: <direct|sketch|delegated-direct|delegated-sketch|existing> :: <user decision, or layout risk for a delegated decision; for a sketch also how the user approved it>
+> Only for an ambiguous request, record each clarification:
+> CLARIFIED_SCOPE: <ambiguous request> :: <chosen referent and scope> :: <user answer or your choice>
+> Only when a sketch was chosen, add the following lines. Use the actual legend entries of the drawn sketch.
+> SKETCH_LEGEND: walls = <symbol>; elevation = <symbols>; impassable water = <symbol>; shallow walkable water = <symbol>; gorges = <symbol>; ramps = <symbol>
+> SKETCH_LAYOUT: main route = <places>; choices and shortcuts = <alternatives or none>; chambers = <places>; objectives and gates = <positions>
+> SKETCH_EXTRAS: <mission-design extras, or none>
+> SKETCH_ROUTE: <route name> :: <terrain> > <terrain> > <terrain>
