@@ -75,4 +75,16 @@ if att and os.path.isfile(att):
     for n,C in (('shortcuts',SC),('pressure',BP),('tech',TR)): expect(f'attached map: {n}', C.run(p,M), True)
 else:
     print('skip attached-map fixture (set ATTACHED_SCX=<map.scx>)')
+# GEN-TECH-GROWS: a tech reason belongs to its own declaration line
+for _ending in ('\n', '\r\n'):
+    _empty = TR.parse_level('TECH_LEVEL: full :: finale ::' + _ending + 'NEXT: unrelated following declaration')
+    assert _empty is not None and _empty['why'] == '' and _empty['chapter'] == 'finale', _empty
+    _good = TR.parse_level('TECH_LEVEL: full :: finale :: everything for the last stand' + _ending + 'NEXT: unrelated following declaration')
+    assert _good is not None and _good['why'] == 'everything for the last stand' and _good['chapter'] == 'finale', _good
+    _bare = TR.parse_level('TECH_LEVEL: early' + _ending + 'NEXT: unrelated following declaration')
+    assert _bare is not None and _bare['level'] == 'early' and _bare['why'] == '', _bare
+print('PASS tech: reasons end with their TECH_LEVEL line')
+
+p,M=model(re.sub(r'TECH_LEVEL:.*',"TECH_LEVEL: full :: finale ::\nNEXT: unrelated following declaration",GOOD)); full(M); expect('tech: next line cannot supply a full-tree reason', TR.run(p,M), True)
+
 print('SELFTEST', 'PASS' if ok else 'FAIL'); sys.exit(0 if ok else 1)

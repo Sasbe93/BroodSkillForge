@@ -37,7 +37,7 @@ TOP={r:set(v) for r,v in _T['top'].items()}; MID={r:set(v) for r,v in _T['middle
 WEAPON_ARMOR={r:tuple(v) for r,v in _T['weapon_armor'].items()}
 
 def parse_level(text):
-    m=re.search(r'TECH_LEVEL:\s*(early|mid|middle|late|full)\b\s*(?:::\s*([^:\n]*?)\s*(?:::\s*(.*))?)?$',text,re.I|re.M)
+    m=re.search(r'TECH_LEVEL:[ \t\r]*(early|mid|middle|late|full)\b[ \t\r]*(?:::[ \t\r]*([^:\n]*?)[ \t\r]*(?:::[ \t\r]*(.*))?)?$',text,re.I|re.M)
     if not m: return None
     lv=m.group(1).lower(); lv='mid' if lv=='middle' else lv
     return dict(level=lv,chapter=(m.group(2) or '').strip(),why=(m.group(3) or '').strip(),raw=m.group(0).strip())

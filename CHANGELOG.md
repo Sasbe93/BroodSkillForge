@@ -4,6 +4,8 @@ All notable changes to BroodSkillForge. Versions follow `VERSION`; older history
 
 ## Unreleased
 
+- Tech reasons stay on their declaration line (GEN-TECH-GROWS). Problem: an empty TECH_LEVEL reason could take the next line of the design note as its reason, allowing an unexplained full tech tree. Fix: check_tech_restriction reads each TECH_LEVEL declaration only to the end of its own line; regression tests cover empty, present and Windows-style declarations.
+
 - Classic editor placement and ramp failures (BW-CLASSIC-EDITOR-PLACEMENT, BW-RAMPS-MATCH-THE-TILESET, issue #40). Problem: classic maps could contain forced resource placements on invalid terrain, and auto_ramps silently returned no ramps on tilesets without full-size ramp doodads. Fix: predelivery check 89 rejects invalid classic placements; auto_ramps now raises a tileset-specific error or warns about missing ramps.
 
 - Enemy production audit (BW-PRODUCTION-SOURCE-MATCH, issue #38). Problem: designs could claim pressure units that the listed enemy buildings could not produce or support. Fix: WAVE_SOURCE records the producer, units and tech or a visible trigger source, and predelivery check 90 verifies sketches and saved maps for all three races.

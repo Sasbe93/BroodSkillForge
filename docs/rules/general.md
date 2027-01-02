@@ -359,7 +359,7 @@ table is `docs/rules/traceability.md`; `python3 tools/check_rule_traceability.py
 
 ### GEN-TECH-GROWS: Each mission unlocks more tech, campaign-style
 
-- **Rule:** Tech follows the Blizzard campaign model: each mission unlocks a fitting tier with matching upgrades, more than the previous mission. Same tech only as justified mission design (a hero-only mission). Early missions restrict the tech tree to the chapter's level.
+- **Rule:** Tech follows the Blizzard campaign model: each mission unlocks a fitting tier with matching upgrades, more than the previous mission. Same tech only as justified mission design (a hero-only mission). Early missions restrict the tech tree to the chapter's level. A mission that gives the whole tech tree declares TECH_LEVEL full with a reason on the same line; the following lines never supply a missing reason.
 - **Why:** Two consecutive missions had identical tech; an early mission offered the full tree.
 - **Verify:** Checks: `check_tech_restriction`, `predelivery:31`. Tech progression checks across the campaign folder.
 - **Enforcement:** automated
